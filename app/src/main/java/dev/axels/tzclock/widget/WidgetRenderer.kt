@@ -45,7 +45,7 @@ object WidgetRenderer {
 
     fun maxSecondaries(kind: String): Int = when (kind) {
         KIND_WIDE_4X1 -> 2
-        KIND_WIDE_4X2 -> 6
+        KIND_WIDE_4X2 -> 4
         KIND_TALL_2X4 -> 3
         else -> 3
     }
@@ -78,8 +78,6 @@ object WidgetRenderer {
             RowSpec(R.id.secRow2, R.id.sec2Label, R.id.sec2Time),
             RowSpec(R.id.secRow3, R.id.sec3Label, R.id.sec3Time),
             RowSpec(R.id.secRow4, R.id.sec4Label, R.id.sec4Time),
-            RowSpec(R.id.secRow5, R.id.sec5Label, R.id.sec5Time),
-            RowSpec(R.id.secRow6, R.id.sec6Label, R.id.sec6Time),
         )
     }
 
@@ -128,10 +126,9 @@ object WidgetRenderer {
 
             // Divider hairline.
             runCatching { views.setInt(R.id.dividerMain, "setBackgroundColor", style.divider) }
-            // Vertical column rules (cells 2..6).
+            // Vertical column rules (cells 2..4).
             for (dv in intArrayOf(
-                R.id.sec2Divider, R.id.sec3Divider, R.id.sec4Divider,
-                R.id.sec5Divider, R.id.sec6Divider
+                R.id.sec2Divider, R.id.sec3Divider, R.id.sec4Divider
             )) {
                 runCatching { views.setInt(dv, "setBackgroundColor", style.divider) }
             }
