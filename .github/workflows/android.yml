@@ -64,18 +64,6 @@ jobs:
           fi
           file app/src/main/res/font/*.ttf
 
-      - name: Save licensed fonts in repository for reproducible offline builds
-        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/simple-4x2-live-clock'
-        shell: bash
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add app/src/main/res/font/*.ttf third_party_fonts/*.txt
-          if ! git diff --cached --quiet; then
-            git commit -m 'Vendor OFL-licensed Manrope and JetBrains Mono fonts'
-            git push origin HEAD:fix/simple-4x2-live-clock || echo "::warning::Could not push font assets; build will still include fonts."
-          fi
-
       - name: Assemble unsigned release
         run: gradle --no-daemon --console=plain :app:assembleRelease
 
@@ -96,23 +84,23 @@ jobs:
             --ks-key-alias tzclock \
             --ks-pass env:TZCLOCK_KEYSTORE_PASSWORD \
             --key-pass env:TZCLOCK_KEYSTORE_PASSWORD \
-            --out "$RUNNER_TEMP/TZ-Clock-v1.3.0.apk" \
+            --out "$RUNNER_TEMP/TZ-Clock-v1.3.1.apk" \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.3.0.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.3.1.apk"
           echo "TZCLOCK_SIGNED=true" >> "$GITHUB_ENV"
 
       - name: Upload signed upgradeable APK
         if: env.TZCLOCK_SIGNED == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.3.0-signed-apk
-          path: ${{ runner.temp }}/TZ-Clock-v1.3.0.apk
+          name: tzclock-v1.3.1-signed-apk
+          path: ${{ runner.temp }}/TZ-Clock-v1.3.1.apk
           if-no-files-found: error
 
       - name: Upload unsigned APK for local signing
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.3.0-unsigned-release
+          name: tzclock-v1.3.1-unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
 
@@ -124,3 +112,23 @@ jobs:
             ${{ env.ANDROID_HOME }}/build-tools/34.0.0/apksigner
             ${{ env.ANDROID_HOME }}/build-tools/34.0.0/lib/apksigner.jar
           if-no-files-found: error
+
+      - name: Publish verified release on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v1.3.1"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" \
+              --title "TZ Clock v1.3.1 — 4×2 layout fix" \
+              --notes "Fixes the weekday being clipped beneath the divider on Xiaomi/HyperOS. Keeps the 82sp large centered main clock, Manrope and JetBrains Mono styling, and four configurable city clocks. Native clocks update themselves without background alarms. Version code 5. This release uses the permanent signing certificate from v1.3.0 onward. IMPORTANT: if the repository signing secrets are not yet configured, the release will contain source code only; get the signed APK from the project owner, and do not attempt to install an unsigned build."
+          fi
+          if [[ "${TZCLOCK_SIGNED:-}" == "true" ]]; then
+            gh release upload "$tag" "$RUNNER_TEMP/TZ-Clock-v1.3.1.apk" --clobber
+            echo "Signed APK published in release assets."
+          else
+            echo "::warning::Release published without an APK asset because signing secrets are not configured. The signing key is never committed."
+          fi
