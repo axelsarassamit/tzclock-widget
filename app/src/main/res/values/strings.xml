@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TZ Clock</string>
+
+    <string name="widget_wide_4x2_label">TZ Clock (adaptive, up to 7 zones)</string>
+    <string name="widget_wide_4x1_label">TZ Clock (wide 4×1)</string>
+    <string name="widget_tall_2x4_label">TZ Clock (tall 2×4)</string>
+
+    <string name="widget_local">Local</string>
+
+    <string name="config_title">Configure TZ Clock</string>
+    <string name="config_title_fmt">Configure %1$s</string>
+    <string name="config_hint">Slot 0 is your phone\'s timezone. The adaptive widget grows to fit every row you fill (up to six secondary zones). Leave a row cleared and it disappears.</string>
+    <string name="config_style_label">Visual style</string>
+    <string name="config_style_pick">Choose a visual style</string>
+    <string name="config_main_slot">Main clock</string>
+    <string name="config_secondary_slot_fmt">Zone %1$d</string>
+    <string name="config_slot_empty">— hidden —</string>
+    <string name="config_change">Change</string>
+    <string name="config_clear_short">×</string>
+    <string name="config_pick_main">Pick main timezone</string>
+    <string name="config_pick_secondary">Pick timezone</string>
+    <string name="config_search_hint">Search timezones (e.g. Tokyo, UTC+8)</string>
+    <string name="config_use_phone_time">Use phone\'s current timezone</string>
+    <string name="config_save">Save</string>
+    <string name="config_cancel">Cancel</string>
+    <string name="config_cancel_short">Cancel</string>
+
+    <string name="main_explain">Long-press the home screen → Widgets → find “TZ Clock”. Pick a size. Then choose which timezones appear on the widget.</string>
+    <string name="main_sizes_header">Sizes available</string>
+    <string name="main_sizes_body">• Wide 4×1 — main + 2 zones, slim strip\n• Wide 4×2 — main + 3 zones, best default\n• Tall 2×4 — main + 3 zones, stacked\nAll times are 24-hour (HH:mm).</string>
+    <string name="main_open_config">Edit first widget</string>
+    <string name="main_refresh">Refresh all</string>
+    <string name="main_refreshed">All widgets redrawn.</string>
+    <string name="main_no_widget">No widget installed yet. Add one from the widget picker first.</string>
+</resources>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="120" viewBox="0 0 880 120">
+  <defs>
+    <linearGradient id="surface4x1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1B2540"/>
+      <stop offset="100%" stop-color="#0F1524"/>
+    </linearGradient>
+    <style>
+      .city { font: 500 11px Inter, Roboto, system-ui; fill: #9AA6C8; letter-spacing: 0.08em; }
+      .time { font: 700 34px "JetBrains Mono", "Space Mono", monospace; fill: #F5F7FF; }
+      .time-main { fill: #6FE7D1; }
+      .main-city { font: 500 13px Inter, Roboto, system-ui; fill: #9AA6C8; }
+    </style>
+  </defs>
+  <rect width="880" height="120" fill="#0B1220"/>
+  <g>
+    <rect x="20" y="14" width="840" height="92" rx="22" fill="url(#surface4x1)" stroke="#2E3956" stroke-width="1"/>
+
+    <!-- Main -->
+    <text x="42" y="72" class="time time-main">14:32</text>
+    <text x="184" y="72" class="main-city">Bangkok</text>
+
+    <!-- Vertical divider -->
+    <line x1="286" y1="34" x2="286" y2="86" stroke="#253053" stroke-width="1"/>
+
+    <!-- Secondary 1 -->
+    <text x="310" y="46" class="city">TOKYO</text>
+    <text x="310" y="78" class="time">16:32</text>
+
+    <!-- Secondary 2 -->
+    <text x="600" y="46" class="city">LONDON</text>
+    <text x="600" y="78" class="time">07:32</text>
+  </g>
+</svg>
