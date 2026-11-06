@@ -9,4 +9,6 @@
     <color name="accent">#0E7C7B</color>
     <color name="divider">#D6D1C4</color>
     <color name="ic_launcher_bg">#0B1220</color>
+    <color name="config_surface">${path.includes("values-night")?"#162038":"#FFFFFF"}</color>
+    <color name="config_border">${path.includes("values-night")?"#2C3854":"#DCE0E8"}</color>
 </resources>
