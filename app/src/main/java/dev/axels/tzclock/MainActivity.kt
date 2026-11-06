@@ -5,9 +5,7 @@ import android.content.ComponentName
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import dev.axels.tzclock.databinding.ActivityMainBinding
-import dev.axels.tzclock.widget.Tall2x4Widget
 import dev.axels.tzclock.widget.WidgetRenderer
-import dev.axels.tzclock.widget.Wide4x1Widget
 import dev.axels.tzclock.widget.Wide4x2Widget
 
 /**
@@ -32,11 +30,9 @@ class MainActivity : AppCompatActivity() {
             // Open config on the first installed widget of any size, if present.
             val mgr = AppWidgetManager.getInstance(this)
             val kinds = listOf(
-                Triple(Wide4x2Widget::class.java, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetRenderer.KIND_WIDE_4X2),
-                Triple(Wide4x1Widget::class.java, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetRenderer.KIND_WIDE_4X1),
-                Triple(Tall2x4Widget::class.java, AppWidgetManager.INVALID_APPWIDGET_ID, WidgetRenderer.KIND_TALL_2X4),
+                Pair(Wide4x2Widget::class.java, WidgetRenderer.KIND_WIDE_4X2)
             )
-            for ((cls, _, kind) in kinds) {
+            for ((cls, kind) in kinds) {
                 val ids = mgr.getAppWidgetIds(ComponentName(this, cls))
                 if (ids.isNotEmpty()) {
                     val intent = android.content.Intent(this, dev.axels.tzclock.widget.WidgetConfigActivity::class.java).apply {
