@@ -115,7 +115,7 @@ object WidgetRenderer {
             val mainZone = safeZone(mainZoneId)
             val mainNow = ZonedDateTime.now(mainZone)
             views.setTextViewText(R.id.mainTime, mainNow.format(TIME_FMT))
-            views.setTextViewText(R.id.mainDay, mainNow.format(LABEL_FMT))
+            views.setTextViewText(R.id.mainDay, mainNow.format(LABEL_FMT).uppercase())
             views.setTextViewText(
                 R.id.mainCity,
                 if (mainZoneId == ZoneId.systemDefault().id)
@@ -128,6 +128,13 @@ object WidgetRenderer {
 
             // Divider hairline.
             runCatching { views.setInt(R.id.dividerMain, "setBackgroundColor", style.divider) }
+            // Vertical column rules (cells 2..6).
+            for (dv in intArrayOf(
+                R.id.sec2Divider, R.id.sec3Divider, R.id.sec4Divider,
+                R.id.sec5Divider, R.id.sec6Divider
+            )) {
+                runCatching { views.setInt(dv, "setBackgroundColor", style.divider) }
+            }
 
             // Secondary slots — visibility handled at the row level.
             var visibleCount = 0
@@ -142,7 +149,7 @@ object WidgetRenderer {
                 val z = safeZone(zoneStr)
                 val now = ZonedDateTime.now(z)
                 views.setViewVisibility(spec.rowId, View.VISIBLE)
-                views.setTextViewText(spec.labelId, ZoneCatalog.shortLabel(zoneStr))
+                views.setTextViewText(spec.labelId, ZoneCatalog.shortLabel(zoneStr).uppercase())
                 views.setTextViewText(spec.timeId, now.format(TIME_FMT))
                 views.setTextColor(spec.labelId, style.textMuted)
                 views.setTextColor(spec.timeId, style.textPrimary)
