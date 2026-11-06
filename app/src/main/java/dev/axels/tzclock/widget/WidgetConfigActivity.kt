@@ -1,7 +1,6 @@
 package dev.axels.tzclock.widget
 
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -10,6 +9,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -23,280 +23,209 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
-/**
- * Configures which timezones appear on a widget instance. Slot 0 = main,
- * slots 1..maxSecondaries are secondary rows. Layout selection is done by
- * choosing a widget size in the launcher, not here.
- */
+/** One compact, transactional settings screen for the single 4x2 widget. */
 class WidgetConfigActivity : AppCompatActivity() {
-
-    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-    private lateinit var kind: String
+    private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private lateinit var prefs: WidgetPrefs
     private lateinit var rows: LinearLayout
-    private val valueViews = HashMap<Int, TextView>()
-    private val timeFmt = DateTimeFormatter.ofPattern("HH:mm '·' EEE")
+    private val stagedZones = arrayOfNulls<String>(5)
+    private lateinit var stagedStyle: WidgetStyle
+    private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
+    private val valueViews = mutableMapOf<Int, TextView>()
+    private lateinit var styleValue: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
-        setContentView(R.layout.activity_widget_config)
-
-        appWidgetId = intent?.extras?.getInt(
+        widgetId = intent.getIntExtra(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID
-        ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
-            finish(); return
-        }
-
-        kind = intent.getStringExtra(WidgetRenderer.EXTRA_KIND)
-            ?: WidgetRenderer.kindForProvider(lookupProvider())
-            ?: WidgetRenderer.KIND_WIDE_4X2
-
-        prefs = WidgetPrefs(this)
-        prefs.setKind(appWidgetId, kind)
-
-        seedDefaultsIfNew()
-
-        rows = findViewById(R.id.configRows)
-        findViewById<TextView>(R.id.configTitle).text = getString(
-            R.string.config_title_fmt,
-            getString(
-                when (kind) {
-                    WidgetRenderer.KIND_WIDE_4X1 -> R.string.widget_wide_4x1_label
-                    WidgetRenderer.KIND_TALL_2X4 -> R.string.widget_tall_2x4_label
-                    else -> R.string.widget_wide_4x2_label
-                }
-            )
         )
-
-        buildStyleRow()
-        buildRow(0, primary = true)
-        for (slot in 1..WidgetRenderer.maxSecondaries(kind)) buildRow(slot, primary = false)
-
-        findViewById<MaterialButton>(R.id.configSave).setOnClickListener { onSave() }
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) { finish(); return }
+        prefs = WidgetPrefs(this)
+        prefs.setKind(widgetId, WidgetRenderer.KIND_WIDE_4X2)
+        // Only seed default city slots when adding a brand new widget.
+        if (!prefs.isInitialized(widgetId)) {
+            val defaults = arrayOf("Europe/Stockholm", "Asia/Qatar", "Asia/Singapore", "Australia/Brisbane")
+            for (i in 1..4) if (prefs.getSlot(widgetId, i) == null)
+                prefs.setSlot(widgetId, i, defaults[i - 1])
+            prefs.markInitialized(widgetId)
+        }
+        for (i in 0..4) stagedZones[i] = prefs.getSlot(widgetId, i)
+        stagedStyle = prefs.getStyle(widgetId)
+        setContentView(R.layout.activity_widget_config)
+        rows = findViewById(R.id.configRows)
+        buildStyle()
+        for (slot in 0..4) buildZone(slot)
+        findViewById<MaterialButton>(R.id.configSave).setOnClickListener { save() }
         findViewById<MaterialButton>(R.id.configCancel).setOnClickListener { finish() }
     }
 
-    private lateinit var styleValueTv: TextView
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
-    private fun buildStyleRow() {
-        val row = LinearLayout(this).apply {
+    private fun title(text: String) = TextView(this).apply {
+        this.text = text
+        textSize = 12f
+        setTextColor(getColor(R.color.text_muted))
+        letterSpacing = 0.07f
+    }
+
+    private fun value(text: String = "") = TextView(this).apply {
+        this.text = text
+        textSize = 16f
+        setTextColor(getColor(R.color.text_primary))
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+
+    private fun row(label: String, current: TextView, onClick: () -> Unit, clear: (() -> Unit)? = null) {
+        val outer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(10), dp(10))
+            background = androidx.core.content.ContextCompat.getDrawable(
+                this@WidgetConfigActivity, R.drawable.config_row_background
+            )
             layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = dp(12) }
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(76)
+            ).apply { bottomMargin = dp(9) }
         }
-        val labelCol = LinearLayout(this).apply {
+        val info = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val nameTv = TextView(this).apply {
-            text = getString(R.string.config_style_label)
-            textSize = 12f
-            setTextColor(getColor(R.color.text_muted))
-        }
-        styleValueTv = TextView(this).apply {
-            text = prefs.getStyle(appWidgetId).label
-            textSize = 16f
-            setTextColor(getColor(R.color.text_primary))
-        }
-        labelCol.addView(nameTv)
-        labelCol.addView(styleValueTv)
-        val changeBtn = MaterialButton(this).apply {
-            text = getString(R.string.config_change)
-            setOnClickListener { pickStyle() }
-        }
-        row.addView(labelCol)
-        row.addView(changeBtn)
-        rows.addView(row)
-    }
-
-    private fun pickStyle() {
-        val labels: Array<CharSequence> = WidgetStyle.ALL.map { it.label as CharSequence }.toTypedArray()
-        val current = WidgetStyle.ALL.indexOfFirst { it.id == prefs.getStyle(appWidgetId).id }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.config_style_pick)
-            .setSingleChoiceItems(labels, current) { dialog, which ->
-                val chosen = WidgetStyle.ALL[which]
-                prefs.setStyle(appWidgetId, chosen)
-                styleValueTv.text = chosen.label
-                WidgetRenderer.update(this, appWidgetId, kind)
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.config_cancel_short, null)
-            .show()
-    }
-
-    private fun lookupProvider(): ComponentName? {
-        val mgr = AppWidgetManager.getInstance(this)
-        return mgr.getAppWidgetInfo(appWidgetId)?.provider
-    }
-
-    private fun seedDefaultsIfNew() {
-        if (prefs.isInitialized(appWidgetId)) return
-        if (prefs.getSlot(appWidgetId, 1) == null) {
-            prefs.setSlot(appWidgetId, 1, "Asia/Singapore")
-            prefs.setSlot(appWidgetId, 2, "Europe/London")
-            if (WidgetRenderer.maxSecondaries(kind) >= 3) {
-                prefs.setSlot(appWidgetId, 3, "America/New_York")
-            }
-            if (WidgetRenderer.maxSecondaries(kind) >= 4) {
-                prefs.setSlot(appWidgetId, 4, "Europe/Stockholm")
-            }
-        }
-        prefs.markInitialized(appWidgetId)
-    }
-
-    private fun buildRow(slot: Int, primary: Boolean) {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(8); bottomMargin = dp(8) }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
         }
-
-        val labelCol = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val nameTv = TextView(this).apply {
-            text = if (primary) getString(R.string.config_main_slot)
-                   else getString(R.string.config_secondary_slot_fmt, slot)
-            textSize = 12f
-            setTextColor(getColor(R.color.text_muted))
-        }
-        val valueTv = TextView(this).apply {
-            textSize = 16f
-            setTextColor(getColor(R.color.text_primary))
-            typeface = android.graphics.Typeface.MONOSPACE
-        }
-        labelCol.addView(nameTv)
-        labelCol.addView(valueTv)
-
-        val changeBtn = MaterialButton(this).apply {
+        info.addView(title(label))
+        info.addView(current)
+        outer.addView(info)
+        val edit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = getString(R.string.config_change)
-            setOnClickListener { pickZoneFor(slot) }
+            textSize = 12f
+            minWidth = 0
+            minimumWidth = 0
+            isAllCaps = false
+            layoutParams = LinearLayout.LayoutParams(dp(76), dp(44))
+            setOnClickListener { onClick() }
         }
-        val clearBtn = MaterialButton(this).apply {
-            text = getString(R.string.config_clear_short)
-            visibility = if (primary) View.GONE else View.VISIBLE
-            setOnClickListener {
-                prefs.setSlot(appWidgetId, slot, null)
-                refreshValueText(slot)
-                WidgetRenderer.update(this@WidgetConfigActivity, appWidgetId, kind)
+        outer.addView(edit)
+        if (clear != null) {
+            val remove = TextView(this).apply {
+                text = "×"
+                textSize = 24f
+                gravity = Gravity.CENTER
+                contentDescription = getString(R.string.config_remove_city)
+                setTextColor(getColor(R.color.text_muted))
+                layoutParams = LinearLayout.LayoutParams(dp(40), dp(48))
+                setOnClickListener { clear() }
             }
+            outer.addView(remove)
         }
-
-        row.addView(labelCol)
-        row.addView(changeBtn)
-        row.addView(clearBtn)
-        rows.addView(row)
-        valueViews[slot] = valueTv
-        refreshValueText(slot)
+        rows.addView(outer)
     }
 
-    private fun refreshValueText(slot: Int) {
+    private fun buildStyle() {
+        styleValue = value(stagedStyle.label)
+        row(getString(R.string.config_style_label), styleValue, {
+            val labels = WidgetStyle.ALL.map { it.label }.toTypedArray()
+            val selected = WidgetStyle.ALL.indexOfFirst { it.id == stagedStyle.id }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.config_style_pick)
+                .setSingleChoiceItems(labels, selected) { dialog, which ->
+                    stagedStyle = WidgetStyle.ALL[which]
+                    styleValue.text = stagedStyle.label
+                    dialog.dismiss()
+                }
+                .setNegativeButton(R.string.config_cancel_short, null).show()
+        })
+    }
+
+    private fun buildZone(slot: Int) {
+        val current = value()
+        valueViews[slot] = current
+        val label = if (slot == 0) getString(R.string.config_main_slot)
+                    else getString(R.string.config_city_slot_fmt, slot)
+        row(label, current, { pickZone(slot) },
+            if (slot == 0) null else ({
+                stagedZones[slot] = null
+                refresh(slot)
+            }))
+        refresh(slot)
+    }
+
+    private fun refresh(slot: Int) {
+        val zone = stagedZones[slot]
         val tv = valueViews[slot] ?: return
-        if (slot != 0 && prefs.getSlot(appWidgetId, slot) == null) {
+        if (zone == null && slot > 0) {
             tv.text = getString(R.string.config_slot_empty)
             return
         }
-        val zoneId = prefs.resolvedZoneOrNull(appWidgetId, slot) ?: ZoneId.systemDefault().id
-        val now = ZonedDateTime.now(ZoneId.of(zoneId))
-        val cityLabel = if (slot == 0 && prefs.getSlot(appWidgetId, 0) == null)
-            getString(R.string.widget_local)
-        else ZoneCatalog.shortLabel(zoneId)
-        tv.text = "$cityLabel  ·  ${now.format(timeFmt)}  ·  ${ZoneCatalog.offsetLabel(zoneId)}"
+        val id = zone ?: ZoneId.systemDefault().id
+        val now = ZonedDateTime.now(ZoneId.of(id))
+        val label = if (zone == null) getString(R.string.widget_local)
+                    else ZoneCatalog.shortLabel(id)
+        tv.text = "$label  ·  ${now.format(clockFormat)}"
     }
 
-    private fun pickZoneFor(slot: Int) {
+    private fun pickZone(slot: Int) {
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(8), dp(16), 0)
+            setPadding(dp(16), dp(8), dp(16), dp(4))
         }
-        val search = android.widget.EditText(this).apply {
+        val search = EditText(this).apply {
             hint = getString(R.string.config_search_hint)
             inputType = InputType.TYPE_CLASS_TEXT
+            singleLine = true
         }
         val list = ListView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(360)
-            )
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(360))
         }
-
-        val allIds = ZoneCatalog.allSorted
-        val displayLabels = allIds.map { "${ZoneCatalog.shortLabel(it)}  —  $it" }
-        val shown = ArrayList<Int>() // indices into allIds
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown.map { displayLabels[it] })
+        val ids = ZoneCatalog.allSorted
+        val shown = mutableListOf<String>()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown)
         list.adapter = adapter
-
-        fun rebuild(query: String) {
-            shown.clear()
+        fun filter(query: String) {
             val q = query.trim().lowercase()
-            if (q.isEmpty()) {
-                allIds.indices.forEach { shown.add(it) }
-            } else {
-                for ((idx, id) in allIds.withIndex()) {
-                    val label = ZoneCatalog.shortLabel(id).lowercase()
-                    if (id.lowercase().contains(q) || label.contains(q)) shown.add(idx)
-                }
-            }
-            (list.adapter as ArrayAdapter<String>).clear()
-            (list.adapter as ArrayAdapter<String>).addAll(shown.map { displayLabels[it] })
-            (list.adapter as ArrayAdapter<String>).notifyDataSetChanged()
+            shown.clear()
+            shown.addAll(ids.filter {
+                q.isEmpty() || it.lowercase().contains(q) ||
+                    ZoneCatalog.shortLabel(it).lowercase().contains(q)
+            })
+            adapter.clear()
+            adapter.addAll(shown)
+            adapter.notifyDataSetChanged()
         }
-
         search.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) = rebuild(s?.toString().orEmpty())
-            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
-            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) = filter(s?.toString().orEmpty())
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
         })
-        rebuild("")
-
+        filter("")
         container.addView(search)
         container.addView(list)
-
-        val dialog = AlertDialog.Builder(this)
+        val builder = AlertDialog.Builder(this)
             .setTitle(if (slot == 0) R.string.config_pick_main else R.string.config_pick_secondary)
             .setView(container)
             .setNegativeButton(R.string.config_cancel_short, null)
-            .apply {
-                // Only the main clock can follow the phone. Clearing a city
-                // is done with its dedicated × button.
-                if (slot == 0) {
-                    setNeutralButton(R.string.config_use_phone_time) { _, _ ->
-                        prefs.setSlot(appWidgetId, slot, null)
-                        refreshValueText(slot)
-                        WidgetRenderer.update(this@WidgetConfigActivity, appWidgetId, kind)
-                    }
-                }
-            }
-            .create()
-
+        if (slot == 0) builder.setNeutralButton(R.string.config_use_phone_time) { _, _ ->
+            stagedZones[0] = null
+            refresh(0)
+        }
+        val dialog = builder.create()
         list.setOnItemClickListener { _, _, position, _ ->
-            val id = allIds[shown[position]]
-            prefs.setSlot(appWidgetId, slot, id)
-            refreshValueText(slot)
-            WidgetRenderer.update(this, appWidgetId, kind)
+            stagedZones[slot] = shown[position]
+            refresh(slot)
             dialog.dismiss()
         }
-
         dialog.show()
     }
 
-    private fun onSave() {
-        WidgetRenderer.update(this, appWidgetId, kind)
-        val data = android.content.Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-        setResult(RESULT_OK, data)
+    private fun save() {
+        prefs.setStyle(widgetId, stagedStyle)
+        for (slot in 0..4) prefs.setSlot(widgetId, slot, stagedZones[slot])
+        WidgetRenderer.update(this, widgetId, WidgetRenderer.KIND_WIDE_4X2)
+        setResult(RESULT_OK, android.content.Intent().putExtra(
+            AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId
+        ))
         finish()
     }
-
-    private fun dp(v: Int): Int =
-        (v * resources.displayMetrics.density).toInt()
 }
