@@ -3,7 +3,6 @@
     package="dev.axels.tzclock">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:allowBackup="true"
@@ -49,49 +48,17 @@
                 android:resource="@xml/widget_info_wide_4x2" />
         </receiver>
 
-        <receiver
-            android:name=".widget.Wide4x1Widget"
-            android:exported="true"
-            android:label="@string/widget_wide_4x1_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
-                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
-                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_wide_4x1" />
-        </receiver>
 
-        <receiver
-            android:name=".widget.Tall2x4Widget"
-            android:exported="true"
-            android:label="@string/widget_tall_2x4_label">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.appwidget.action.APPWIDGET_DELETED" />
-                <action android:name="android.appwidget.action.APPWIDGET_DISABLED" />
-                <action android:name="android.appwidget.action.APPWIDGET_ENABLED" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/widget_info_tall_2x4" />
-        </receiver>
 
-        <receiver
-            android:name=".widget.WidgetTickReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="dev.axels.tzclock.ACTION_TICK" />
-            </intent-filter>
-        </receiver>
 
         <receiver
             android:name=".widget.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
             </intent-filter>
         </receiver>
 
