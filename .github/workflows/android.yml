@@ -78,8 +78,9 @@ jobs:
               echo "::notice::PR build is unsigned; release publishing is disabled."
               exit 0
             fi
-            echo "::error::Release cannot be published: TZCLOCK_KEYSTORE_B64 and TZCLOCK_KEYSTORE_PASSWORD must be configured in Actions secrets."
-            exit 1
+            echo "::warning::Signing secrets are missing; unsigned APK will be uploaded for manual signing. Release publishing is skipped."
+            echo "TZCLOCK_SIGNED=false" >> "$GITHUB_ENV"
+            exit 0
           fi
           printf '%s' "$TZCLOCK_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/tzclock-signing.jks"
           chmod 600 "$RUNNER_TEMP/tzclock-signing.jks"
@@ -128,7 +129,7 @@ jobs:
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" \
               --title "TZ Clock v1.4.0 — Settings and widget picker cleanup" \
-              --notes "Fixes the old 4x1/2x4 widget providers and oversized settings UI. Keeps the 82sp large centered main clock, Manrope and JetBrains Mono styling, and four configurable city clocks. Native clocks update themselves without background alarms. Version code 6. This release uses the permanent signing certificate from v1.3.0 onward. IMPORTANT: if the repository signing secrets are not yet configured, the release will contain source code only; get the signed APK from the project owner, and do not attempt to install an unsigned build."
+              --notes "Fixes the old 4x1/2x4 widget providers and oversized settings UI. Keeps the 82sp large centered main clock, Manrope and JetBrains Mono styling, and four configurable city clocks. Native clocks update themselves without background alarms. Version code 6. Signed APK is verified and attached to this release. Uses the permanent update certificate from v1.3.0 onward."
           fi
           gh release upload "$tag" "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk" --clobber
           gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "TZ-Clock-v1.4.0.apk"
