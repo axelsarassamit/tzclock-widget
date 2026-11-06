@@ -64,6 +64,17 @@ jobs:
           fi
           file app/src/main/res/font/*.ttf
 
+      - name: Read app version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)
+          code=$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -1)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[0-9]+$ ]] || { echo "::error::Invalid app version"; exit 1; }
+          echo "APP_VERSION=$version" >> "$GITHUB_ENV"
+          echo "APP_VERSION_CODE=$code" >> "$GITHUB_ENV"
+          echo "APK_NAME=TZ-Clock-v${version}.apk" >> "$GITHUB_ENV"
+
       - name: Assemble unsigned release
         run: gradle --no-daemon --console=plain :app:assembleRelease
 
@@ -89,33 +100,24 @@ jobs:
             --ks-key-alias tzclock \
             --ks-pass env:TZCLOCK_KEYSTORE_PASSWORD \
             --key-pass env:TZCLOCK_KEYSTORE_PASSWORD \
-            --out "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk" \
+            --out "$RUNNER_TEMP/${{ env.APK_NAME }}" \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/${{ env.APK_NAME }}"
           echo "TZCLOCK_SIGNED=true" >> "$GITHUB_ENV"
 
       - name: Upload signed upgradeable APK
         if: env.TZCLOCK_SIGNED == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.4.0-signed-apk
-          path: ${{ runner.temp }}/TZ-Clock-v1.4.0.apk
+          name: tzclock-signed-apk
+          path: ${{ runner.temp }}/${{ env.APK_NAME }}
           if-no-files-found: error
 
       - name: Upload unsigned APK for local signing
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.4.0-unsigned-release
+          name: tzclock-unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
-          if-no-files-found: error
-
-      - name: Upload Android signing tool for initial signing setup
-        uses: actions/upload-artifact@v4
-        with:
-          name: tzclock-android-apksigner-toolkit
-          path: |
-            ${{ env.ANDROID_HOME }}/build-tools/34.0.0/apksigner
-            ${{ env.ANDROID_HOME }}/build-tools/34.0.0/lib/apksigner.jar
           if-no-files-found: error
 
       - name: Publish verified release on main
@@ -125,12 +127,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="v1.4.0"
+          tag="v${APP_VERSION}"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" \
-              --title "TZ Clock v1.4.0 — Settings and widget picker cleanup" \
-              --notes "Fixes the old 4x1/2x4 widget providers and oversized settings UI. Keeps the 82sp large centered main clock, Manrope and JetBrains Mono styling, and four configurable city clocks. Native clocks update themselves without background alarms. Version code 6. Signed APK is verified and attached to this release. Uses the permanent update certificate from v1.3.0 onward."
+              --title "TZ Clock ${tag}" \
+              --notes "Verified signed Android release (version code ${APP_VERSION_CODE}). Uses the permanent update certificate."
           fi
-          gh release upload "$tag" "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk" --clobber
-          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "TZ-Clock-v1.4.0.apk"
+          gh release upload "$tag" "$RUNNER_TEMP/${{ env.APK_NAME }}" --clobber
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "${{ env.APK_NAME }}"
           echo "Verified signed APK is attached to the published release."
