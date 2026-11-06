@@ -174,7 +174,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         val search = EditText(this).apply {
             hint = getString(R.string.config_search_hint)
             inputType = InputType.TYPE_CLASS_TEXT
-            singleLine = true
+            setSingleLine(true)
         }
         val list = ListView(this).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(360))
