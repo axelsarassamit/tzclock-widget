@@ -108,20 +108,27 @@ object WidgetRenderer {
             // Surface for this style (background gradient + hairline stroke).
             views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
 
-            // Slot 0: main clock
-            val mainZoneId = prefs.resolvedZoneOrNull(appWidgetId, 0) ?: ZoneId.systemDefault().id
-            val mainZone = safeZone(mainZoneId)
-            val mainNow = ZonedDateTime.now(mainZone)
-            views.setTextViewText(R.id.mainTime, mainNow.format(TIME_FMT))
-            views.setTextViewText(R.id.mainDay, mainNow.format(LABEL_FMT).uppercase())
-            views.setTextViewText(
-                R.id.mainCity,
-                if (mainZoneId == ZoneId.systemDefault().id)
-                    context.getString(R.string.widget_local)
-                else ZoneCatalog.shortLabel(mainZoneId)
-            )
+            // The 4x2 clocks are native TextClock views hosted by the launcher.
+            // They update themselves every minute, even when this app is asleep.
+            // A null time zone means follow the phone's current time zone.
+            val pinnedMainZone = prefs.getSlot(appWidgetId, 0)
+            if (kind == KIND_WIDE_4X2) {
+                views.setString(R.id.mainTime, "setTimeZone", pinnedMainZone)
+                views.setString(R.id.mainDay, "setTimeZone", pinnedMainZone)
+            } else {
+                // Preserve existing legacy widgets while only offering 4x2 to new installs.
+                val mainZoneId = pinnedMainZone ?: ZoneId.systemDefault().id
+                val mainNow = ZonedDateTime.now(safeZone(mainZoneId))
+                views.setTextViewText(R.id.mainTime, mainNow.format(TIME_FMT))
+                views.setTextViewText(R.id.mainDay, mainNow.format(LABEL_FMT).uppercase())
+                views.setTextViewText(
+                    R.id.mainCity,
+                    if (pinnedMainZone == null) context.getString(R.string.widget_local)
+                    else ZoneCatalog.shortLabel(mainZoneId)
+                )
+                views.setTextColor(R.id.mainCity, style.textPrimary)
+            }
             views.setTextColor(R.id.mainTime, style.accent)
-            views.setTextColor(R.id.mainCity, style.textPrimary)
             views.setTextColor(R.id.mainDay, style.textMuted)
 
             // Divider hairline.
@@ -143,11 +150,14 @@ object WidgetRenderer {
                     views.setViewVisibility(spec.rowId, View.GONE)
                     continue
                 }
-                val z = safeZone(zoneStr)
-                val now = ZonedDateTime.now(z)
                 views.setViewVisibility(spec.rowId, View.VISIBLE)
                 views.setTextViewText(spec.labelId, ZoneCatalog.shortLabel(zoneStr).uppercase())
-                views.setTextViewText(spec.timeId, now.format(TIME_FMT))
+                if (kind == KIND_WIDE_4X2) {
+                    views.setString(spec.timeId, "setTimeZone", zoneStr)
+                } else {
+                    val now = ZonedDateTime.now(safeZone(zoneStr))
+                    views.setTextViewText(spec.timeId, now.format(TIME_FMT))
+                }
                 views.setTextColor(spec.labelId, style.textMuted)
                 views.setTextColor(spec.timeId, style.textPrimary)
                 visibleCount++
@@ -169,7 +179,7 @@ object WidgetRenderer {
             mgr.updateAppWidget(appWidgetId, views)
             Log.i(TAG, "updateAppWidget OK id=$appWidgetId visibleSec=$visibleCount")
 
-            WidgetAlarmScheduler.ensureScheduled(context)
+            // Native TextClock views do not require alarms or background services.
         } catch (t: Throwable) {
             Log.e(TAG, "update FAILED id=$appWidgetId kind=$kind", t)
         }

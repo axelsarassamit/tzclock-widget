@@ -52,6 +52,13 @@ class WidgetPrefs(context: Context) {
         return getSlot(appWidgetId, slot)
     }
 
+    /** Prevent clearing all secondary slots from resetting defaults on reopen. */
+    fun isInitialized(appWidgetId: Int): Boolean =
+        sp.getBoolean(key(appWidgetId, "initialized"), false)
+
+    fun markInitialized(appWidgetId: Int) =
+        sp.edit { putBoolean(key(appWidgetId, "initialized"), true) }
+
     fun clear(appWidgetId: Int) = sp.edit {
         val prefix = "wid_${appWidgetId}_"
         sp.all.keys.filter { it.startsWith(prefix) }.forEach { remove(it) }

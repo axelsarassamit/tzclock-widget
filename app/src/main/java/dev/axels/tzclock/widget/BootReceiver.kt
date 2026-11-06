@@ -7,8 +7,11 @@ import android.content.Intent
 /** Re-arm the minute alarm after reboot so widgets keep ticking. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
-        WidgetAlarmScheduler.ensureScheduled(context)
-        WidgetRenderer.updateAll(context)
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_LOCALE_CHANGED -> WidgetRenderer.updateAll(context)
+        }
     }
 }

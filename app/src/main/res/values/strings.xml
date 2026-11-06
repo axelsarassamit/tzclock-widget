@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">TZ Clock</string>
 
-    <string name="widget_wide_4x2_label">TZ Clock (adaptive, up to 7 zones)</string>
+    <string name="widget_wide_4x2_label">TZ Clock (4×2)</string>
     <string name="widget_wide_4x1_label">TZ Clock (wide 4×1)</string>
     <string name="widget_tall_2x4_label">TZ Clock (tall 2×4)</string>
 
@@ -10,7 +10,7 @@
 
     <string name="config_title">Configure TZ Clock</string>
     <string name="config_title_fmt">Configure %1$s</string>
-    <string name="config_hint">Slot 0 is your phone\'s timezone. The adaptive widget grows to fit every row you fill (up to six secondary zones). Leave a row cleared and it disappears.</string>
+    <string name="config_hint">The large clock follows your phone by default. Choose up to four cities below it. Tap a city to change its zone.</string>
     <string name="config_style_label">Visual style</string>
     <string name="config_style_pick">Choose a visual style</string>
     <string name="config_main_slot">Main clock</string>
@@ -28,7 +28,7 @@
 
     <string name="main_explain">Long-press the home screen → Widgets → find “TZ Clock”. Pick a size. Then choose which timezones appear on the widget.</string>
     <string name="main_sizes_header">Sizes available</string>
-    <string name="main_sizes_body">• Wide 4×1 — main + 2 zones, slim strip\n• Wide 4×2 — main + 3 zones, best default\n• Tall 2×4 — main + 3 zones, stacked\nAll times are 24-hour (HH:mm).</string>
+    <string name="main_sizes_body">One simple 4×2 home-screen clock. The large time and weekday are centered, with four city clocks underneath. All clocks show 24-hour time and update automatically.</string>
     <string name="main_open_config">Edit first widget</string>
     <string name="main_refresh">Refresh all</string>
     <string name="main_refreshed">All widgets redrawn.</string>

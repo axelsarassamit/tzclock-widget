@@ -137,12 +137,18 @@ class WidgetConfigActivity : AppCompatActivity() {
     }
 
     private fun seedDefaultsIfNew() {
-        if (prefs.getSlot(appWidgetId, 1) != null) return
-        prefs.setSlot(appWidgetId, 1, "Asia/Singapore")
-        prefs.setSlot(appWidgetId, 2, "Europe/London")
-        if (WidgetRenderer.maxSecondaries(kind) >= 3) {
-            prefs.setSlot(appWidgetId, 3, "America/New_York")
+        if (prefs.isInitialized(appWidgetId)) return
+        if (prefs.getSlot(appWidgetId, 1) == null) {
+            prefs.setSlot(appWidgetId, 1, "Asia/Singapore")
+            prefs.setSlot(appWidgetId, 2, "Europe/London")
+            if (WidgetRenderer.maxSecondaries(kind) >= 3) {
+                prefs.setSlot(appWidgetId, 3, "America/New_York")
+            }
+            if (WidgetRenderer.maxSecondaries(kind) >= 4) {
+                prefs.setSlot(appWidgetId, 4, "Europe/Stockholm")
+            }
         }
+        prefs.markInitialized(appWidgetId)
     }
 
     private fun buildRow(slot: Int, primary: Boolean) {
@@ -260,10 +266,16 @@ class WidgetConfigActivity : AppCompatActivity() {
             .setTitle(if (slot == 0) R.string.config_pick_main else R.string.config_pick_secondary)
             .setView(container)
             .setNegativeButton(R.string.config_cancel_short, null)
-            .setNeutralButton(R.string.config_use_phone_time) { _, _ ->
-                prefs.setSlot(appWidgetId, slot, null)
-                refreshValueText(slot)
-                WidgetRenderer.update(this, appWidgetId, kind)
+            .apply {
+                // Only the main clock can follow the phone. Clearing a city
+                // is done with its dedicated × button.
+                if (slot == 0) {
+                    setNeutralButton(R.string.config_use_phone_time) { _, _ ->
+                        prefs.setSlot(appWidgetId, slot, null)
+                        refreshValueText(slot)
+                        WidgetRenderer.update(this@WidgetConfigActivity, appWidgetId, kind)
+                    }
+                }
             }
             .create()
 
