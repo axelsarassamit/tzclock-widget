@@ -56,6 +56,12 @@ object WidgetRenderer {
         else -> R.layout.widget_wide_4x2
     }
 
+    /** Adaptive wide_4x2 picks a 2- or 4-column grid based on zone count. */
+    fun chooseLayout(kind: String, filled: Int): Int = when (kind) {
+        KIND_WIDE_4X2 -> if (filled >= 4) R.layout.widget_wide_4x2_4col else R.layout.widget_wide_4x2
+        else -> layoutFor(kind)
+    }
+
     private fun slotSpecs(kind: String): List<RowSpec> = when (kind) {
         KIND_WIDE_4X1 -> listOf(
             RowSpec(R.id.secRow1, R.id.sec1Label, R.id.sec1Time),
@@ -94,8 +100,11 @@ object WidgetRenderer {
         try {
             val prefs = WidgetPrefs(context)
             val style = prefs.getStyle(appWidgetId)
-            Log.i(TAG, "update id=$appWidgetId kind=$kind style=${style.id}")
-            val views = RemoteViews(context.packageName, layoutFor(kind))
+            val filledCount = slotSpecs(kind).indices.count { i ->
+                !prefs.getSlot(appWidgetId, i + 1).isNullOrBlank()
+            }
+            Log.i(TAG, "update id=$appWidgetId kind=$kind style=${style.id} filled=$filledCount")
+            val views = RemoteViews(context.packageName, chooseLayout(kind, filledCount))
 
             // Surface for this style (background gradient + hairline stroke).
             views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
