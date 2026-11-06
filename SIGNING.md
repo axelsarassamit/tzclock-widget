@@ -44,7 +44,7 @@ The unsigned APK output is not installable until signed.
 
 ## Upgrades
 
-For every new version, increase `versionCode` in `app/build.gradle.kts`.
+For every new version, increase `versionCode` in `app/build.gradle.kts`. v1.3.1 uses versionCode 5 and the same permanent certificate as v1.3.0.
 The `versionName` is just the human-readable display version.
 
 **Migration warning:** v1.0.0 and v1.1.0 were signed with temporary debug
