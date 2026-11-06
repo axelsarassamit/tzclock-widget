@@ -28,12 +28,16 @@ abstract class BaseTZWidget(private val kind: String) : AppWidgetProvider() {
     }
 
     private fun seedDefaultsIfEmpty(prefs: WidgetPrefs, appWidgetId: Int, kind: String) {
+        if (prefs.isInitialized(appWidgetId)) return
         val max = WidgetRenderer.maxSecondaries(kind)
         val anySet = (1..max).any { prefs.getSlot(appWidgetId, it) != null }
-        if (anySet) return
-        prefs.setSlot(appWidgetId, 1, "Asia/Singapore")
-        if (max >= 2) prefs.setSlot(appWidgetId, 2, "Europe/London")
-        if (max >= 3) prefs.setSlot(appWidgetId, 3, "America/New_York")
+        if (!anySet) {
+            prefs.setSlot(appWidgetId, 1, "Asia/Singapore")
+            if (max >= 2) prefs.setSlot(appWidgetId, 2, "Europe/London")
+            if (max >= 3) prefs.setSlot(appWidgetId, 3, "America/New_York")
+            if (max >= 4) prefs.setSlot(appWidgetId, 4, "Europe/Stockholm")
+        }
+        prefs.markInitialized(appWidgetId)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -51,7 +55,7 @@ abstract class BaseTZWidget(private val kind: String) : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) {
-        WidgetAlarmScheduler.ensureScheduled(context)
+        // TextClock updates itself while the launcher is displaying the widget.
     }
 
     /**
