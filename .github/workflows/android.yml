@@ -84,23 +84,23 @@ jobs:
             --ks-key-alias tzclock \
             --ks-pass env:TZCLOCK_KEYSTORE_PASSWORD \
             --key-pass env:TZCLOCK_KEYSTORE_PASSWORD \
-            --out "$RUNNER_TEMP/TZ-Clock-v1.3.1.apk" \
+            --out "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk" \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.3.1.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk"
           echo "TZCLOCK_SIGNED=true" >> "$GITHUB_ENV"
 
       - name: Upload signed upgradeable APK
         if: env.TZCLOCK_SIGNED == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.3.1-signed-apk
-          path: ${{ runner.temp }}/TZ-Clock-v1.3.1.apk
+          name: tzclock-v1.4.0-signed-apk
+          path: ${{ runner.temp }}/TZ-Clock-v1.4.0.apk
           if-no-files-found: error
 
       - name: Upload unsigned APK for local signing
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.3.1-unsigned-release
+          name: tzclock-v1.4.0-unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
 
@@ -120,14 +120,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="v1.3.1"
+          tag="v1.4.0"
           if ! gh release view "$tag" >/dev/null 2>&1; then
             gh release create "$tag" --target "$GITHUB_SHA" \
-              --title "TZ Clock v1.3.1 — 4×2 layout fix" \
-              --notes "Fixes the weekday being clipped beneath the divider on Xiaomi/HyperOS. Keeps the 82sp large centered main clock, Manrope and JetBrains Mono styling, and four configurable city clocks. Native clocks update themselves without background alarms. Version code 5. This release uses the permanent signing certificate from v1.3.0 onward. IMPORTANT: if the repository signing secrets are not yet configured, the release will contain source code only; get the signed APK from the project owner, and do not attempt to install an unsigned build."
+              --title "TZ Clock v1.4.0 — 4×2 layout fix" \
+              --notes "Fixes the old 4x1/2x4 widget providers and oversized settings UI. Keeps the 82sp large centered main clock, Manrope and JetBrains Mono styling, and four configurable city clocks. Native clocks update themselves without background alarms. Version code 5. This release uses the permanent signing certificate from v1.3.0 onward. IMPORTANT: if the repository signing secrets are not yet configured, the release will contain source code only; get the signed APK from the project owner, and do not attempt to install an unsigned build."
           fi
           if [[ "${TZCLOCK_SIGNED:-}" == "true" ]]; then
-            gh release upload "$tag" "$RUNNER_TEMP/TZ-Clock-v1.3.1.apk" --clobber
+            gh release upload "$tag" "$RUNNER_TEMP/TZ-Clock-v1.4.0.apk" --clobber
             echo "Signed APK published in release assets."
           else
             echo "::warning::Release published without an APK asset because signing secrets are not configured. The signing key is never committed."
