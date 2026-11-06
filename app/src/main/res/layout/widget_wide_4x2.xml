@@ -11,20 +11,20 @@
     android:padding="6dp"
     android:background="@drawable/widget_bg_midnight">
 
-    <!-- Main clock takes every remaining vertical dp after the fixed city row. -->
-    <LinearLayout
+    <!-- Flexible hero area. Main clock and weekday are anchored independently.
+         This prevents the large digit font metrics from pushing the weekday
+         under the divider on Xiaomi/HyperOS launchers. -->
+    <FrameLayout
         android:id="@+id/hero"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:baselineAligned="false">
+        android:layout_weight="1">
 
         <TextClock
             android:id="@+id/mainTime"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
             android:gravity="center"
             android:fontFamily="@font/jetbrains_mono"
             android:textStyle="bold"
@@ -41,11 +41,12 @@
             android:id="@+id/mainDay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-3dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="5dp"
             android:fontFamily="@font/manrope"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:letterSpacing="0.32"
+            android:letterSpacing="0.27"
             android:textAllCaps="true"
             android:singleLine="true"
             android:textSize="12sp"
@@ -53,7 +54,7 @@
             android:format12Hour="EEEE"
             android:format24Hour="EEEE"
             android:text="SATURDAY" />
-    </LinearLayout>
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/dividerMain"
