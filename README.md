@@ -1,7 +1,7 @@
 # TZ Clock — simple Android home-screen clock
 
 A single **4×2** Android widget that shows a large centered 24-hour clock,
-the weekday directly beneath it, and **four small city clocks** in one row. The main clock uses **82sp JetBrains Mono**, city clocks **16sp JetBrains Mono**, and day/city labels **Manrope**.
+the weekday directly beneath it, and **four small city clocks** in one row. The main clock uses **82sp JetBrains Mono**, city clocks **16sp JetBrains Mono**, and day/city labels **Manrope**. The weekday is independently anchored above the divider so large clock fonts cannot clip it on Xiaomi/HyperOS.
 
 There is no weather, calendar, news, account, network access, or other data.
 This is only a clock.
@@ -25,7 +25,7 @@ For upgradeable APKs, use a signed release built with the permanent signing cert
 workflow run and download the signed-release artifact once repository signing secrets are configured. Never use a one-off debug build for future upgrades. The phone must allow installation from your browser
 or file manager.
 
-**Important:** v1.3.0 is the first version signed with a permanent signing key. Older debug-signed APKs must be uninstalled once. Preserve the v1.3.0 signing key for all subsequent updates. Never commit the key or password to GitHub. See `SIGNING.md`.
+**Important:** v1.3.1 is the first version signed with a permanent signing key. Older debug-signed APKs must be uninstalled once. Preserve the v1.3.1 signing key for all subsequent updates. Never commit the key or password to GitHub. See `SIGNING.md`.
 
 To add the widget: long-press the Android home screen → Widgets → TZ Clock
 (4×2) → drag it to the home screen → choose cities and style → Save.
@@ -51,4 +51,4 @@ The Android project is in `app/`. The only widget provider advertised in
 `WidgetPrefs`. `BootReceiver` redraws static labels after boot,
 timezone/locale changes and app updates.
 
-Version: 1.3.0.
+Version: 1.3.1.
