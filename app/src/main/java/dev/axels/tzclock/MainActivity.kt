@@ -9,7 +9,7 @@ import dev.axels.tzclock.widget.WidgetRenderer
 import dev.axels.tzclock.widget.Wide4x2Widget
 
 /**
- * Simple launcher screen. Explains the three widget sizes and refreshes any
+ * Simple launcher screen. Explains the single 4x2 widget and refreshes any
  * already-installed widgets when the user opens the app after changing config.
  */
 class MainActivity : AppCompatActivity() {
