@@ -48,8 +48,8 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_below="@id/mainTime"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="3dp"
         android:background="@color/divider" />
 
     <!-- Six secondary rows, each a RelativeLayout -->
@@ -58,8 +58,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/dividerMain"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp">
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp">
         <TextView
             android:id="@+id/sec1Label"
             android:layout_width="wrap_content"
@@ -88,8 +88,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/secRow1"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp">
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp">
         <TextView
             android:id="@+id/sec2Label"
             android:layout_width="wrap_content"
@@ -118,8 +118,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/secRow2"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
         android:visibility="gone">
         <TextView
             android:id="@+id/sec3Label"
@@ -149,8 +149,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/secRow3"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
         android:visibility="gone">
         <TextView
             android:id="@+id/sec4Label"
@@ -180,8 +180,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/secRow4"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
         android:visibility="gone">
         <TextView
             android:id="@+id/sec5Label"
@@ -211,8 +211,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_below="@id/secRow5"
-        android:paddingTop="3dp"
-        android:paddingBottom="3dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
         android:visibility="gone">
         <TextView
             android:id="@+id/sec6Label"
