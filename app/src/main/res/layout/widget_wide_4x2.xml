@@ -8,13 +8,14 @@
     <TextView android:id="@+id/mainTime"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_centerHorizontal="true" android:layout_alignParentTop="true"
-        android:fontFamily="monospace" android:textStyle="bold"
+        android:fontFamily="monospace" android:textStyle="bold" android:includeFontPadding="false"
         android:textColor="@color/accent" android:textSize="44sp"
         android:letterSpacing="0.01" android:maxLines="1" android:text="00:00" />
 
     <TextView android:id="@+id/mainDay"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_below="@id/mainTime" android:layout_centerHorizontal="true"
+        android:layout_marginTop="-6dp" android:includeFontPadding="false"
         android:textColor="@color/text_muted" android:textSize="15sp"
         android:letterSpacing="0.25" android:maxLines="1" android:text="FRIDAY" />
 
