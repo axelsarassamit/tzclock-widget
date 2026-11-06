@@ -56,16 +56,12 @@ object WidgetRenderer {
         else -> R.layout.widget_wide_4x2
     }
 
-    /** Adaptive wide_4x2 picks a grid variant whose row count matches the zone count. */
-    fun chooseLayout(kind: String, filled: Int): Int = when (kind) {
-        KIND_WIDE_4X2 -> when {
-            filled <= 2 -> R.layout.widget_wide_4x2
-            filled == 3 -> R.layout.widget_wide_4x2_2row
-            filled == 4 -> R.layout.widget_wide_4x2_4col
-            else -> R.layout.widget_wide_4x2_4col2
-        }
-        else -> layoutFor(kind)
-    }
+    /**
+     * Always the same layout for the adaptive widget. MIUI's launcher caches the
+     * inflated view and will not re-inflate on a layoutId change, so we keep one
+     * layout and scale purely via cell visibility + runtime main-clock sizing.
+     */
+    fun chooseLayout(kind: String, filled: Int): Int = layoutFor(kind)
 
     private fun slotSpecs(kind: String): List<RowSpec> = when (kind) {
         KIND_WIDE_4X1 -> listOf(
@@ -129,6 +125,14 @@ object WidgetRenderer {
             views.setTextColor(R.id.mainTime, style.accent)
             views.setTextColor(R.id.mainCity, style.textPrimary)
             views.setTextColor(R.id.mainDay, style.textMuted)
+
+            // Scale the main clock to the available space (adaptive kind only, API 31+).
+            if (kind == KIND_WIDE_4X2 && android.os.Build.VERSION.SDK_INT >= 31) {
+                val mainSp = if (filledCount <= 2) 52f else 30f
+                views.setTextViewTextSize(
+                    R.id.mainTime, android.util.TypedValue.COMPLEX_UNIT_SP, mainSp
+                )
+            }
 
             // Divider hairline.
             runCatching { views.setInt(R.id.dividerMain, "setBackgroundColor", style.divider) }
