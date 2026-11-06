@@ -26,11 +26,15 @@
     <string name="config_cancel">Cancel</string>
     <string name="config_cancel_short">Cancel</string>
 
-    <string name="main_explain">Long-press the home screen → Widgets → find “TZ Clock”. Pick a size. Then choose which timezones appear on the widget.</string>
+    <string name="main_explain">Long-press the home screen → Widgets → find “TZ Clock”. Add the 4×2 clock and choose your cities.</string>
     <string name="main_sizes_header">Sizes available</string>
     <string name="main_sizes_body">One simple 4×2 home-screen clock. The large time and weekday are centered, with four city clocks underneath. All clocks show 24-hour time and update automatically.</string>
     <string name="main_open_config">Edit first widget</string>
     <string name="main_refresh">Refresh all</string>
     <string name="main_refreshed">All widgets redrawn.</string>
     <string name="main_no_widget">No widget installed yet. Add one from the widget picker first.</string>
+    <string name="config_compact_title">Your clock</string>
+    <string name="config_compact_hint">Choose a theme and your four cities. The large clock follows your phone unless changed.</string>
+    <string name="config_city_slot_fmt">City %1$d</string>
+    <string name="config_remove_city">Remove city</string>
 </resources>
