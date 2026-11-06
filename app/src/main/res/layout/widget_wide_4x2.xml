@@ -47,7 +47,7 @@
                 android:layout_below="@id/sec1Label" android:layout_centerHorizontal="true"
                 android:layout_marginTop="2dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="22sp"
+                android:textColor="@color/text_primary" android:textSize="18sp"
                 android:text="00:00" />
         </RelativeLayout>
 
@@ -68,7 +68,7 @@
                 android:layout_below="@id/sec2Label" android:layout_centerHorizontal="true"
                 android:layout_marginTop="2dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="22sp"
+                android:textColor="@color/text_primary" android:textSize="18sp"
                 android:text="00:00" />
         </RelativeLayout>
 
@@ -90,7 +90,7 @@
                 android:layout_below="@id/sec3Label" android:layout_centerHorizontal="true"
                 android:layout_marginTop="2dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="22sp"
+                android:textColor="@color/text_primary" android:textSize="18sp"
                 android:text="00:00" />
         </RelativeLayout>
 
@@ -112,7 +112,7 @@
                 android:layout_below="@id/sec4Label" android:layout_centerHorizontal="true"
                 android:layout_marginTop="2dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="22sp"
+                android:textColor="@color/text_primary" android:textSize="18sp"
                 android:text="00:00" />
         </RelativeLayout>
     </GridLayout>
