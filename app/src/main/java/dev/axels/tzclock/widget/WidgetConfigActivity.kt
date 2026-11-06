@@ -82,13 +82,13 @@ class WidgetConfigActivity : AppCompatActivity() {
         val outer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(10), dp(10), dp(10))
+            setPadding(dp(16), dp(8), dp(8), dp(8))
             background = androidx.core.content.ContextCompat.getDrawable(
                 this@WidgetConfigActivity, R.drawable.config_row_background
             )
             layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(76)
-            ).apply { bottomMargin = dp(9) }
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(68)
+            ).apply { bottomMargin = dp(8) }
         }
         val info = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -98,13 +98,16 @@ class WidgetConfigActivity : AppCompatActivity() {
         info.addView(title(label))
         info.addView(current)
         outer.addView(info)
-        val edit = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = getString(R.string.config_change)
-            textSize = 12f
-            minWidth = 0
-            minimumWidth = 0
-            isAllCaps = false
-            layoutParams = LinearLayout.LayoutParams(dp(76), dp(44))
+        // Icon-only action avoids localized "Change" text wrapping on narrow screens.
+        val edit = TextView(this).apply {
+            text = "✎"
+            textSize = 23f
+            gravity = Gravity.CENTER
+            setTextColor(getColor(R.color.text_primary))
+            contentDescription = getString(R.string.config_change) + " " + label
+            isClickable = true
+            isFocusable = true
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
             setOnClickListener { onClick() }
         }
         outer.addView(edit)
