@@ -126,14 +126,6 @@ object WidgetRenderer {
             views.setTextColor(R.id.mainCity, style.textPrimary)
             views.setTextColor(R.id.mainDay, style.textMuted)
 
-            // Scale the main clock to the available space (adaptive kind only, API 31+).
-            if (kind == KIND_WIDE_4X2 && android.os.Build.VERSION.SDK_INT >= 31) {
-                val mainSp = if (filledCount <= 2) 52f else 30f
-                views.setTextViewTextSize(
-                    R.id.mainTime, android.util.TypedValue.COMPLEX_UNIT_SP, mainSp
-                )
-            }
-
             // Divider hairline.
             runCatching { views.setInt(R.id.dividerMain, "setBackgroundColor", style.divider) }
 
