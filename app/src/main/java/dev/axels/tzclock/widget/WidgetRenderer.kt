@@ -56,9 +56,14 @@ object WidgetRenderer {
         else -> R.layout.widget_wide_4x2
     }
 
-    /** Adaptive wide_4x2 picks a 2- or 4-column grid based on zone count. */
+    /** Adaptive wide_4x2 picks a grid variant whose row count matches the zone count. */
     fun chooseLayout(kind: String, filled: Int): Int = when (kind) {
-        KIND_WIDE_4X2 -> if (filled >= 4) R.layout.widget_wide_4x2_4col else R.layout.widget_wide_4x2
+        KIND_WIDE_4X2 -> when {
+            filled <= 2 -> R.layout.widget_wide_4x2
+            filled == 3 -> R.layout.widget_wide_4x2_2row
+            filled == 4 -> R.layout.widget_wide_4x2_4col
+            else -> R.layout.widget_wide_4x2_4col2
+        }
         else -> layoutFor(kind)
     }
 
