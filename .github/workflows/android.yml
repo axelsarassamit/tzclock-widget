@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -37,6 +37,45 @@ jobs:
         with:
           gradle-version: '8.14'
 
+      - name: Download licensed Canva fonts for Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/res/font third_party_fonts
+          if [[ ! -s app/src/main/res/font/jetbrains_mono.ttf ]]; then
+            curl --fail --silent --show-error --location --retry 3 \
+              'https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf' \
+              --output app/src/main/res/font/jetbrains_mono.ttf
+          fi
+          if [[ ! -s app/src/main/res/font/manrope.ttf ]]; then
+            curl --fail --silent --show-error --location --retry 3 \
+              'https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf' \
+              --output app/src/main/res/font/manrope.ttf
+          fi
+          if [[ ! -s third_party_fonts/JetBrainsMono-OFL.txt ]]; then
+            curl --fail --silent --show-error --location --retry 3 \
+              'https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/OFL.txt' \
+              --output third_party_fonts/JetBrainsMono-OFL.txt
+          fi
+          if [[ ! -s third_party_fonts/Manrope-OFL.txt ]]; then
+            curl --fail --silent --show-error --location --retry 3 \
+              'https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt' \
+              --output third_party_fonts/Manrope-OFL.txt
+          fi
+          file app/src/main/res/font/*.ttf
+
+      - name: Save licensed fonts in repository for reproducible offline builds
+        if: github.event_name == 'push' && github.ref == 'refs/heads/fix/simple-4x2-live-clock'
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/src/main/res/font/*.ttf third_party_fonts/*.txt
+          if ! git diff --cached --quiet; then
+            git commit -m 'Vendor OFL-licensed Manrope and JetBrains Mono fonts'
+            git push origin HEAD:fix/simple-4x2-live-clock || echo "::warning::Could not push font assets; build will still include fonts."
+          fi
+
       - name: Assemble unsigned release
         run: gradle --no-daemon --console=plain :app:assembleRelease
 
@@ -57,23 +96,23 @@ jobs:
             --ks-key-alias tzclock \
             --ks-pass env:TZCLOCK_KEYSTORE_PASSWORD \
             --key-pass env:TZCLOCK_KEYSTORE_PASSWORD \
-            --out "$RUNNER_TEMP/TZ-Clock-v1.2.0.apk" \
+            --out "$RUNNER_TEMP/TZ-Clock-v1.3.0.apk" \
             app/build/outputs/apk/release/app-release-unsigned.apk
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.2.0.apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$RUNNER_TEMP/TZ-Clock-v1.3.0.apk"
           echo "TZCLOCK_SIGNED=true" >> "$GITHUB_ENV"
 
       - name: Upload signed upgradeable APK
         if: env.TZCLOCK_SIGNED == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.2.0-signed-apk
-          path: ${{ runner.temp }}/TZ-Clock-v1.2.0.apk
+          name: tzclock-v1.3.0-signed-apk
+          path: ${{ runner.temp }}/TZ-Clock-v1.3.0.apk
           if-no-files-found: error
 
       - name: Upload unsigned APK for local signing
         uses: actions/upload-artifact@v4
         with:
-          name: tzclock-v1.2.0-unsigned-release
+          name: tzclock-v1.3.0-unsigned-release
           path: app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
 
