@@ -4,32 +4,31 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_bg_midnight" android:padding="@dimen/widget_padding">
 
-    <!-- One row of four clocks: local + up to three zones, side by side. -->
-    <GridLayout android:id="@+id/secGrid"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_centerVertical="true"
-        android:useDefaultMargins="false"
-        android:columnCount="4" android:rowCount="1">
+    <!-- Hero main clock, centered: big time + full weekday beneath. -->
+    <TextView android:id="@+id/mainTime"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_centerHorizontal="true" android:layout_alignParentTop="true"
+        android:layout_marginTop="2dp"
+        android:fontFamily="monospace" android:textStyle="bold"
+        android:textColor="@color/accent" android:textSize="40sp"
+        android:letterSpacing="0.02" android:maxLines="1" android:text="00:00" />
 
-        <!-- Cell 1: main / local clock (time + full weekday below) -->
-        <RelativeLayout android:id="@+id/mainCell"
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="4dp">
-            <TextView android:id="@+id/mainTime"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_centerHorizontal="true" android:fontFamily="monospace"
-                android:textStyle="bold" android:textColor="@color/accent"
-                android:textSize="22sp" android:letterSpacing="0.02" android:maxLines="1" android:text="00:00" />
-            <TextView android:id="@+id/mainDay"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_below="@id/mainTime" android:layout_centerHorizontal="true"
-                android:textColor="@color/text_muted" android:textSize="@dimen/sec_label_size"
-                android:text="Monday" />
-        </RelativeLayout>
+    <TextView android:id="@+id/mainDay"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_below="@id/mainTime" android:layout_centerHorizontal="true"
+        android:textColor="@color/text_muted" android:textSize="@dimen/label_size"
+        android:text="Monday" />
+
+    <!-- Centered grid of zones: city on top, time below, 3 columns. -->
+    <GridLayout android:id="@+id/secGrid"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_below="@id/mainDay" android:layout_centerHorizontal="true"
+        android:layout_marginTop="8dp"
+        android:useDefaultMargins="false" android:columnCount="3">
 
         <RelativeLayout android:id="@+id/secRow1"
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="4dp">
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_columnWeight="1" android:padding="5dp">
             <TextView android:id="@+id/sec1Label"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_alignParentTop="true" android:layout_centerHorizontal="true"
@@ -39,13 +38,14 @@
             <TextView android:id="@+id/sec1Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec1Label" android:layout_centerHorizontal="true"
-                android:fontFamily="monospace" android:textColor="@color/text_primary"
-                android:textSize="20sp" android:maxLines="1" android:text="00:00" />
+                android:fontFamily="monospace" android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="20sp"
+                android:text="00:00" />
         </RelativeLayout>
 
         <RelativeLayout android:id="@+id/secRow2"
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="4dp">
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_columnWeight="1" android:padding="5dp">
             <TextView android:id="@+id/sec2Label"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_alignParentTop="true" android:layout_centerHorizontal="true"
@@ -55,13 +55,14 @@
             <TextView android:id="@+id/sec2Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec2Label" android:layout_centerHorizontal="true"
-                android:fontFamily="monospace" android:textColor="@color/text_primary"
-                android:textSize="20sp" android:maxLines="1" android:text="00:00" />
+                android:fontFamily="monospace" android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="20sp"
+                android:text="00:00" />
         </RelativeLayout>
 
         <RelativeLayout android:id="@+id/secRow3"
-            android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="4dp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_columnWeight="1" android:padding="5dp"
             android:visibility="gone">
             <TextView android:id="@+id/sec3Label"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -72,8 +73,63 @@
             <TextView android:id="@+id/sec3Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec3Label" android:layout_centerHorizontal="true"
-                android:fontFamily="monospace" android:textColor="@color/text_primary"
-                android:textSize="20sp" android:maxLines="1" android:text="00:00" />
+                android:fontFamily="monospace" android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="20sp"
+                android:text="00:00" />
+        </RelativeLayout>
+
+        <RelativeLayout android:id="@+id/secRow4"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_columnWeight="1" android:padding="5dp"
+            android:visibility="gone">
+            <TextView android:id="@+id/sec4Label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_alignParentTop="true" android:layout_centerHorizontal="true"
+                android:maxLines="1" android:ellipsize="end"
+                android:textColor="@color/text_muted" android:textSize="@dimen/sec_label_size"
+                android:text="Sydney" />
+            <TextView android:id="@+id/sec4Time"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_below="@id/sec4Label" android:layout_centerHorizontal="true"
+                android:fontFamily="monospace" android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="20sp"
+                android:text="00:00" />
+        </RelativeLayout>
+
+        <RelativeLayout android:id="@+id/secRow5"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_columnWeight="1" android:padding="5dp"
+            android:visibility="gone">
+            <TextView android:id="@+id/sec5Label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_alignParentTop="true" android:layout_centerHorizontal="true"
+                android:maxLines="1" android:ellipsize="end"
+                android:textColor="@color/text_muted" android:textSize="@dimen/sec_label_size"
+                android:text="Dubai" />
+            <TextView android:id="@+id/sec5Time"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_below="@id/sec5Label" android:layout_centerHorizontal="true"
+                android:fontFamily="monospace" android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="20sp"
+                android:text="00:00" />
+        </RelativeLayout>
+
+        <RelativeLayout android:id="@+id/secRow6"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_columnWeight="1" android:padding="5dp"
+            android:visibility="gone">
+            <TextView android:id="@+id/sec6Label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_alignParentTop="true" android:layout_centerHorizontal="true"
+                android:maxLines="1" android:ellipsize="end"
+                android:textColor="@color/text_muted" android:textSize="@dimen/sec_label_size"
+                android:text="Los Angeles" />
+            <TextView android:id="@+id/sec6Time"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_below="@id/sec6Label" android:layout_centerHorizontal="true"
+                android:fontFamily="monospace" android:maxLines="1"
+                android:textColor="@color/text_primary" android:textSize="20sp"
+                android:text="00:00" />
         </RelativeLayout>
     </GridLayout>
 </RelativeLayout>

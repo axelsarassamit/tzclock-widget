@@ -45,7 +45,7 @@ object WidgetRenderer {
 
     fun maxSecondaries(kind: String): Int = when (kind) {
         KIND_WIDE_4X1 -> 2
-        KIND_WIDE_4X2 -> 3
+        KIND_WIDE_4X2 -> 6
         KIND_TALL_2X4 -> 3
         else -> 3
     }
@@ -77,6 +77,9 @@ object WidgetRenderer {
             RowSpec(R.id.secRow1, R.id.sec1Label, R.id.sec1Time),
             RowSpec(R.id.secRow2, R.id.sec2Label, R.id.sec2Time),
             RowSpec(R.id.secRow3, R.id.sec3Label, R.id.sec3Time),
+            RowSpec(R.id.secRow4, R.id.sec4Label, R.id.sec4Time),
+            RowSpec(R.id.secRow5, R.id.sec5Label, R.id.sec5Time),
+            RowSpec(R.id.secRow6, R.id.sec6Label, R.id.sec6Time),
         )
     }
 
