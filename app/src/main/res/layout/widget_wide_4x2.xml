@@ -9,21 +9,21 @@
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_centerHorizontal="true" android:layout_alignParentTop="true"
         android:fontFamily="monospace" android:textStyle="bold" android:includeFontPadding="false"
-        android:textColor="@color/accent" android:textSize="42sp"
+        android:textColor="@color/accent" android:textSize="58sp"
         android:letterSpacing="0.01" android:maxLines="1" android:text="00:00" android:format12Hour="HH:mm" android:format24Hour="HH:mm" />
 
     <TextClock android:id="@+id/mainDay"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_below="@id/mainTime" android:layout_centerHorizontal="true"
-        android:layout_marginTop="-3dp" android:includeFontPadding="false"
-        android:textColor="@color/text_muted" android:textSize="15sp"
+        android:layout_marginTop="-4dp" android:includeFontPadding="false"
+        android:textColor="@color/text_muted" android:textSize="12sp"
         android:letterSpacing="0.20" android:textAllCaps="true" android:maxLines="1" android:text="FRIDAY" android:format12Hour="EEEE" android:format24Hour="EEEE" />
 
     <!-- Horizontal rule under the main clock. -->
     <FrameLayout android:id="@+id/dividerMain"
         android:layout_width="match_parent" android:layout_height="1dp"
-        android:layout_below="@id/mainDay" android:layout_marginTop="2dp"
-        android:layout_marginBottom="1dp" android:background="@color/divider" />
+        android:layout_below="@id/mainDay" android:layout_marginTop="0dp"
+        android:layout_marginBottom="0dp" android:background="@color/divider" />
 
     <!-- Four zones in equal-weight columns that fill the full width.
          Each cell: uppercase city on top, time below; cells 2..4 have a
@@ -35,7 +35,7 @@
 
         <RelativeLayout android:id="@+id/secRow1"
             android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="3dp">
+            android:layout_columnWeight="1" android:padding="2dp">
             <TextView android:id="@+id/sec1Label"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_alignParentTop="true" android:layout_centerHorizontal="true"
@@ -45,15 +45,15 @@
             <TextClock android:id="@+id/sec1Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec1Label" android:layout_centerHorizontal="true"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="0dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="16sp"
+                android:textColor="@color/text_primary" android:textSize="15sp"
                 android:text="00:00" android:format12Hour="HH:mm" android:format24Hour="HH:mm" />
         </RelativeLayout>
 
         <RelativeLayout android:id="@+id/secRow2"
             android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="3dp">
+            android:layout_columnWeight="1" android:padding="2dp">
             <FrameLayout android:id="@+id/sec2Divider"
                 android:layout_width="1dp" android:layout_height="match_parent"
                 android:layout_alignParentStart="true" android:background="@color/divider" />
@@ -66,15 +66,15 @@
             <TextClock android:id="@+id/sec2Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec2Label" android:layout_centerHorizontal="true"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="0dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="16sp"
+                android:textColor="@color/text_primary" android:textSize="15sp"
                 android:text="00:00" android:format12Hour="HH:mm" android:format24Hour="HH:mm" />
         </RelativeLayout>
 
         <RelativeLayout android:id="@+id/secRow3"
             android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="3dp"
+            android:layout_columnWeight="1" android:padding="2dp"
             android:visibility="gone">
             <FrameLayout android:id="@+id/sec3Divider"
                 android:layout_width="1dp" android:layout_height="match_parent"
@@ -88,15 +88,15 @@
             <TextClock android:id="@+id/sec3Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec3Label" android:layout_centerHorizontal="true"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="0dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="16sp"
+                android:textColor="@color/text_primary" android:textSize="15sp"
                 android:text="00:00" android:format12Hour="HH:mm" android:format24Hour="HH:mm" />
         </RelativeLayout>
 
         <RelativeLayout android:id="@+id/secRow4"
             android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_columnWeight="1" android:padding="3dp"
+            android:layout_columnWeight="1" android:padding="2dp"
             android:visibility="gone">
             <FrameLayout android:id="@+id/sec4Divider"
                 android:layout_width="1dp" android:layout_height="match_parent"
@@ -110,9 +110,9 @@
             <TextClock android:id="@+id/sec4Time"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_below="@id/sec4Label" android:layout_centerHorizontal="true"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="0dp"
                 android:fontFamily="monospace" android:textStyle="bold" android:maxLines="1"
-                android:textColor="@color/text_primary" android:textSize="16sp"
+                android:textColor="@color/text_primary" android:textSize="15sp"
                 android:text="00:00" android:format12Hour="HH:mm" android:format24Hour="HH:mm" />
         </RelativeLayout>
     </GridLayout>
