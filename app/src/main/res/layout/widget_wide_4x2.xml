@@ -4,36 +4,28 @@
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/widget_bg_midnight" android:padding="@dimen/widget_padding">
 
-    <TextView
-        android:id="@+id/mainTime"
+    <TextView android:id="@+id/mainTime"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_alignParentStart="true" android:layout_alignParentTop="true"
-        android:textColor="@color/accent" android:textSize="@dimen/main_time_size"
+        android:layout_centerHorizontal="true" android:layout_alignParentTop="true"
+        android:layout_marginTop="6dp"
+        android:textColor="@color/accent" android:textSize="52sp"
         android:fontFamily="monospace" android:textStyle="bold"
         android:letterSpacing="0.02" android:text="00:00" />
-
-    <TextView
-        android:id="@+id/mainCity"
+    <TextView android:id="@+id/mainCity"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/mainTime" android:layout_alignTop="@id/mainTime"
-        android:layout_marginStart="10dp" android:textColor="@color/text_primary"
+        android:layout_below="@id/mainTime" android:layout_centerHorizontal="true"
+        android:layout_marginTop="2dp" android:textColor="@color/text_primary"
         android:textSize="@dimen/label_size" android:textStyle="bold" android:text="Local" />
-
-    <TextView
-        android:id="@+id/mainDay"
+    <TextView android:id="@+id/mainDay"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_toEndOf="@id/mainTime" android:layout_below="@id/mainCity"
-        android:layout_marginStart="10dp" android:textColor="@color/text_muted"
+        android:layout_below="@id/mainCity" android:layout_centerHorizontal="true"
+        android:textColor="@color/text_muted"
         android:textSize="@dimen/sec_label_size" android:text="MON" />
-
-    <FrameLayout
-        android:id="@+id/dividerMain"
+    <FrameLayout android:id="@+id/dividerMain"
         android:layout_width="match_parent" android:layout_height="1dp"
-        android:layout_below="@id/mainTime" android:layout_marginTop="2dp"
+        android:layout_below="@id/mainDay" android:layout_marginTop="4dp"
         android:layout_marginBottom="2dp" android:background="@color/divider" />
-
-    <GridLayout
-        android:id="@+id/secGrid"
+    <GridLayout android:id="@+id/secGrid"
         android:layout_width="match_parent" android:layout_height="match_parent"
         android:layout_below="@id/dividerMain" android:layout_alignParentBottom="true"
         android:useDefaultMargins="false"
