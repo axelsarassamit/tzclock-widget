@@ -107,6 +107,7 @@ jobs:
 
       - name: Upload signed upgradeable APK
         if: env.TZCLOCK_SIGNED == 'true'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: tzclock-signed-apk
@@ -115,6 +116,7 @@ jobs:
           retention-days: 3
 
       - name: Upload unsigned APK for local signing
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: tzclock-unsigned-release
