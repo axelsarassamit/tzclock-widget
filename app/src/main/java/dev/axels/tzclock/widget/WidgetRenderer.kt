@@ -27,8 +27,8 @@ object WidgetRenderer {
             views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
             views.setString(R.id.mainTime, "setTimeZone", prefs.getSlot(widgetId, 0))
             views.setString(R.id.mainDay, "setTimeZone", prefs.getSlot(widgetId, 0))
-            views.setTextColor(R.id.mainTime, style.accent)
-            views.setTextColor(R.id.mainDay, style.textMuted)
+            runCatching { views.setInt(R.id.mainTime, "setTextColor", style.accent) }
+            runCatching { views.setInt(R.id.mainDay, "setTextColor", style.textMuted) }
             views.setInt(R.id.dividerMain, "setBackgroundColor", style.divider)
             val rowIds = intArrayOf(R.id.secRow1, R.id.secRow2, R.id.secRow3, R.id.secRow4)
             val labelIds = intArrayOf(R.id.sec1Label, R.id.sec2Label, R.id.sec3Label, R.id.sec4Label)
@@ -42,8 +42,8 @@ object WidgetRenderer {
                     views.setViewVisibility(rowIds[index], View.VISIBLE)
                     views.setTextViewText(labelIds[index], ZoneCatalog.shortLabel(zone).uppercase())
                     views.setString(timeIds[index], "setTimeZone", zone)
-                    views.setTextColor(labelIds[index], style.textMuted)
-                    views.setTextColor(timeIds[index], style.textPrimary)
+                    runCatching { views.setInt(labelIds[index], "setTextColor", style.textMuted) }
+                    runCatching { views.setInt(timeIds[index], "setTextColor", style.textPrimary) }
                 }
                 if (index > 0) views.setInt(dividers[index], "setBackgroundColor", style.divider)
             }
