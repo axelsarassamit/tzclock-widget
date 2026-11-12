@@ -183,18 +183,19 @@ class WidgetConfigActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(360))
         }
         val ids = ZoneCatalog.allSorted
-        val shown = mutableListOf<String>()
-        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown)
+        val results = mutableListOf<String>()
+        val adapter = ArrayAdapter<String>(this, android.R.layout.simple_list_item_1)
         list.adapter = adapter
         fun filter(query: String) {
             val q = query.trim().lowercase()
-            shown.clear()
-            shown.addAll(ids.filter {
+            results.clear()
+            results.addAll(ids.filter {
                 q.isEmpty() || it.lowercase().contains(q) ||
                     ZoneCatalog.shortLabel(it).lowercase().contains(q)
             })
+            adapter.setNotifyOnChange(false)
             adapter.clear()
-            adapter.addAll(shown)
+            adapter.addAll(results)
             adapter.notifyDataSetChanged()
         }
         search.addTextChangedListener(object : TextWatcher {
@@ -215,7 +216,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         }
         val dialog = builder.create()
         list.setOnItemClickListener { _, _, position, _ ->
-            stagedZones[slot] = shown[position]
+            stagedZones[slot] = results[position]
             refresh(slot)
             dialog.dismiss()
         }
