@@ -1,27 +1,34 @@
-# TZ Clock — Android 4×2 world clock
+# TZ Clock — React 4×2 World Clock Widget
 
-A simple, clock-only Android home-screen widget. **One size: 4×2.**
+A faithful React + TypeScript web port of the **TZ Clock** 4×2 world clock widget originally for Android.
 
-## Display
-- Large centered 24-hour local clock, with weekday below it.
-- Four configurable secondary city clocks in one row.
-- Five matching visual themes.
-- Manrope labels and JetBrains Mono digits.
-- Native Android TextClock views update without alarms or background polling.
+## Features
+- **Hero Display**: Large centered 24-hour local clock in JetBrains Mono with tabular figures.
+- **Day & Date**: Shows uppercase weekday and calendar date (e.g. `THURSDAY · 12 NOV` or `THURSDAY · 12 NOV 2026`), configurable in widget settings.
+- **Secondary City Clocks**: Four configurable secondary city clocks in a bottom row, separated by fine hairlines, with timezone and relative day indicators (+1d / -1d).
+- **Themes & Visual Styles**:
+  1. **Midnight Glass**: Dark navy gradient (`#18223C` → `#101827`) with mint accent (`#69E5D1`).
+  2. **Porcelain Daylight**: Soft daylight gradient (`#F6F5F1` → `#ECEAE4`) with deep teal accent (`#087E83`).
+  3. **Mono Graphite**: Crisp monochromatic dark slate (`#17191D`) with pure white digits (`#F5F5F4`).
+  4. **Aurora Night**: Deep purple/indigo gradient (`#172449` → `#101832` → `#0C1226`) with ice blue accent (`#8CEBFF`).
+  5. **Warm Paper**: Cream paper finish (`#F3ECDC`) with terracotta crimson accent (`#9D4E45`).
+  6. **Photo Album Background Theme**: Applies photos directly as the background *inside* the clock widget itself, with customizable dimming (15%–80%) and blur (0–10px) overlays.
+- **Google Photos Album Integration**:
+  - Curated collections (*Google Earth & Landscapes*, *City Lights & Skylines*, *Aurora & Cosmic Skies*, *Minimalist & Calm*).
+  - Add custom Google Photos shared album links or direct image URLs.
+  - Upload local photo files directly from your device.
+  - "Set on Clock" action instantly applies any photo as the clock theme background.
+- **Interactive Configuration**: Tap any widget to customize the theme, select clock photo backgrounds, format day dates, pin primary timezones, or hide/show secondary city slots.
 
-## Settings
-Tap the widget to change the theme, main timezone or any of the four cities.
-Changes are staged until **Save**; **Cancel** discards edits.
-The app includes one compact configuration screen, without obsolete 2×4 and 4×1 variants.
+## Tech Stack
+- React 18 + TypeScript + Vite
+- Tailwind CSS
+- Lucide React icons
+- JetBrains Mono & Manrope Google Fonts
 
-## Installation and updates
-Package ID: `dev.axels.tzclock`.
-v1.4.0 uses versionCode 6. It must be signed with the **same permanent certificate** as v1.3.0 and v1.3.1 for in-place upgrades.
-See [SIGNING.md](SIGNING.md). Never distribute unsigned APKs as installable releases.
-
-## Xiaomi/HyperOS
-After updating, if the widget picker still shows the retired 2×4 or 4×1 cards, restart the launcher or phone to clear its widget picker cache. The current manifest registers **only** `Wide4x2Widget`.
-
-## Build
-Run `gradle :app:assembleRelease` with JDK 17 and Android SDK 34.
-GitHub Actions builds the release and publishes a GitHub release after a successful main-branch build. An APK asset is attached only when the secure signing secrets are configured.
+## Development
+```bash
+npm install
+npm run dev
+```
+Open `http://localhost:3000` to run the app.

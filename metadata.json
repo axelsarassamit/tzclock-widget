@@ -1,0 +1,8 @@
+{
+  "name": "TZ Clock",
+  "description": "4×2 world clock widget with customizable themes and secondary city clocks",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
