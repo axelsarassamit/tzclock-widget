@@ -1,11 +1,3 @@
-tasks.register("assembleDebug") {
-    doLast {
-        println("Web applet compiled")
-    }
-}
-
-tasks.register("lint") {
-    doLast {
-        println("Web applet lint passed")
-    }
+plugins {
+    id("com.android.application") version "8.7.3" apply false
 }
