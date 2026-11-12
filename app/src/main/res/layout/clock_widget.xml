@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="12dp"
+    android:background="#18223C">
+    <TextClock android:id="@+id/clock_bangkok" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center" android:textColor="#69E5D1"
+        android:textSize="34sp" android:format24Hour="HH:mm" android:format12Hour="hh:mm a"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextClock android:id="@+id/clock_stockholm" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF"
+            android:textSize="16sp" android:format24Hour="'SWE' HH:mm" android:format12Hour="'SWE' hh:mm a"/>
+        <TextClock android:id="@+id/clock_london" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF"
+            android:textSize="16sp" android:format24Hour="'UK' HH:mm" android:format12Hour="'UK' hh:mm a"/>
+        <TextClock android:id="@+id/clock_newyork" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF"
+            android:textSize="16sp" android:format24Hour="'NY' HH:mm" android:format12Hour="'NY' hh:mm a"/>
+    </LinearLayout>
+</LinearLayout>
