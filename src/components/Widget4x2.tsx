@@ -1,5 +1,5 @@
-import React from 'react'
-import { WidgetInstance } from '../types/widget'
+import React, { useState, useEffect, useMemo } from 'react'
+import { WidgetInstance, CityWeatherData, PhotoAlbum } from '../types/widget'
 import { WIDGET_STYLES } from '../data/widgetStyles'
 import {
   formatTime24,
@@ -9,6 +9,12 @@ import {
   getDayDifference,
   getLocalZoneId,
 } from '../data/zoneCatalog'
+import {
+  fetchCityWeather,
+  getSimulatedCityWeather,
+  getWeatherIcon,
+  getWeatherBackgroundCss,
+} from '../data/weatherCatalog'
 import { Settings2 } from 'lucide-react'
 
 const DEFAULT_CLOCK_PHOTO =
@@ -17,6 +23,7 @@ const DEFAULT_CLOCK_PHOTO =
 interface Widget4x2Props {
   widget: WidgetInstance
   currentTime: Date
+  albums?: PhotoAlbum[]
   onClick?: () => void
   showEditHint?: boolean
   className?: string
@@ -25,6 +32,7 @@ interface Widget4x2Props {
 export const Widget4x2: React.FC<Widget4x2Props> = ({
   widget,
   currentTime,
+  albums = [],
   onClick,
   showEditHint = true,
   className = '',
@@ -53,10 +61,85 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
     widget.slots[4],
   ]
 
+  // Album photo rotating logic
+  const activeAlbum = useMemo(() => {
+    if (albums.length === 0) return null
+    return albums.find((a) => a.id === widget.photoAlbumId) || albums[0]
+  }, [albums, widget.photoAlbumId])
+
+  const albumPhotos = useMemo(() => {
+    return activeAlbum?.photos.map((p) => p.url) || []
+  }, [activeAlbum])
+
+  const [rotatingPhotoIndex, setRotatingPhotoIndex] = useState(0)
+
+  // Auto-rotate album photos for this widget
+  useEffect(() => {
+    if (widget.style !== 'photo' || albumPhotos.length <= 1 || widget.autoRotatePhoto === false) {
+      return
+    }
+    const intervalSec = widget.rotateIntervalSec || 15
+    const timer = setInterval(() => {
+      setRotatingPhotoIndex((prev) => (prev + 1) % albumPhotos.length)
+    }, intervalSec * 1000)
+    return () => clearInterval(timer)
+  }, [widget.style, widget.autoRotatePhoto, widget.rotateIntervalSec, albumPhotos.length])
+
   const isPhotoTheme = widget.style === 'photo'
-  const photoUrl = widget.photoUrl || DEFAULT_CLOCK_PHOTO
+  const currentPhotoUrl =
+    isPhotoTheme && albumPhotos.length > 0
+      ? albumPhotos[rotatingPhotoIndex % albumPhotos.length]
+      : widget.photoUrl || DEFAULT_CLOCK_PHOTO
+
   const dimming = widget.photoDimming ?? 0.45
   const blur = widget.photoBlur ?? 0
+
+  // Weather state
+  const isWeatherTheme = widget.style === 'weather' || widget.showWeather === true
+  const tempUnit = widget.tempUnit || 'C'
+
+  const [mainWeather, setMainWeather] = useState<CityWeatherData>(() =>
+    getSimulatedCityWeather(effectiveMainZone, currentTime)
+  )
+  const [secWeather, setSecWeather] = useState<(CityWeatherData | null)[]>([null, null, null, null])
+
+  // Fetch or simulate weather
+  useEffect(() => {
+    if (!isWeatherTheme) return
+    let isMounted = true
+
+    if (widget.simulatedCondition && widget.simulatedCondition !== 'auto') {
+      const cond = widget.simulatedCondition
+      const sim = getSimulatedCityWeather(effectiveMainZone, currentTime)
+      sim.condition = cond
+      setMainWeather(sim)
+    } else {
+      fetchCityWeather(effectiveMainZone, currentTime).then((data) => {
+        if (isMounted) setMainWeather(data)
+      })
+    }
+
+    // Secondary slots weather
+    secondarySlots.forEach((slotZone, idx) => {
+      if (slotZone) {
+        fetchCityWeather(slotZone, currentTime).then((data) => {
+          if (isMounted) {
+            setSecWeather((prev) => {
+              const copy = [...prev]
+              copy[idx] = data
+              return copy
+            })
+          }
+        })
+      }
+    })
+
+    return () => {
+      isMounted = false
+    }
+  }, [isWeatherTheme, effectiveMainZone, widget.simulatedCondition, secondarySlots.join(','), currentTime.getHours()])
+
+  const weatherBg = isWeatherTheme ? getWeatherBackgroundCss(mainWeather.condition) : ''
 
   return (
     <div
@@ -72,18 +155,23 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
       aria-label={`TZ Clock widget 4x2 in ${style.label} style. Main time ${mainTimeStr}. Click to configure.`}
       className={`group relative select-none cursor-pointer overflow-hidden transition-all duration-200 transform active:scale-[0.99] hover:shadow-2xl hover:shadow-black/60 ${className}`}
       style={{
-        background: isPhotoTheme ? '#0B1220' : style.background,
+        background: isPhotoTheme
+          ? '#0B1220'
+          : isWeatherTheme
+          ? weatherBg
+          : style.background,
         border: style.border,
         borderRadius: style.borderRadius,
       }}
     >
-      {/* Photo Background Layer for Clock Theme */}
+      {/* Photo Background Layer for Clock Theme with Album Rotation */}
       {isPhotoTheme && (
         <>
           <img
-            src={photoUrl}
-            alt="Clock photo background"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 pointer-events-none select-none"
+            key={currentPhotoUrl}
+            src={currentPhotoUrl}
+            alt="Clock album photo background"
+            className="absolute inset-0 w-full h-full object-cover transition-all duration-700 pointer-events-none select-none"
             style={{
               filter: blur > 0 ? `blur(${blur}px)` : 'none',
               transform: blur > 0 ? 'scale(1.1)' : 'scale(1)',
@@ -95,8 +183,26 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
             style={{ opacity: dimming }}
           />
           {/* Subtle contrast gradient vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/40 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40 pointer-events-none" />
         </>
+      )}
+
+      {/* Visual Weather FX Background Layer */}
+      {isWeatherTheme && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
+          {mainWeather.condition === 'clear_day' && (
+            <div className="absolute -top-10 -right-10 w-48 h-48 rounded-full bg-amber-300/30 blur-2xl animate-pulse" />
+          )}
+          {mainWeather.condition === 'rain' && (
+            <div className="absolute inset-0 bg-[radial-gradient(#93c5fd_1px,transparent_1px)] [background-size:16px_16px] opacity-30 animate-bounce" />
+          )}
+          {mainWeather.condition === 'snow' && (
+            <div className="absolute inset-0 bg-[radial-gradient(#ffffff_2px,transparent_2px)] [background-size:24px_24px] opacity-60 animate-pulse" />
+          )}
+          {mainWeather.condition === 'thunderstorm' && (
+            <div className="absolute inset-0 bg-indigo-500/20 mix-blend-overlay" />
+          )}
+        </div>
       )}
 
       {/* Subtle hover edit cue */}
@@ -104,7 +210,7 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
         <div
           className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-150 rounded-full p-1.5 backdrop-blur-md z-20 flex items-center gap-1.5 text-xs font-medium"
           style={{
-            backgroundColor: isPhotoTheme
+            backgroundColor: isPhotoTheme || isWeatherTheme
               ? 'rgba(0,0,0,0.65)'
               : style.isDark
               ? 'rgba(0,0,0,0.5)'
@@ -128,8 +234,8 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
             style={{
               color: style.accent,
               fontSize: 'clamp(3.75rem, 11vw, 5.25rem)',
-              textShadow: isPhotoTheme
-                ? '0 2px 24px rgba(0,0,0,0.8), 0 0 16px rgba(111,231,209,0.3)'
+              textShadow: isPhotoTheme || isWeatherTheme
+                ? '0 2px 24px rgba(0,0,0,0.85), 0 0 16px rgba(111,231,209,0.3)'
                 : style.isDark
                 ? '0 2px 16px rgba(0,0,0,0.35)'
                 : 'none',
@@ -138,15 +244,32 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
             {mainTimeStr}
           </div>
 
-          {/* Day & Date + Main City Label */}
+          {/* Day & Date + Weather Info & Main City Label */}
           <div
-            className="flex items-center justify-center gap-2 mt-1 sm:mt-2 font-sans-labels uppercase tracking-[0.22em] text-[11px] sm:text-[13px] font-medium text-center px-2 flex-wrap"
+            className="flex items-center justify-center gap-2 mt-1 sm:mt-2 font-sans-labels uppercase tracking-[0.2em] text-[11px] sm:text-[13px] font-medium text-center px-2 flex-wrap"
             style={{
               color: style.textMuted,
-              textShadow: isPhotoTheme ? '0 1px 10px rgba(0,0,0,0.85)' : 'none',
+              textShadow: isPhotoTheme || isWeatherTheme ? '0 1px 10px rgba(0,0,0,0.85)' : 'none',
             }}
           >
             <span className="font-semibold">{mainDayDateStr}</span>
+
+            {/* Weather Temperature Badge on Hero Clock */}
+            {isWeatherTheme && (
+              <>
+                <span className="opacity-40">·</span>
+                <span className="font-bold text-amber-300 flex items-center gap-1 tracking-tight lowercase">
+                  <span>{getWeatherIcon(mainWeather.condition)}</span>
+                  <span>
+                    {tempUnit === 'C' ? `${mainWeather.tempC}°C` : `${mainWeather.tempF}°F`}
+                  </span>
+                  <span className="capitalize opacity-90 hidden sm:inline ml-0.5">
+                    ({mainWeather.label})
+                  </span>
+                </span>
+              </>
+            )}
+
             {mainZone && (
               <>
                 <span className="opacity-40">·</span>
@@ -187,6 +310,7 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
             const label = getShortLabel(zone).toUpperCase()
             const time = formatTime24(currentTime, zone)
             const dayDiff = getDayDifference(currentTime, zone, effectiveMainZone)
+            const weather = secWeather[idx]
 
             return (
               <div
@@ -200,16 +324,21 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
                   />
                 )}
 
-                {/* City Label */}
+                {/* City Label + Mini Weather Temp */}
                 <div
-                  className="w-full font-sans-labels uppercase tracking-[0.075em] text-[9px] sm:text-[10px] font-medium truncate px-1"
+                  className="w-full font-sans-labels uppercase tracking-[0.06em] text-[9px] sm:text-[10px] font-medium truncate px-1 flex items-center justify-center gap-1"
                   style={{
                     color: style.textMuted,
-                    textShadow: isPhotoTheme ? '0 1px 8px rgba(0,0,0,0.85)' : 'none',
+                    textShadow: isPhotoTheme || isWeatherTheme ? '0 1px 8px rgba(0,0,0,0.85)' : 'none',
                   }}
                   title={label}
                 >
-                  {label}
+                  <span className="truncate">{label}</span>
+                  {isWeatherTheme && weather && (
+                    <span className="text-[9px] text-amber-200 font-mono-digits font-semibold shrink-0">
+                      {tempUnit === 'C' ? `${weather.tempC}°` : `${weather.tempF}°`}
+                    </span>
+                  )}
                 </div>
 
                 {/* City Time + Day diff */}
@@ -218,7 +347,7 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
                     className="font-mono-digits font-bold text-[15px] sm:text-[17px] leading-tight"
                     style={{
                       color: style.textPrimary,
-                      textShadow: isPhotoTheme ? '0 1px 10px rgba(0,0,0,0.85)' : 'none',
+                      textShadow: isPhotoTheme || isWeatherTheme ? '0 1px 10px rgba(0,0,0,0.85)' : 'none',
                     }}
                   >
                     {time}
@@ -228,12 +357,12 @@ export const Widget4x2: React.FC<Widget4x2Props> = ({
                       className="text-[9px] font-mono-digits font-semibold px-1 rounded"
                       style={{
                         color: style.accent,
-                        backgroundColor: isPhotoTheme
-                          ? 'rgba(0,0,0,0.4)'
+                        backgroundColor: isPhotoTheme || isWeatherTheme
+                          ? 'rgba(0,0,0,0.45)'
                           : style.isDark
                           ? 'rgba(255,255,255,0.12)'
                           : 'rgba(0,0,0,0.08)',
-                        border: isPhotoTheme ? '1px solid rgba(255,255,255,0.2)' : 'none',
+                        border: isPhotoTheme || isWeatherTheme ? '1px solid rgba(255,255,255,0.2)' : 'none',
                       }}
                       title={`${dayDiff} relative to main clock`}
                     >

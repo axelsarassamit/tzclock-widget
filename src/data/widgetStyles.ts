@@ -74,6 +74,19 @@ export const WIDGET_STYLES: Record<WidgetStyleId, WidgetStyleConfig> = {
     isDark: true,
     isPhoto: true,
   },
+  weather: {
+    id: 'weather',
+    label: 'Live Visual Weather',
+    background: 'linear-gradient(135deg, #121F38 0%, #0A1324 100%)',
+    border: '1px solid rgba(111, 231, 209, 0.35)',
+    accent: '#FFD166',
+    textPrimary: '#FFFFFF',
+    textMuted: '#A2C2E8',
+    divider: 'rgba(162, 194, 232, 0.25)',
+    borderRadius: '22px',
+    isDark: true,
+    isWeather: true,
+  },
 }
 
 export const ALL_STYLES: WidgetStyleConfig[] = [
@@ -83,6 +96,7 @@ export const ALL_STYLES: WidgetStyleConfig[] = [
   WIDGET_STYLES.aurora,
   WIDGET_STYLES.papercut,
   WIDGET_STYLES.photo,
+  WIDGET_STYLES.weather,
 ]
 
 export const DEFAULT_STYLE_ID: WidgetStyleId = 'midnight'

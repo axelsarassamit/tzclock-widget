@@ -1,6 +1,27 @@
-export type WidgetStyleId = 'midnight' | 'daylight' | 'mono' | 'aurora' | 'papercut' | 'photo'
+export type WidgetStyleId = 'midnight' | 'daylight' | 'mono' | 'aurora' | 'papercut' | 'photo' | 'weather'
 
 export type WidgetDateFormat = 'weekdayDate' | 'dayDateYear' | 'short' | 'weekdayOnly'
+
+export type TempUnit = 'C' | 'F'
+
+export type WeatherCondition =
+  | 'clear_day'
+  | 'clear_night'
+  | 'partly_cloudy'
+  | 'cloudy'
+  | 'rain'
+  | 'thunderstorm'
+  | 'snow'
+  | 'fog'
+
+export interface CityWeatherData {
+  tempC: number
+  tempF: number
+  condition: WeatherCondition
+  label: string
+  humidity: number
+  windKmH: number
+}
 
 export interface WidgetStyleConfig {
   id: WidgetStyleId
@@ -14,6 +35,7 @@ export interface WidgetStyleConfig {
   borderRadius: string
   isDark: boolean
   isPhoto?: boolean
+  isWeather?: boolean
 }
 
 export interface WidgetInstance {
@@ -34,8 +56,13 @@ export interface WidgetInstance {
   photoAlbumId?: string
   photoDimming?: number // 0.1 to 0.8 (dimming overlay on the clock)
   photoBlur?: number // 0 to 10px blur on the clock photo
-  autoRotatePhoto?: boolean
-  rotateIntervalSec?: number
+  autoRotatePhoto?: boolean // Whether to auto-rotate pictures from album
+  rotateIntervalSec?: number // Seconds between rotation
+
+  // Weather theme features
+  showWeather?: boolean
+  tempUnit?: TempUnit
+  simulatedCondition?: WeatherCondition | 'auto' // 'auto' fetches or calculates live weather
 }
 
 export interface PhotoItem {

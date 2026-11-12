@@ -6,6 +6,8 @@ import { loadCustomAlbums, saveCustomAlbums } from './data/photoAlbums'
 import { Widget4x2 } from './components/Widget4x2'
 import { WidgetConfigModal } from './components/WidgetConfigModal'
 import { PhotoAlbumModal } from './components/PhotoAlbumModal'
+import { GithubReleaseModal } from './components/GithubReleaseModal'
+import { UpdateManagerModal } from './components/UpdateManagerModal'
 import {
   RotateCw,
   Sliders,
@@ -23,6 +25,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
+  ArrowUpCircle,
 } from 'lucide-react'
 
 // Home screen solid/gradient wallpaper choices
@@ -240,6 +243,11 @@ export default function App() {
     year: 'numeric',
   })
 
+  const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false)
+  const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false)
+  const [currentAppVersion, setCurrentAppVersion] = useState('1.5.0')
+  const [currentVersionCode] = useState(8)
+
   return (
     <div className="min-h-screen bg-[#070B14] text-[#F5F7FF] flex flex-col font-sans-labels selection:bg-[#6FE7D1]/30">
       {/* Top Header / App Shell */}
@@ -252,9 +260,14 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-bold text-lg tracking-tight text-[#F5F7FF]">TZ Clock</h1>
-                <span className="text-[10px] font-mono-digits font-semibold px-2 py-0.5 rounded-full bg-[#18233C] text-[#6FE7D1] border border-[#2A3756]">
-                  4×2 World Clock
-                </span>
+                <button
+                  onClick={() => setIsUpdateModalOpen(true)}
+                  className="text-[10px] font-mono-digits font-bold px-2 py-0.5 rounded-full bg-[#18233C] hover:bg-[#6FE7D1]/20 text-[#6FE7D1] border border-[#2A3756] transition-colors flex items-center gap-1"
+                  title="In-App Update Center — Click to check for updates"
+                >
+                  <ArrowUpCircle size={11} />
+                  <span>v{currentAppVersion}</span>
+                </button>
               </div>
               <p className="text-xs text-[#9AA6C8] hidden sm:flex items-center gap-1.5">
                 <Calendar size={12} className="text-[#6FE7D1]" />
@@ -263,8 +276,25 @@ export default function App() {
             </div>
           </div>
 
-          {/* Action buttons matching MainActivity + Photo Album controls */}
+          {/* Action buttons matching MainActivity + Photo Album + Update controls */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Check for Updates Button */}
+            <button
+              onClick={() => setIsUpdateModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#17233B] hover:bg-[#203152] text-[#6FE7D1] border border-[#2B3E63] transition-colors shadow-sm"
+              title="Check for In-App Updates"
+            >
+              <ArrowUpCircle size={14} />
+              <span className="hidden md:inline">Check Updates</span>
+            </button>
+            {/* GitHub Release Button */}
+            <button
+              onClick={() => setIsReleaseModalOpen(true)}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#131B2D] hover:bg-[#1A253D] text-[#9AA6C8] hover:text-[#F5F7FF] border border-[#222E49] transition-colors"
+              title="GitHub Release v1.5.0 Details"
+            >
+              <span>GitHub Release v1.5.0</span>
+            </button>
             {/* View Mode Toggle */}
             <div className="flex items-center bg-[#131B2D] border border-[#222E49] rounded-xl p-1 text-xs">
               <button
@@ -398,6 +428,7 @@ export default function App() {
               <Widget4x2
                 widget={widgets[0]}
                 currentTime={effectiveTime}
+                albums={albums}
                 onClick={() => setEditingWidgetId(widgets[0].id)}
                 className="shadow-2xl shadow-black/80"
               />
@@ -591,6 +622,7 @@ export default function App() {
                       <Widget4x2
                         widget={widget}
                         currentTime={effectiveTime}
+                        albums={albums}
                         onClick={() => setEditingWidgetId(widget.id)}
                         className="shadow-2xl shadow-black/70"
                       />
@@ -684,6 +716,7 @@ export default function App() {
                     <Widget4x2
                       widget={widget}
                       currentTime={effectiveTime}
+                      albums={albums}
                       onClick={() => setEditingWidgetId(widget.id)}
                     />
                   </div>
@@ -741,15 +774,15 @@ export default function App() {
               <div>
                 <h3 className="text-sm font-bold text-[#F5F7FF] flex items-center gap-2">
                   <Sparkles size={16} className="text-[#6FE7D1]" />
-                  <span>Widget Themes (Including Google Photo Album Background)</span>
+                  <span>Widget Themes (Including Google Photo Album & Live Weather)</span>
                 </h3>
                 <p className="text-xs text-[#9AA6C8] mt-0.5">
-                  All 5 canonical design token styles plus custom Google Photos theme
+                  All 5 canonical design token styles plus rotating photo theme and live visual weather
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
               {ALL_STYLES.map((style) => {
                 const sampleWidget: WidgetInstance = {
                   id: `preview-${style.id}`,
@@ -761,6 +794,7 @@ export default function App() {
                   dateFormat: 'weekdayDate',
                   photoUrl: currentPhotoUrl,
                   photoDimming: 0.45,
+                  showWeather: style.id === 'weather',
                 }
                 const isActive = widgets[0]?.style === style.id
 
@@ -784,6 +818,7 @@ export default function App() {
                       <Widget4x2
                         widget={sampleWidget}
                         currentTime={effectiveTime}
+                        albums={albums}
                         showEditHint={false}
                       />
                     </div>
@@ -805,11 +840,11 @@ export default function App() {
           <div className="p-4 rounded-xl bg-[#0B101C] border border-[#172033] text-xs text-[#7A88A8] space-y-1">
             <div className="flex items-center gap-1.5 font-semibold text-[#9AA6C8]">
               <Info size={13} />
-              <span>TZ Clock — 4×2 World Clock & Google Photos Theme</span>
+              <span>TZ Clock v1.5.0 — 4×2 World Clock, Rotating Photo Albums & Live Weather</span>
             </div>
             <p>
               Features centered 24-hour clock digits in JetBrains Mono, Day & Date display in Manrope,
-              four customizable city clocks, five canonical styles plus Photo Album theme (photo applied directly to clock background).
+              four customizable city clocks, live location temperature & weather condition visuals, and automatic rotating photo album backgrounds.
             </p>
           </div>
         </main>
@@ -848,6 +883,22 @@ export default function App() {
         onAddPhotoToAlbum={handleAddPhotoToAlbum}
         onDeletePhoto={handleDeletePhoto}
         onClose={() => setIsPhotoModalOpen(false)}
+      />
+
+      {/* GitHub Release v1.5.0 Modal */}
+      <GithubReleaseModal
+        isOpen={isReleaseModalOpen}
+        onClose={() => setIsReleaseModalOpen(false)}
+        onOpenUpdateCenter={() => setIsUpdateModalOpen(true)}
+      />
+
+      {/* In-App Update Manager Modal */}
+      <UpdateManagerModal
+        isOpen={isUpdateModalOpen}
+        currentVersion={currentAppVersion}
+        currentVersionCode={currentVersionCode}
+        onVersionUpdated={(newVer) => setCurrentAppVersion(newVer)}
+        onClose={() => setIsUpdateModalOpen(false)}
       />
     </div>
   )

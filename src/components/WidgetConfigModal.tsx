@@ -1,12 +1,29 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { WidgetInstance, WidgetStyleId, WidgetDateFormat, PhotoAlbum } from '../types/widget'
+import {
+  WidgetInstance,
+  WidgetStyleId,
+  WidgetDateFormat,
+  PhotoAlbum,
+  TempUnit,
+  WeatherCondition,
+} from '../types/widget'
 import { WIDGET_STYLES } from '../data/widgetStyles'
 import { getShortLabel, formatTime24, formatDayDate } from '../data/zoneCatalog'
 import { loadCustomAlbums } from '../data/photoAlbums'
 import { ZonePickerModal } from './ZonePickerModal'
 import { ThemePickerModal } from './ThemePickerModal'
 import { Widget4x2 } from './Widget4x2'
-import { Pencil, X, Check, RotateCcw, Calendar, Image as ImageIcon, Sliders } from 'lucide-react'
+import {
+  Pencil,
+  X,
+  Check,
+  RotateCcw,
+  Calendar,
+  Image as ImageIcon,
+  Sliders,
+  CloudSun,
+  Shuffle,
+} from 'lucide-react'
 import { DEFAULT_SLOTS } from '../utils/storage'
 
 interface WidgetConfigModalProps {
@@ -37,13 +54,23 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
   // Photo background theme staged state
   const albums: PhotoAlbum[] = useMemo(() => loadCustomAlbums(), [])
   const defaultPhoto = albums[0]?.photos[0]?.url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80'
-  
+
   const [stagedPhotoUrl, setStagedPhotoUrl] = useState<string>(widget.photoUrl || defaultPhoto)
   const [selectedAlbumId, setSelectedAlbumId] = useState<string>(
     widget.photoAlbumId || albums[0]?.id || ''
   )
   const [stagedPhotoDimming, setStagedPhotoDimming] = useState<number>(widget.photoDimming ?? 0.45)
   const [stagedPhotoBlur, setStagedPhotoBlur] = useState<number>(widget.photoBlur ?? 0)
+  const [stagedAutoRotate, setStagedAutoRotate] = useState<boolean>(widget.autoRotatePhoto !== false)
+  const [stagedRotateInterval, setStagedRotateInterval] = useState<number>(
+    widget.rotateIntervalSec || 15
+  )
+
+  // Weather theme staged state
+  const [stagedTempUnit, setStagedTempUnit] = useState<TempUnit>(widget.tempUnit || 'C')
+  const [stagedSimulatedCondition, setStagedSimulatedCondition] = useState<WeatherCondition | 'auto'>(
+    widget.simulatedCondition || 'auto'
+  )
 
   // Sub-dialogs state
   const [activePickerSlot, setActivePickerSlot] = useState<number | null>(null)
@@ -60,6 +87,10 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
       setSelectedAlbumId(widget.photoAlbumId || albums[0]?.id || '')
       setStagedPhotoDimming(widget.photoDimming ?? 0.45)
       setStagedPhotoBlur(widget.photoBlur ?? 0)
+      setStagedAutoRotate(widget.autoRotatePhoto !== false)
+      setStagedRotateInterval(widget.rotateIntervalSec || 15)
+      setStagedTempUnit(widget.tempUnit || 'C')
+      setStagedSimulatedCondition(widget.simulatedCondition || 'auto')
       setActivePickerSlot(null)
       setIsThemePickerOpen(false)
     }
@@ -78,6 +109,11 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     photoAlbumId: selectedAlbumId,
     photoDimming: stagedPhotoDimming,
     photoBlur: stagedPhotoBlur,
+    autoRotatePhoto: stagedAutoRotate,
+    rotateIntervalSec: stagedRotateInterval,
+    showWeather: stagedStyle === 'weather',
+    tempUnit: stagedTempUnit,
+    simulatedCondition: stagedSimulatedCondition,
   }
 
   const handleSave = () => {
@@ -93,6 +129,10 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     setStagedPhotoUrl(defaultPhoto)
     setStagedPhotoDimming(0.45)
     setStagedPhotoBlur(0)
+    setStagedAutoRotate(true)
+    setStagedRotateInterval(15)
+    setStagedTempUnit('C')
+    setStagedSimulatedCondition('auto')
   }
 
   const handleSlotSelect = (slotIndex: number, zoneId: string | null) => {
@@ -155,6 +195,16 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     },
   ]
 
+  const WEATHER_CONDITIONS: { id: WeatherCondition | 'auto'; label: string; icon: string }[] = [
+    { id: 'auto', label: 'Live Weather (API)', icon: '🌐' },
+    { id: 'clear_day', label: 'Sunny', icon: '☀️' },
+    { id: 'clear_night', label: 'Clear Night', icon: '🌙' },
+    { id: 'partly_cloudy', label: 'Partly Cloudy', icon: '⛅' },
+    { id: 'rain', label: 'Rain', icon: '🌧️' },
+    { id: 'thunderstorm', label: 'Thunderstorm', icon: '⛈️' },
+    { id: 'snow', label: 'Snow', icon: '❄️' },
+  ]
+
   return (
     <>
       <div className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in duration-150">
@@ -169,7 +219,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                 Your clock
               </h2>
               <p className="text-xs text-[#9AA6C8] mt-1 leading-relaxed">
-                Choose a theme, customize the clock background photo, and set up your four cities.
+                Choose a theme, rotating photo albums, weather visuals, and set up your four cities.
               </p>
             </div>
             <button
@@ -192,6 +242,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                 <Widget4x2
                   widget={stagedWidget}
                   currentTime={currentTime}
+                  albums={albums}
                   showEditHint={false}
                   className="w-full max-w-md shadow-lg"
                 />
@@ -210,7 +261,12 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                     <span>{currentStyleConfig.label}</span>
                     {currentStyleConfig.isPhoto && (
                       <span className="text-[10px] font-semibold bg-[#6FE7D1]/20 text-[#6FE7D1] px-1.5 py-0.5 rounded">
-                        Photo Theme
+                        Rotating Photo Album
+                      </span>
+                    )}
+                    {currentStyleConfig.isWeather && (
+                      <span className="text-[10px] font-semibold bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded">
+                        Live Weather
                       </span>
                     )}
                   </div>
@@ -224,19 +280,26 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                 </button>
               </div>
 
-              {/* Dedicated Clock Photo Background Controls (When Photo Style is Active) */}
+              {/* Dedicated Clock Photo Album Rotation Controls */}
               {stagedStyle === 'photo' && (
                 <div className="p-4 rounded-2xl bg-[#141C2E] border border-[#232F4A] space-y-3.5 animate-in fade-in">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <ImageIcon size={16} className="text-[#6FE7D1]" />
                       <span className="text-xs font-bold text-[#F5F7FF]">
-                        Clock Album Background
+                        Rotating Photo Album Background
                       </span>
                     </div>
-                    <span className="text-[10px] text-[#9AA6C8]">
-                      Applied directly inside the clock
-                    </span>
+                    <label className="flex items-center gap-1.5 text-xs text-[#9AA6C8] cursor-pointer">
+                      <Shuffle size={13} className={stagedAutoRotate ? 'text-[#6FE7D1]' : ''} />
+                      <span>Auto-Rotate Pictures</span>
+                      <input
+                        type="checkbox"
+                        checked={stagedAutoRotate}
+                        onChange={(e) => setStagedAutoRotate(e.target.checked)}
+                        className="w-4 h-4 rounded text-[#6FE7D1] focus:ring-[#6FE7D1] bg-[#1D2840]"
+                      />
+                    </label>
                   </div>
 
                   {/* Album selector tabs */}
@@ -257,7 +320,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                             : 'bg-[#1D2840] text-[#9AA6C8] hover:text-[#F5F7FF]'
                         }`}
                       >
-                        {album.title.split(' ')[0]}
+                        {album.title.split(' ')[0]} ({album.photos.length})
                       </button>
                     ))}
                   </div>
@@ -292,42 +355,123 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                     })}
                   </div>
 
-                  {/* Dimming and Blur Sliders for the Clock */}
-                  <div className="pt-2 border-t border-[#1F2C47] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#9AA6C8]">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <Sliders size={12} />
-                        <span>Dimming:</span>
+                  {/* Rotation Interval, Dimming and Blur Sliders */}
+                  <div className="pt-2 border-t border-[#1F2C47] space-y-2 text-xs text-[#9AA6C8]">
+                    {stagedAutoRotate && (
+                      <div className="flex items-center justify-between">
+                        <span>Rotation Interval:</span>
+                        <select
+                          value={stagedRotateInterval}
+                          onChange={(e) => setStagedRotateInterval(Number(e.target.value))}
+                          className="bg-[#111726] border border-[#2A3756] text-[#F5F7FF] text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#6FE7D1]"
+                        >
+                          <option value={5}>Every 5 seconds</option>
+                          <option value={10}>Every 10 seconds</option>
+                          <option value={15}>Every 15 seconds</option>
+                          <option value={30}>Every 30 seconds</option>
+                          <option value={60}>Every 1 minute</option>
+                        </select>
                       </div>
-                      <input
-                        type="range"
-                        min="0.15"
-                        max="0.80"
-                        step="0.05"
-                        value={stagedPhotoDimming}
-                        onChange={(e) => setStagedPhotoDimming(Number(e.target.value))}
-                        className="w-24 accent-[#6FE7D1]"
-                      />
-                      <span className="font-mono-digits text-[#F5F7FF] w-7">
-                        {Math.round(stagedPhotoDimming * 100)}%
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <Sliders size={12} />
+                          <span>Dimming:</span>
+                        </div>
+                        <input
+                          type="range"
+                          min="0.15"
+                          max="0.80"
+                          step="0.05"
+                          value={stagedPhotoDimming}
+                          onChange={(e) => setStagedPhotoDimming(Number(e.target.value))}
+                          className="w-24 accent-[#6FE7D1]"
+                        />
+                        <span className="font-mono-digits text-[#F5F7FF] w-7">
+                          {Math.round(stagedPhotoDimming * 100)}%
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2">
+                        <span>Blur:</span>
+                        <input
+                          type="range"
+                          min="0"
+                          max="10"
+                          step="1"
+                          value={stagedPhotoBlur}
+                          onChange={(e) => setStagedPhotoBlur(Number(e.target.value))}
+                          className="w-24 accent-[#6FE7D1]"
+                        />
+                        <span className="font-mono-digits text-[#F5F7FF] w-7">
+                          {stagedPhotoBlur}px
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Dedicated Live Weather Theme Controls */}
+              {stagedStyle === 'weather' && (
+                <div className="p-4 rounded-2xl bg-[#141C2E] border border-[#232F4A] space-y-3 animate-in fade-in">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <CloudSun size={16} className="text-amber-300" />
+                      <span className="text-xs font-bold text-[#F5F7FF]">
+                        Weather Theme & Temperature
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2">
-                      <span>Blur:</span>
-                      <input
-                        type="range"
-                        min="0"
-                        max="10"
-                        step="1"
-                        value={stagedPhotoBlur}
-                        onChange={(e) => setStagedPhotoBlur(Number(e.target.value))}
-                        className="w-24 accent-[#6FE7D1]"
-                      />
-                      <span className="font-mono-digits text-[#F5F7FF] w-7">
-                        {stagedPhotoBlur}px
-                      </span>
+                    {/* Unit toggle */}
+                    <div className="flex items-center bg-[#111726] p-0.5 rounded-lg border border-[#2A3756] text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setStagedTempUnit('C')}
+                        className={`px-2 py-0.5 rounded font-bold ${
+                          stagedTempUnit === 'C'
+                            ? 'bg-[#6FE7D1] text-[#0B1220]'
+                            : 'text-[#9AA6C8] hover:text-[#F5F7FF]'
+                        }`}
+                      >
+                        °C
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStagedTempUnit('F')}
+                        className={`px-2 py-0.5 rounded font-bold ${
+                          stagedTempUnit === 'F'
+                            ? 'bg-[#6FE7D1] text-[#0B1220]'
+                            : 'text-[#9AA6C8] hover:text-[#F5F7FF]'
+                        }`}
+                      >
+                        °F
+                      </button>
                     </div>
+                  </div>
+
+                  <div className="text-xs text-[#9AA6C8]">
+                    Select visual weather mode or use live Open-Meteo weather API:
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                    {WEATHER_CONDITIONS.map((cond) => (
+                      <button
+                        key={cond.id}
+                        type="button"
+                        onClick={() => setStagedSimulatedCondition(cond.id)}
+                        className={`p-2 rounded-xl border text-xs flex items-center gap-2 transition-all ${
+                          stagedSimulatedCondition === cond.id
+                            ? 'bg-[#1E2B47] border-[#6FE7D1] text-[#F5F7FF] font-bold'
+                            : 'bg-[#111726] border-[#232F4A] text-[#9AA6C8] hover:text-[#F5F7FF]'
+                        }`}
+                      >
+                        <span>{cond.icon}</span>
+                        <span className="truncate">{cond.label}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
