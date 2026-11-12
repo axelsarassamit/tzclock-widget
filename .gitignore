@@ -29,6 +29,7 @@ google-services.json
 
 # Node / misc (in case design tooling lands here)
 node_modules/
+dist/
 
 # OS junk
 Thumbs.db
