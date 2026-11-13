@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useMemo } from 'react'
 import {
   WidgetInstance,
   WidgetStyleId,
@@ -8,8 +8,8 @@ import {
   WeatherCondition,
 } from '../types/widget'
 import { WIDGET_STYLES } from '../data/widgetStyles'
-import { getShortLabel, formatTime, formatDayDate } from '../data/zoneCatalog'
-import { BUNDLED_DEFAULT_PHOTO } from '../data/photoAlbums'
+import { getShortLabel, formatTime24, formatDayDate } from '../data/zoneCatalog'
+import { loadCustomAlbums } from '../data/photoAlbums'
 import { ZonePickerModal } from './ZonePickerModal'
 import { ThemePickerModal } from './ThemePickerModal'
 import { Widget4x2 } from './Widget4x2'
@@ -23,41 +23,44 @@ import {
   Sliders,
   CloudSun,
   Shuffle,
-  ArrowUp,
-  ArrowDown,
-  Clock,
+  Thermometer,
 } from 'lucide-react'
 import { DEFAULT_SLOTS } from '../utils/storage'
 
 interface WidgetConfigModalProps {
   isOpen: boolean
   widget: WidgetInstance
-  albums: PhotoAlbum[]
   currentTime: Date
+  albums?: PhotoAlbum[]
   onSave: (updatedWidget: WidgetInstance) => void
   onClose: () => void
 }
 
+const DEFAULT_FALLBACK_PHOTO =
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80'
+
 export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
   isOpen,
   widget,
-  albums,
   currentTime,
+  albums: propAlbums,
   onSave,
   onClose,
 }) => {
+  const albums = useMemo(() => propAlbums ?? loadCustomAlbums(), [propAlbums])
+  const defaultPhoto = albums[0]?.photos[0]?.url || DEFAULT_FALLBACK_PHOTO
+
+  // Staged state for transactional edits
   const [stagedStyle, setStagedStyle] = useState<WidgetStyleId>(widget.style)
   const [stagedSlots, setStagedSlots] = useState<
     [string | null, string | null, string | null, string | null, string | null]
   >([...widget.slots])
-  const [stagedUse24Hour, setStagedUse24Hour] = useState<boolean>(widget.use24Hour !== false)
   const [stagedShowDate, setStagedShowDate] = useState<boolean>(widget.showDate !== false)
   const [stagedDateFormat, setStagedDateFormat] = useState<WidgetDateFormat>(
     widget.dateFormat || 'weekdayDate'
   )
 
-  const defaultPhoto = albums[0]?.photos[0]?.url || BUNDLED_DEFAULT_PHOTO
-
+  // Photo background theme staged state
   const [stagedPhotoUrl, setStagedPhotoUrl] = useState<string>(widget.photoUrl || defaultPhoto)
   const [selectedAlbumId, setSelectedAlbumId] = useState<string>(
     widget.photoAlbumId || albums[0]?.id || ''
@@ -69,19 +72,22 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     widget.rotateIntervalSec || 15
   )
 
+  // Temperature & Weather theme staged state
+  const [stagedShowWeather, setStagedShowWeather] = useState<boolean>(widget.showWeather !== false)
   const [stagedTempUnit, setStagedTempUnit] = useState<TempUnit>(widget.tempUnit || 'C')
   const [stagedSimulatedCondition, setStagedSimulatedCondition] = useState<WeatherCondition | 'auto'>(
     widget.simulatedCondition || 'auto'
   )
 
+  // Sub-dialogs state
   const [activePickerSlot, setActivePickerSlot] = useState<number | null>(null)
   const [isThemePickerOpen, setIsThemePickerOpen] = useState(false)
 
+  // Sync staged state whenever widget changes or modal opens
   useEffect(() => {
     if (isOpen) {
       setStagedStyle(widget.style)
       setStagedSlots([...widget.slots])
-      setStagedUse24Hour(widget.use24Hour !== false)
       setStagedShowDate(widget.showDate !== false)
       setStagedDateFormat(widget.dateFormat || 'weekdayDate')
       setStagedPhotoUrl(widget.photoUrl || defaultPhoto)
@@ -90,6 +96,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
       setStagedPhotoBlur(widget.photoBlur ?? 0)
       setStagedAutoRotate(widget.autoRotatePhoto !== false)
       setStagedRotateInterval(widget.rotateIntervalSec || 15)
+      setStagedShowWeather(widget.showWeather !== false)
       setStagedTempUnit(widget.tempUnit || 'C')
       setStagedSimulatedCondition(widget.simulatedCondition || 'auto')
       setActivePickerSlot(null)
@@ -99,11 +106,11 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
 
   if (!isOpen) return null
 
+  // Preview instance using staged state
   const stagedWidget: WidgetInstance = {
     ...widget,
     style: stagedStyle,
     slots: stagedSlots,
-    use24Hour: stagedUse24Hour,
     showDate: stagedShowDate,
     dateFormat: stagedDateFormat,
     photoUrl: stagedPhotoUrl,
@@ -112,7 +119,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     photoBlur: stagedPhotoBlur,
     autoRotatePhoto: stagedAutoRotate,
     rotateIntervalSec: stagedRotateInterval,
-    showWeather: stagedStyle === 'weather',
+    showWeather: stagedStyle === 'weather' ? true : stagedShowWeather,
     tempUnit: stagedTempUnit,
     simulatedCondition: stagedSimulatedCondition,
   }
@@ -125,14 +132,15 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
   const handleResetDefaults = () => {
     setStagedStyle('midnight')
     setStagedSlots([...DEFAULT_SLOTS])
-    setStagedUse24Hour(true)
     setStagedShowDate(true)
     setStagedDateFormat('weekdayDate')
+    setSelectedAlbumId(albums[0]?.id || '')
     setStagedPhotoUrl(defaultPhoto)
     setStagedPhotoDimming(0.45)
     setStagedPhotoBlur(0)
     setStagedAutoRotate(true)
     setStagedRotateInterval(15)
+    setStagedShowWeather(true)
     setStagedTempUnit('C')
     setStagedSimulatedCondition('auto')
   }
@@ -161,31 +169,16 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     setStagedSlots(updated)
   }
 
-  const handleMoveSlot = (fromIdx: number, toIdx: number) => {
-    if (toIdx < 1 || toIdx > 4) return
-    const updated = [...stagedSlots] as [
-      string | null,
-      string | null,
-      string | null,
-      string | null,
-      string | null,
-    ]
-    const tmp = updated[fromIdx]
-    updated[fromIdx] = updated[toIdx]
-    updated[toIdx] = tmp
-    setStagedSlots(updated)
-  }
-
   const currentStyleConfig = WIDGET_STYLES[stagedStyle] || WIDGET_STYLES.midnight
   const activeAlbum = albums.find((a) => a.id === selectedAlbumId) || albums[0]
 
   const getSlotDisplay = (slotIndex: number) => {
     const zone = stagedSlots[slotIndex]
     if (slotIndex > 0 && !zone) {
-      return { label: 'Hidden slot', time: '' }
+      return { label: '— hidden —', time: '' }
     }
     const label = zone ? getShortLabel(zone) : 'Local'
-    const time = formatTime(currentTime, zone, stagedUse24Hour)
+    const time = formatTime24(currentTime, zone)
     return { label, time }
   }
 
@@ -207,7 +200,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     },
     {
       id: 'weekdayOnly',
-      label: 'Weekday Only',
+      label: 'Weekday Only (Original)',
       sample: formatDayDate(currentTime, stagedSlots[0], 'weekdayOnly'),
     },
   ]
@@ -217,9 +210,11 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
     { id: 'clear_day', label: 'Sunny', icon: '☀️' },
     { id: 'clear_night', label: 'Clear Night', icon: '🌙' },
     { id: 'partly_cloudy', label: 'Partly Cloudy', icon: '⛅' },
+    { id: 'cloudy', label: 'Overcast', icon: '☁️' },
     { id: 'rain', label: 'Rain', icon: '🌧️' },
     { id: 'thunderstorm', label: 'Thunderstorm', icon: '⛈️' },
     { id: 'snow', label: 'Snow', icon: '❄️' },
+    { id: 'fog', label: 'Misty Fog', icon: '🌫️' },
   ]
 
   return (
@@ -233,15 +228,15 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
           <div className="px-6 pt-5 pb-3 border-b border-[#1E2840] flex items-start justify-between">
             <div>
               <h2 className="text-2xl font-bold font-sans-labels text-[#F5F7FF] tracking-tight">
-                Configure 4×2 Widget
+                Your clock
               </h2>
               <p className="text-xs text-[#9AA6C8] mt-1 leading-relaxed">
-                Choose theme, time format, rotating photo album, weather visuals, and reorder your cities.
+                Choose a theme, rotating photo albums, weather visuals, and set up your four cities.
               </p>
             </div>
             <button
               onClick={onClose}
-              className="text-[#9AA6C8] hover:text-[#F5F7FF] p-2 rounded-lg hover:bg-[#18233A] transition-colors"
+              className="text-[#9AA6C8] hover:text-[#F5F7FF] p-1.5 rounded-lg hover:bg-[#18233A] transition-colors"
               aria-label="Close"
             >
               <X size={20} />
@@ -275,10 +270,19 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                   </div>
                   <div className="text-base font-bold text-[#F5F7FF] mt-0.5 truncate flex items-center gap-2">
                     <span>{currentStyleConfig.label}</span>
+                    {currentStyleConfig.isPhoto && (
+                      <span className="text-[10px] font-semibold bg-[#6FE7D1]/20 text-[#6FE7D1] px-1.5 py-0.5 rounded">
+                        Rotating Photo Album
+                      </span>
+                    )}
+                    {currentStyleConfig.isWeather && (
+                      <span className="text-[10px] font-semibold bg-amber-400/20 text-amber-300 px-1.5 py-0.5 rounded">
+                        Simulated Weather Sky
+                      </span>
+                    )}
                   </div>
                 </div>
                 <button
-                  type="button"
                   onClick={() => setIsThemePickerOpen(true)}
                   className="w-10 h-10 rounded-xl bg-[#1D2840] hover:bg-[#263554] text-[#F5F7FF] flex items-center justify-center transition-colors shadow-sm"
                   title="Change visual style"
@@ -290,7 +294,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
               {/* Dedicated Clock Photo Album Rotation Controls */}
               {stagedStyle === 'photo' && (
                 <div className="p-4 rounded-2xl bg-[#141C2E] border border-[#232F4A] space-y-3.5 animate-in fade-in">
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <ImageIcon size={16} className="text-[#6FE7D1]" />
                       <span className="text-xs font-bold text-[#F5F7FF]">
@@ -321,7 +325,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                             setStagedPhotoUrl(album.photos[0].url)
                           }
                         }}
-                        className={`px-2.5 py-1.5 rounded-lg font-medium whitespace-nowrap transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg font-medium whitespace-nowrap transition-colors ${
                           selectedAlbumId === album.id
                             ? 'bg-[#6FE7D1] text-[#0B1220] font-bold'
                             : 'bg-[#1D2840] text-[#9AA6C8] hover:text-[#F5F7FF]'
@@ -349,8 +353,8 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                         >
                           <img
                             src={photo.url}
-                            alt={photo.title}
                             referrerPolicy="no-referrer"
+                            alt={photo.title}
                             className="w-full h-full object-cover"
                           />
                           {isSelected && (
@@ -422,22 +426,23 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                 </div>
               )}
 
-              {/* Dedicated Live Weather Theme Controls */}
-              {stagedStyle === 'weather' && (
-                <div className="p-4 rounded-2xl bg-[#141C2E] border border-[#232F4A] space-y-3 animate-in fade-in">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <CloudSun size={16} className="text-amber-300" />
-                      <span className="text-xs font-bold text-[#F5F7FF]">
-                        Weather Theme & Temperature
-                      </span>
+              {/* Location Temperature Controls (Available for ALL themes, including normal versions!) */}
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#141C2E] border border-[#232F4A] space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    <Thermometer size={15} className="text-[#6FE7D1]" />
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#9AA6C8]">
+                      Location Temperature
                     </div>
+                  </div>
 
+                  <div className="flex items-center gap-3">
+                    {/* Unit toggle */}
                     <div className="flex items-center bg-[#111726] p-0.5 rounded-lg border border-[#2A3756] text-xs">
                       <button
                         type="button"
                         onClick={() => setStagedTempUnit('C')}
-                        className={`px-2.5 py-1 rounded font-bold ${
+                        className={`px-2 py-0.5 rounded font-bold transition-colors ${
                           stagedTempUnit === 'C'
                             ? 'bg-[#6FE7D1] text-[#0B1220]'
                             : 'text-[#9AA6C8] hover:text-[#F5F7FF]'
@@ -448,7 +453,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setStagedTempUnit('F')}
-                        className={`px-2.5 py-1 rounded font-bold ${
+                        className={`px-2 py-0.5 rounded font-bold transition-colors ${
                           stagedTempUnit === 'F'
                             ? 'bg-[#6FE7D1] text-[#0B1220]'
                             : 'text-[#9AA6C8] hover:text-[#F5F7FF]'
@@ -457,64 +462,48 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                         °F
                       </button>
                     </div>
-                  </div>
 
-                  <div className="text-xs text-[#9AA6C8]">
-                    Select live Open-Meteo API weather or preview a weather visual:
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
-                    {WEATHER_CONDITIONS.map((cond) => (
-                      <button
-                        key={cond.id}
-                        type="button"
-                        onClick={() => setStagedSimulatedCondition(cond.id)}
-                        className={`p-2 rounded-xl border text-xs flex items-center gap-2 transition-all ${
-                          stagedSimulatedCondition === cond.id
-                            ? 'bg-[#1E2B47] border-[#6FE7D1] text-[#F5F7FF] font-bold'
-                            : 'bg-[#111726] border-[#232F4A] text-[#9AA6C8] hover:text-[#F5F7FF]'
-                        }`}
-                      >
-                        <span>{cond.icon}</span>
-                        <span className="truncate">{cond.label}</span>
-                      </button>
-                    ))}
+                    {stagedStyle !== 'weather' && (
+                      <label className="flex items-center gap-1.5 cursor-pointer select-none text-xs text-[#9AA6C8]">
+                        <span>Show</span>
+                        <input
+                          type="checkbox"
+                          checked={stagedShowWeather}
+                          onChange={(e) => setStagedShowWeather(e.target.checked)}
+                          className="w-4 h-4 rounded text-[#6FE7D1] focus:ring-[#6FE7D1] bg-[#1D2840] border-[#2A3756]"
+                        />
+                      </label>
+                    )}
                   </div>
                 </div>
-              )}
 
-              {/* Row: Time Format (24h / 12h) */}
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-[#141C2E] border border-[#232F4A] flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Clock size={15} className="text-[#6FE7D1]" />
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#9AA6C8]">
-                    Time Format
-                  </span>
-                </div>
-                <div className="flex items-center bg-[#111726] p-1 rounded-xl border border-[#2A3756] text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setStagedUse24Hour(true)}
-                    className={`px-3 py-1 rounded-lg font-semibold transition-colors ${
-                      stagedUse24Hour
-                        ? 'bg-[#6FE7D1] text-[#0B1220]'
-                        : 'text-[#9AA6C8] hover:text-[#F5F7FF]'
-                    }`}
-                  >
-                    24-Hour
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStagedUse24Hour(false)}
-                    className={`px-3 py-1 rounded-lg font-semibold transition-colors ${
-                      !stagedUse24Hour
-                        ? 'bg-[#6FE7D1] text-[#0B1220]'
-                        : 'text-[#9AA6C8] hover:text-[#F5F7FF]'
-                    }`}
-                  >
-                    12-Hour
-                  </button>
-                </div>
+                {/* Live Weather Look Simulation Picker when Weather style is active */}
+                {stagedStyle === 'weather' && (
+                  <div className="pt-2 border-t border-[#1F2C47] space-y-2 animate-in fade-in">
+                    <div className="flex items-center gap-2 text-xs text-[#9AA6C8]">
+                      <CloudSun size={14} className="text-amber-300" />
+                      <span>Simulate visual weather scene or use live Open-Meteo API:</span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {WEATHER_CONDITIONS.map((cond) => (
+                        <button
+                          key={cond.id}
+                          type="button"
+                          onClick={() => setStagedSimulatedCondition(cond.id)}
+                          className={`p-2 rounded-xl border text-xs flex items-center gap-2 transition-all ${
+                            stagedSimulatedCondition === cond.id
+                              ? 'bg-[#1E2B47] border-[#6FE7D1] text-[#F5F7FF] font-bold'
+                              : 'bg-[#111726] border-[#232F4A] text-[#9AA6C8] hover:text-[#F5F7FF]'
+                          }`}
+                        >
+                          <span>{cond.icon}</span>
+                          <span className="truncate">{cond.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Row: Day & Date Display */}
@@ -574,7 +563,6 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                   </div>
                 </div>
                 <button
-                  type="button"
                   onClick={() => setActivePickerSlot(0)}
                   className="w-10 h-10 rounded-xl bg-[#1D2840] hover:bg-[#263554] text-[#F5F7FF] flex items-center justify-center transition-colors shadow-sm"
                   title="Change main timezone"
@@ -583,7 +571,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                 </button>
               </div>
 
-              {/* Rows 1..4: Secondary Cities with Reorder */}
+              {/* Rows 1..4: Secondary Cities */}
               {[1, 2, 3, 4].map((slotIdx) => {
                 const display = getSlotDisplay(slotIdx)
                 const isHidden = !stagedSlots[slotIdx]
@@ -613,27 +601,8 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <button
-                        type="button"
-                        disabled={slotIdx === 1}
-                        onClick={() => handleMoveSlot(slotIdx, slotIdx - 1)}
-                        className="w-8 h-9 rounded-lg text-[#9AA6C8] hover:text-[#F5F7FF] hover:bg-[#1D2840] disabled:opacity-25 flex items-center justify-center transition-colors"
-                        title="Move left"
-                      >
-                        <ArrowUp size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={slotIdx === 4}
-                        onClick={() => handleMoveSlot(slotIdx, slotIdx + 1)}
-                        className="w-8 h-9 rounded-lg text-[#9AA6C8] hover:text-[#F5F7FF] hover:bg-[#1D2840] disabled:opacity-25 flex items-center justify-center transition-colors"
-                        title="Move right"
-                      >
-                        <ArrowDown size={15} />
-                      </button>
-                      <button
-                        type="button"
                         onClick={() => setActivePickerSlot(slotIdx)}
                         className="w-10 h-10 rounded-xl bg-[#1D2840] hover:bg-[#263554] text-[#F5F7FF] flex items-center justify-center transition-colors shadow-sm"
                         title={`Change City ${slotIdx}`}
@@ -642,7 +611,6 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
                       </button>
                       {!isHidden && (
                         <button
-                          type="button"
                           onClick={() => handleClearSlot(slotIdx)}
                           className="w-9 h-10 rounded-xl text-[#9AA6C8] hover:text-[#FF6B6B] hover:bg-[#2D1B22] flex items-center justify-center transition-colors text-xl font-bold"
                           title={`Remove City ${slotIdx}`}
@@ -656,6 +624,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
               })}
             </div>
 
+            {/* Quick reset */}
             <div className="flex justify-start">
               <button
                 type="button"
@@ -689,6 +658,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
         </div>
       </div>
 
+      {/* Timezone search / selection modal */}
       {activePickerSlot !== null && (
         <ZonePickerModal
           isOpen={true}
@@ -700,6 +670,7 @@ export const WidgetConfigModal: React.FC<WidgetConfigModalProps> = ({
         />
       )}
 
+      {/* Theme picker modal */}
       {isThemePickerOpen && (
         <ThemePickerModal
           isOpen={true}
