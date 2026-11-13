@@ -44,6 +44,15 @@ jobs:
       - name: Compile and test debug APK without release credentials
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug lintPreview assembleDebug assemblePreview assembleDebugAndroidTest assembleRelease
+      - name: Verify optimized WorkManager database constructor
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex code \
+            --class androidx.work.impl.WorkDatabase_Impl --method '<init>()V' \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk > "$RUNNER_TEMP/work-database-constructor.txt"
+          grep -q '.method public constructor <init>()V' "$RUNNER_TEMP/work-database-constructor.txt"
+
       - name: Confirm debug APK was generated
         run: |
           test -s android/app/build/outputs/apk/preview/app-preview.apk
@@ -87,6 +96,15 @@ jobs:
       - name: Build release APK without signing
         working-directory: android
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+
+      - name: Verify optimized WorkManager database constructor
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" dex code \
+            --class androidx.work.impl.WorkDatabase_Impl --method '<init>()V' \
+            android/app/build/outputs/apk/release/app-release-unsigned.apk > "$RUNNER_TEMP/work-database-constructor.txt"
+          grep -q '.method public constructor <init>()V' "$RUNNER_TEMP/work-database-constructor.txt"
 
       - name: Sign with original v1.4.2 permanent key
         shell: bash
