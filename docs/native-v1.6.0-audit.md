@@ -99,3 +99,9 @@ The provider retains its original 110dp minimum and 4 by 2 target. Compact gener
 Automatic weather uses optional foreground phone location acquisition. The saved location remains usable for up to 24 hours, with an explicit last-known label after 30 minutes; missing, disabled or expired location falls back to the timezone city. Pinned timezones use independent city coordinates and cache keys. There is no background location tracking.
 
 Final local validation passed 14 JVM tests, debug lint, app and test assembly, and all 8 Android integration tests including private shared-album refresh. Motion assertions observed native running vector animators and changing frames for rain and clouds at 110dp height. The initial runtime failure was an emulator SystemUI ANR dialog stealing focus; after closing that dialog the complete suite passed. Physical launcher wake/resume and the signed production installation remain release checks.
+
+## Optimized production startup check
+
+The first signed draft exposed a WorkManager startup crash: R8 full mode removed Room 2.6.1 WorkDatabase_Impl's reflectively called no-argument constructor. The failure reproduced on the physical phone and emulator; the APK was not published. An explicit narrow RoomDatabase constructor keep rule restores startup without disabling optimization. This matches the AndroidX constructor retention correction: https://android.googlesource.com/platform/frameworks/support/+/e4765e38e27a3f4d86188b996df97a52403dff46%5E%21/
+
+The new shipped-APK check fails on that broken signed APK and succeeds on the corrected optimized APK. Both PR validation and signing workflows now require it. The corrected optimized app launched successfully on Android 15 before commit; final permanent-key APK runtime checks follow before draft promotion.
