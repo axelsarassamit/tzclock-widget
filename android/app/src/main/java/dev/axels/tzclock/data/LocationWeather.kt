@@ -40,23 +40,36 @@ object LocationWeather {
         val app=context.applicationContext
         val locationManager=manager(app)
         if(!LocationManagerCompat.isLocationEnabled(locationManager)) { finished();return }
-        val providers=runCatching { locationManager.getProviders(true) }.getOrDefault(emptyList())
-        val provider=listOf("fused",LocationManager.NETWORK_PROVIDER,LocationManager.GPS_PROVIDER).firstOrNull { it in providers }
-        if(provider==null) { finished();return }
-        val last=runCatching { providers.mapNotNull { runCatching { locationManager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time } }.getOrNull()
+        val available=runCatching { locationManager.getProviders(true) }.getOrDefault(emptyList())
+        val fine=ContextCompat.checkSelfPermission(app,Manifest.permission.ACCESS_FINE_LOCATION)==PackageManager.PERMISSION_GRANTED
+        val providers=(listOf("fused",LocationManager.NETWORK_PROVIDER)+if(fine)listOf(LocationManager.GPS_PROVIDER) else emptyList()).filter {it in available}
+        if(providers.isEmpty()) { finished();return }
+        val last=runCatching { available.mapNotNull { runCatching { locationManager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time } }.getOrNull()
         if(last!=null && System.currentTimeMillis()-last.time in 0..1_800_000) store(app,last)
-        val handler=Handler(Looper.getMainLooper());val cancellation=CancellationSignal()
+        val handler=Handler(Looper.getMainLooper())
+        val cancellations=providers.map {CancellationSignal()}
         var delivered=false
-        val timeout=Runnable { if(!delivered) {delivered=true;cancellation.cancel();finished()} }
+        var pending=providers.size
+        lateinit var timeout: Runnable
+        fun complete(location: Location?) {
+            if(delivered)return
+            delivered=true
+            handler.removeCallbacks(timeout)
+            if(location!=null)store(app,location)
+            cancellations.forEach {runCatching {it.cancel()}}
+            finished()
+        }
+        timeout=Runnable {complete(null)}
         handler.postDelayed(timeout,10_000)
-        runCatching {
-            LocationManagerCompat.getCurrentLocation(locationManager,provider,cancellation,ContextCompat.getMainExecutor(app)) { location ->
-                if(!delivered) {
-                    delivered=true;handler.removeCallbacks(timeout)
-                    if(location!=null)store(app,location)
-                    finished()
+        providers.forEachIndexed { index,provider ->
+            runCatching {
+                LocationManagerCompat.getCurrentLocation(locationManager,provider,cancellations[index],ContextCompat.getMainExecutor(app)) { location ->
+                    if(!delivered) {
+                        pending--
+                        if(location!=null || pending==0)complete(location)
+                    }
                 }
-            }
-        }.onFailure { if(!delivered) {delivered=true;handler.removeCallbacks(timeout);finished()} }
+            }.onFailure {pending--;if(pending==0)complete(null)}
+        }
     }
 }

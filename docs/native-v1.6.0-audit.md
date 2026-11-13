@@ -105,3 +105,9 @@ Final local validation passed 14 JVM tests, debug lint, app and test assembly, a
 The first signed draft exposed a WorkManager startup crash: R8 full mode removed Room 2.6.1 WorkDatabase_Impl's reflectively called no-argument constructor. The failure reproduced on the physical phone and emulator; the APK was not published. An explicit narrow RoomDatabase constructor keep rule restores startup without disabling optimization. This matches the AndroidX constructor retention correction: https://android.googlesource.com/platform/frameworks/support/+/e4765e38e27a3f4d86188b996df97a52403dff46%5E%21/
 
 The new shipped-APK check fails on that broken signed APK and succeeds on the corrected optimized APK. Both PR validation and signing workflows now require it. The corrected optimized app launched successfully on Android 15 before commit; final permanent-key APK runtime checks follow before draft promotion.
+
+## GPS fallback runtime validation
+
+A foreground fused-only request produced no fix when network location was unavailable. Location acquisition now races enabled fused/network providers with GPS when fine permission is granted, accepts the first fix, cancels the others, and completes once within the same bounded timeout. Coarse-only permission never activates GPS. Independent review found no callback/cancellation race.
+
+The optimized app then acquired injected Bangkok GPS coordinates on the owned Android 15 emulator and fetched real Open-Meteo data into its separate location cache. The launcher pin dialog reported 4 by 2 cells. No phone location permission was silently granted.
