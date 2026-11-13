@@ -64,8 +64,11 @@ const FALLBACK_ZONES = [
 export function getAllSortedZones(): string[] {
   let all: string[] = []
   try {
-    if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
-      all = Intl.supportedValuesOf('timeZone')
+    const intlWithSupported = Intl as typeof Intl & {
+      supportedValuesOf?: (key: string) => string[]
+    }
+    if (typeof Intl !== 'undefined' && typeof intlWithSupported.supportedValuesOf === 'function') {
+      all = intlWithSupported.supportedValuesOf('timeZone')
     }
   } catch {
     all = []
@@ -120,28 +123,6 @@ export function getOffsetLabel(zoneId: string, date: Date = new Date()): string 
     // fallback offset calculation
   }
   return 'UTC'
-}
-
-/**
- * Format time in 24-hour ("HH:mm") or 12-hour ("hh:mm a")
- */
-export function formatTime(date: Date, zoneId: string | null, use24Hour = true): string {
-  if (use24Hour) {
-    return formatTime24(date, zoneId)
-  }
-  const options: Intl.DateTimeFormatOptions = {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  }
-  if (zoneId) {
-    options.timeZone = zoneId
-  }
-  try {
-    return new Intl.DateTimeFormat('en-US', options).format(date)
-  } catch {
-    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
-  }
 }
 
 /**

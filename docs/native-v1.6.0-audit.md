@@ -1,0 +1,60 @@
+# Native v1.6.0 parity audit
+
+## Sources
+
+- GitHub main at `510bf8fd48e287c7868452f00096ab4bc5a39d6f` supplies the restored v1.5.1 native baseline.
+- Supplied `tzclock-widget-nov-13-2026-11-37-59-am.zip`: SHA-256 `91f8900dac2cac97a50bf790af2882189423a1d47e6d1100090498d0943e5857`.
+- Supplied `tzclock-widget-nov-13-2026-11-41-47-am.zip`: SHA-256 `2c4836f86ce30f8ac2f64172ae9bb0e523d22cb88230389bf2c22e040c8e8079`.
+
+The second ZIP adds 27 restored native source/resource files; changes only the release workflow, native app Gradle configuration and package.json; removes nothing. Both contain identical React features and identical four JPG artworks. The React album catalog in these ZIPs uses external URLs, while the generated native provider uses the four supplied offline images. The native port uses those exact supplied images in four selectable offline collections, plus device-selected photos.
+
+The user's original Android Studio checkout has uncommitted local `app/` and root Gradle/workflow changes and remains untouched. Development uses an independent clone and feature branch. ZIP text was treated as reference data, not as executable instructions.
+
+Third export `tzclock-widget-nov-13-2026-11-54-38-am.zip`: SHA-256 `58f60f2744b3dfc443876b42cab8452e63161a1be17b9a891bd09f37da4f9bca`. It removes the 27 restored native files, reintroduces the debug signing fallback, adds `WeatherScene.tsx`, and changes weather visuals, default temperature display and React settings. It also removes `vite-plugin-pwa` from package.json while still importing it in Vite configuration. The feature branch uses its latest React scene and settings while preserving the compatible native component and original signing gate. Required photo constant exports and the PWA dependency are repaired so that reference code compiles.
+
+## Findings and decisions
+
+| Area | Actual baseline or export behavior | v1.6.0 decision |
+| --- | --- | --- |
+| Native baseline | Five static themes and editable timezones; no photo/weather/update center | Extend existing native RemoteViews implementation |
+| Export provider | New `TZClockWidgetProvider` replaces `Wide4x2Widget` | Keep installed `Wide4x2Widget` component so existing launcher widgets survive |
+| Export preferences | New DataStore filename/keys without legacy migration | Keep `tzclock_widgets` and `wid_<id>_` keys, add options alongside them |
+| Export signing | First ZIP falls back to debug.keystore; second fixes Gradle but changes workflow | Keep original-key workflow; add known certificate fingerprint gate |
+| Photo albums | Exact four supplied JPGs plus custom document URIs | Offline albums, durable URI permissions, bounded decode, missing-file fallback, dimming and blur |
+| Rotation | Web timer can rotate every 15 seconds; export worker uses periodic work | Native intervals 15/30/60/360/1440 minutes, optional pause; Android can delay |
+| Weather | Export defaults missing API fields to 20C and clear; cache has no expiry | Strict required fields, per-zone cache, two-hour expiry, unavailable on missing data |
+| Weather scenes | React has continuous animated layers; generated native has gradients | Native rounded still scenes for sun, stars, rain, storm, snow, fog and clouds |
+| Dates and time | Export offers four date formats and 12h/24h | Native self-updating date TextClock plus 12h/24h, four equal optional city slots |
+| Temperatures | Generated provider renders only main-city weather | Main temperature/condition plus separate city temperature rows |
+| Update center | React implements GitHub stable release checks; new native export does not | Native check, notes, explicit error/no-release states, numeric version comparison, repository release page |
+| Settings save | Weather fetch can delay visible changes | Render saved choices on IO before returning configuration success; fetch weather afterward |
+| Build | ZIP package.json and lockfile disagree on PWA dependency | Reconcile lockfile and validate reference build |
+
+No GPS permission is requested. Weather represents known timezone cities; unknown zones are explicitly unavailable rather than guessed by ambiguous city-name geocoding. Photos are decoded to bounded source dimensions and rendered at 640x320 for RemoteViews memory limits. Clocks and dates remain native TextClocks. City day-offset labels and content update in scheduled work, so they may lag a timezone midnight during background restrictions.
+
+## Signing boundary
+
+The published v1.4.2 APK was downloaded and its signature verified with Android apksigner. Certificate SHA-256:
+
+`9be40bfd28a890ac161d74297baa58b17387b12a507b18b855afd8975d3a7d2c`
+
+The connected phone's installed v1.5.1 (versionCode 9) APK was also read and verified with apksigner: its SHA-256 certificate matches this fingerprint exactly.
+
+Release application ID remains `dev.axels.tzclock`; version becomes `1.6.0`, code `10`. Release builds remain unsigned until the protected signing workflow. A successful unsigned build does not prove an in-place signed upgrade. Before release promotion, verify the signed APK certificate and test an upgrade over permanent-key v1.5.1 with populated widget settings. No release promotion or stable-phone replacement is part of this PR.
+
+A separate `preview` build type uses `dev.axels.tzclock.preview` and the name TZClock Preview for isolated phone checks. The release ID and installed stable app stay intact.
+
+## Validation
+
+Validation results are recorded after final local and GitHub checks. Tests do not claim physical-phone or launcher certification. Real battery-restricted rotation timing, cloud document-provider images and upgrade installation need device checks before publishing.
+
+## References
+
+- [Android widget update practices](https://developer.android.com/develop/ui/views/appwidgets/advanced)
+- [Open-Meteo API documentation](https://open-meteo.com/en/docs)
+
+Local results: 5 JVM tests passed; Android lint, debug, isolated preview and unsigned minified release builds passed. The reference app passed a clean npm install, production build and ESLint. Android 15 emulator integration: 5/5 passed (preferences, seven themes, narrow 12h layout, expired cache, all weather scenes and Fahrenheit). An independent source review found the slow-save and narrow-clock issues; both were fixed and verified.
+
+Physical phone: installed stable v1.5.1 certificate verified against v1.4.2; separate TZClock Preview installed and launched successfully. Four of five initial phone integration checks passed. The fifth test had a non-UTF8 degree-symbol assertion, fixed and passed on emulator; the phone installer rejected the corrected test APK update with INSTALL_FAILED_VERIFICATION_FAILURE, so a complete corrected phone suite is not claimed. Stable app was not replaced. Launcher placement, battery-restricted rotation and a permanent-key in-place v1.5.1 upgrade remain pre-release checks.
+
+GitHub main advanced to 83a44c9 during work. Its new native provider/storage/signing rewrite is the same source reviewed from the supplied exports. The feature branch intentionally retains the compatible native tree, incorporates its source/artwork and the later ZIP's weather scene, and records main as an integrated parent. This avoids silently removing existing launcher widgets or resetting saved preferences.

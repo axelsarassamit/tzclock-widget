@@ -18,6 +18,16 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import dev.axels.tzclock.R
 import dev.axels.tzclock.data.WidgetPrefs
+import dev.axels.tzclock.data.WidgetOptions
+import dev.axels.tzclock.data.PhotoAlbums
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
+import android.widget.Switch
+import android.widget.SeekBar
 import dev.axels.tzclock.data.ZoneCatalog
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -33,6 +43,20 @@ class WidgetConfigActivity : AppCompatActivity() {
     private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
     private val valueViews = mutableMapOf<Int, TextView>()
     private lateinit var styleValue: TextView
+    private var options = WidgetOptions()
+    private lateinit var albumValue: TextView
+    private val photoPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) {
+            val retained = uris.take(100).mapNotNull { uri ->
+                runCatching {
+                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    uri.toString()
+                }.getOrNull()
+            }
+            options = options.copy(photos = retained)
+            albumValue.text = "${retained.size} selected photos"
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,10 +77,20 @@ class WidgetConfigActivity : AppCompatActivity() {
         }
         for (i in 0..4) stagedZones[i] = prefs.getSlot(widgetId, i)
         stagedStyle = prefs.getStyle(widgetId)
+        options = prefs.options(widgetId)
+        savedInstanceState?.let { state ->
+            for (slot in 0..4) stagedZones[slot] = state.getString("zone$slot")
+            stagedStyle = WidgetStyle.byId(state.getString("style"))
+            options = WidgetOptions(state.getString("date", "weekdayDate"), state.getBoolean("showDate", true),
+                state.getBoolean("weather"), state.getString("unit", "C"),
+                state.getStringArrayList("photos") ?: emptyList(), state.getBoolean("rotate", true),
+                state.getLong("interval", 15), state.getInt("dim", 55), state.getBoolean("blur"), state.getBoolean("24h", true))
+        }
         setContentView(R.layout.activity_widget_config)
         rows = findViewById(R.id.configRows)
         buildStyle()
         for (slot in 0..4) buildZone(slot)
+        buildFeatures()
         findViewById<MaterialButton>(R.id.configSave).setOnClickListener { save() }
         findViewById<MaterialButton>(R.id.configCancel).setOnClickListener { finish() }
     }
@@ -223,13 +257,92 @@ class WidgetConfigActivity : AppCompatActivity() {
         dialog.show()
     }
 
+    override fun onSaveInstanceState(state: Bundle) {
+        super.onSaveInstanceState(state)
+        for (slot in 0..4) state.putString("zone$slot", stagedZones[slot])
+        state.putString("style", stagedStyle.id)
+        state.putString("date", options.dateFormat); state.putBoolean("showDate", options.showDate)
+        state.putBoolean("weather", options.weather); state.putString("unit", options.unit)
+        state.putStringArrayList("photos", ArrayList(options.photos)); state.putBoolean("rotate", options.rotate)
+        state.putLong("interval", options.rotationMinutes); state.putInt("dim", options.dim); state.putBoolean("blur", options.blur); state.putBoolean("24h", options.use24Hour)
+    }
+
+    private fun toggle(label: String, checked: Boolean, changed: (Boolean) -> Unit) {
+        rows.addView(Switch(this).apply {
+            text = label; isChecked = checked; minHeight = dp(48)
+            setOnCheckedChangeListener { _, enabled -> changed(enabled) }
+        })
+    }
+
+    private fun choose(label: String, labels: Array<String>, initial: Int, changed: (Int) -> Unit) {
+        AlertDialog.Builder(this).setTitle(label).setSingleChoiceItems(labels, initial) { dialog, index ->
+            changed(index); dialog.dismiss()
+        }.setNegativeButton(R.string.config_cancel_short, null).show()
+    }
+
+    private fun buildFeatures() {
+        val formats = arrayOf("weekdayDate", "dayDateYear", "short", "weekdayOnly")
+        val labels = arrayOf("Weekday and date", "Day, date and year", "Short date", "Weekday only")
+        val date = value(labels[formats.indexOf(options.dateFormat).coerceAtLeast(0)])
+        row("Date format", date, {
+            choose("Date format", labels, formats.indexOf(options.dateFormat)) { index ->
+                options = options.copy(dateFormat = formats[index]); date.text = labels[index]
+            }
+        })
+        toggle("Use 24-hour time", options.use24Hour) { options = options.copy(use24Hour = it) }
+        toggle("Show date (off shows weekday)", options.showDate) { options = options.copy(showDate = it) }
+        toggle("Show city weather and temperature", options.weather) { options = options.copy(weather = it) }
+        toggle("Use Fahrenheit", options.unit == "F") { options = options.copy(unit = if (it) "F" else "C") }
+        rows.addView(value("Weather: timezone city, not GPS. Open-Meteo.com").apply { textSize = 12f; maxLines = 3 })
+        albumValue = value(if (options.photos.isEmpty()) "Default landscapes album" else "${options.photos.size} selected photos")
+        row("Photo album (Photo theme)", albumValue, {
+            val labels = (PhotoAlbums.bundled.map { it.first } + "Choose my photos").toTypedArray()
+            choose("Photo album", labels, -1) { index ->
+                if (index == PhotoAlbums.bundled.size) photoPicker.launch(arrayOf("image/*")) else {
+                    options = options.copy(photos = PhotoAlbums.bundled[index].second)
+                    albumValue.text = labels[index]
+                }
+            }
+        }, {
+            options = options.copy(photos = emptyList()); albumValue.text = "Default landscapes album"
+        })
+        toggle("Rotate album photos", options.rotate) { options = options.copy(rotate = it) }
+        val intervals = longArrayOf(15, 30, 60, 360, 1440)
+        val intervalLabels = arrayOf("15 minutes", "30 minutes", "1 hour", "6 hours", "1 day")
+        val interval = value(intervalLabels[intervals.indexOf(options.rotationMinutes).coerceAtLeast(0)])
+        row("Rotation interval (Android may delay)", interval, {
+            choose("Rotation interval", intervalLabels, intervals.indexOf(options.rotationMinutes)) { index ->
+                options = options.copy(rotationMinutes = intervals[index]); interval.text = intervalLabels[index]
+            }
+        })
+        toggle("Blur photo background", options.blur) { options = options.copy(blur = it) }
+        val dimLabel = value("Photo dimming: ${options.dim}%")
+        rows.addView(dimLabel)
+        rows.addView(SeekBar(this).apply {
+            max = 75; progress = options.dim - 10
+            contentDescription = "Photo dimming"
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    options = options.copy(dim = progress + 10); dimLabel.text = "Photo dimming: ${options.dim}%"
+                }
+                override fun onStartTrackingTouch(bar: SeekBar?) {}
+                override fun onStopTrackingTouch(bar: SeekBar?) {}
+            })
+        })
+    }
+
     private fun save() {
+        prefs.setOptions(widgetId, options)
         prefs.setStyle(widgetId, stagedStyle)
         for (slot in 0..4) prefs.setSlot(widgetId, slot, stagedZones[slot])
-        WidgetRenderer.update(this, widgetId, WidgetRenderer.KIND_WIDE_4X2)
-        setResult(RESULT_OK, android.content.Intent().putExtra(
-            AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId
-        ))
-        finish()
+        findViewById<MaterialButton>(R.id.configSave).isEnabled = false
+        lifecycleScope.launch {
+            withContext(Dispatchers.IO) { WidgetRenderer.update(applicationContext, widgetId) }
+            WidgetRefreshWorker.now(applicationContext)
+            setResult(RESULT_OK, android.content.Intent().putExtra(
+                AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId
+            ))
+            finish()
+        }
     }
 }

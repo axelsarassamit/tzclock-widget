@@ -13,19 +13,20 @@ import dev.axels.tzclock.widget.Wide4x2Widget
  * already-installed widgets when the user opens the app after changing config.
  */
 class MainActivity : AppCompatActivity() {
-
     private lateinit var binding: ActivityMainBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
+        binding.updateCenter.setOnClickListener {
+            startActivity(android.content.Intent(this, UpdateCenterActivity::class.java))
+        }
+        dev.axels.tzclock.widget.WidgetRefreshWorker.schedule(this)
         binding.refreshAll.setOnClickListener {
             refreshAllWidgets()
             binding.statusText.text = getString(R.string.main_refreshed)
         }
-
         binding.openConfigSample.setOnClickListener {
             // Open config on the first installed widget of any size, if present.
             val mgr = AppWidgetManager.getInstance(this)
@@ -48,6 +49,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshAllWidgets() {
-        WidgetRenderer.updateAll(this)
+        dev.axels.tzclock.widget.WidgetRefreshWorker.now(this)
     }
 }

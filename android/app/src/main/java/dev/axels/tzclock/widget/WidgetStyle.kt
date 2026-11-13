@@ -17,6 +17,8 @@ enum class WidgetStyle(
     val textMuted: Int,
     val divider: Int,
 ) {
+    PHOTO("photo", "Photo album", R.drawable.widget_bg_midnight, 0xFF69E5D1.toInt(), 0xFFFFFFFF.toInt(), 0xFFF0F0F0.toInt(), 0xFF64748B.toInt()),
+    WEATHER("weather", "Live weather", R.drawable.widget_bg_midnight, 0xFF69E5D1.toInt(), 0xFFFFFFFF.toInt(), 0xFFF0F0F0.toInt(), 0xFF64748B.toInt()),
     MIDNIGHT(
         "midnight",
         "Midnight Glass",
@@ -64,7 +66,7 @@ enum class WidgetStyle(
     );
 
     companion object {
-        val ALL: List<WidgetStyle> = listOf(MIDNIGHT, DAYLIGHT, MONO, AURORA, PAPERCUT)
+        val ALL: List<WidgetStyle> = listOf(MIDNIGHT, DAYLIGHT, MONO, AURORA, PAPERCUT, PHOTO, WEATHER)
         val DEFAULT: WidgetStyle = MIDNIGHT
         fun byId(id: String?): WidgetStyle = ALL.firstOrNull { it.id == id } ?: DEFAULT
     }

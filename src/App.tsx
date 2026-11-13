@@ -1,15 +1,13 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { WidgetInstance, WidgetStyleId, PhotoAlbum, PhotoItem } from './types/widget'
+import React, { useState, useEffect, useMemo, useCallback } from 'react'
+import { WidgetInstance, WidgetStyleId, PhotoAlbum, PhotoItem, WeatherCondition } from './types/widget'
 import { loadWidgets, saveWidgets, createDefaultWidget } from './utils/storage'
 import { WIDGET_STYLES, ALL_STYLES } from './data/widgetStyles'
-import { loadCustomAlbums, saveCustomAlbums, BUNDLED_DEFAULT_PHOTO } from './data/photoAlbums'
+import { loadCustomAlbums, saveCustomAlbums } from './data/photoAlbums'
 import { Widget4x2 } from './components/Widget4x2'
 import { WidgetConfigModal } from './components/WidgetConfigModal'
 import { PhotoAlbumModal } from './components/PhotoAlbumModal'
 import { GithubReleaseModal } from './components/GithubReleaseModal'
 import { UpdateManagerModal } from './components/UpdateManagerModal'
-import { PWAInstallButton } from './components/PWAInstallButton'
-import { OfflineIndicator } from './components/OfflineIndicator'
 import {
   RotateCw,
   Sliders,
@@ -28,9 +26,9 @@ import {
   ChevronRight,
   Calendar,
   ArrowUpCircle,
-  Sun,
 } from 'lucide-react'
 
+// Home screen solid/gradient wallpaper choices
 const COLOR_WALLPAPERS = [
   { id: 'dark-nebula', label: 'Dark Nebula', bg: 'linear-gradient(145deg, #0d1222 0%, #151d36 50%, #090e1a 100%)' },
   { id: 'slate-minimal', label: 'Slate Minimal', bg: 'linear-gradient(180deg, #181d28 0%, #10141d 100%)' },
@@ -38,22 +36,14 @@ const COLOR_WALLPAPERS = [
   { id: 'sunset-amber', label: 'Warm Sunset', bg: 'linear-gradient(160deg, #2a1b24 0%, #1a1520 60%, #0f1016 100%)' },
 ]
 
-interface WakeLockSentinelLike {
-  release: () => Promise<void>
-}
-
 export default function App() {
   const [widgets, setWidgets] = useState<WidgetInstance[]>(() => loadWidgets())
   const [editingWidgetId, setEditingWidgetId] = useState<string | null>(null)
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
-  const [keepScreenOn, setKeepScreenOn] = useState(false)
   const [viewMode, setViewMode] = useState<'launcher' | 'standalone'>('launcher')
-  const [weatherRefreshNonce, setWeatherRefreshNonce] = useState(0)
 
-  const wakeLockRef = useRef<WakeLockSentinelLike | null>(null)
-
-  // Wallpaper mode
+  // Wallpaper mode: 'photo' (Google Photo album) or 'gradient'
   const [wallpaperMode, setWallpaperMode] = useState<'photo' | 'gradient'>('photo')
   const [selectedGradient, setSelectedGradient] = useState(COLOR_WALLPAPERS[0].id)
 
@@ -61,7 +51,7 @@ export default function App() {
   const [albums, setAlbums] = useState<PhotoAlbum[]>(() => loadCustomAlbums())
   const [currentPhotoUrl, setCurrentPhotoUrl] = useState<string>(() => {
     const loaded = loadCustomAlbums()
-    return loaded[0]?.photos[0]?.url || BUNDLED_DEFAULT_PHOTO
+    return loaded[0]?.photos[0]?.url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=85'
   })
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false)
   const [isAutoRotate, setIsAutoRotate] = useState(true)
@@ -69,10 +59,11 @@ export default function App() {
   const [overlayOpacity, setOverlayOpacity] = useState(0.35)
   const [blurLevel, setBlurLevel] = useState(0)
 
-  // Clock state
+  // Clock state: live ticking date
   const [now, setNow] = useState<Date>(new Date())
   const [timeOffsetMinutes, setTimeOffsetMinutes] = useState<number>(0)
 
+  // Live timer tick every 1000ms
   useEffect(() => {
     const timer = setInterval(() => {
       setNow(new Date())
@@ -80,59 +71,28 @@ export default function App() {
     return () => clearInterval(timer)
   }, [])
 
-  // Screen Wake Lock for Phone Standby / Desk Widget mode
-  useEffect(() => {
-    const nav = navigator as unknown as {
-      wakeLock?: { request: (type: 'screen') => Promise<WakeLockSentinelLike> }
-    }
-    if (!keepScreenOn || !nav.wakeLock) {
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().catch(() => undefined)
-        wakeLockRef.current = null
-      }
-      return
-    }
-
-    let cancelled = false
-    nav.wakeLock
-      .request('screen')
-      .then((sentinel) => {
-        if (cancelled) {
-          sentinel.release().catch(() => undefined)
-        } else {
-          wakeLockRef.current = sentinel
-        }
-      })
-      .catch(() => {
-        setKeepScreenOn(false)
-      })
-
-    return () => {
-      cancelled = true
-      if (wakeLockRef.current) {
-        wakeLockRef.current.release().catch(() => undefined)
-        wakeLockRef.current = null
-      }
-    }
-  }, [keepScreenOn])
-
+  // Effective time considering manual offset
   const effectiveTime = useMemo(() => {
     if (timeOffsetMinutes === 0) return now
     return new Date(now.getTime() + timeOffsetMinutes * 60 * 1000)
   }, [now, timeOffsetMinutes])
 
+  // Persist widgets to storage on change
   useEffect(() => {
     saveWidgets(widgets)
   }, [widgets])
 
+  // Persist albums to storage on change
   useEffect(() => {
     saveCustomAlbums(albums)
   }, [albums])
 
+  // All photos flat list for rotation
   const allPhotos = useMemo(() => {
     return albums.flatMap((a) => a.photos)
   }, [albums])
 
+  // Cycle to next photo in album
   const handleNextPhoto = useCallback(() => {
     if (allPhotos.length === 0) return
     const idx = allPhotos.findIndex((p) => p.url === currentPhotoUrl)
@@ -140,6 +100,7 @@ export default function App() {
     setCurrentPhotoUrl(allPhotos[nextIdx].url)
   }, [allPhotos, currentPhotoUrl])
 
+  // Cycle to previous photo in album
   const handlePrevPhoto = useCallback(() => {
     if (allPhotos.length === 0) return
     const idx = allPhotos.findIndex((p) => p.url === currentPhotoUrl)
@@ -147,6 +108,7 @@ export default function App() {
     setCurrentPhotoUrl(allPhotos[prevIdx].url)
   }, [allPhotos, currentPhotoUrl])
 
+  // Auto-rotate slideshow effect
   useEffect(() => {
     if (!isAutoRotate || wallpaperMode !== 'photo' || allPhotos.length <= 1) return
     const timer = setInterval(() => {
@@ -155,53 +117,62 @@ export default function App() {
     return () => clearInterval(timer)
   }, [isAutoRotate, wallpaperMode, allPhotos.length, rotateIntervalSec, handleNextPhoto])
 
-  const showToast = (msg: string) => {
-    setStatusMessage(msg)
+  // Handle Refresh All (MainActivity.kt)
+  const handleRefreshAll = () => {
+    setNow(new Date())
+    setStatusMessage('All widgets redrawn.')
     setTimeout(() => {
       setStatusMessage(null)
     }, 3000)
   }
 
-  const handleRefreshAll = () => {
-    setNow(new Date())
-    setWeatherRefreshNonce((n) => n + 1)
-    showToast('All clocks and live weather refreshed.')
-  }
-
+  // Handle Edit First Widget (MainActivity.kt)
   const handleEditFirst = () => {
     if (widgets.length > 0) {
       setEditingWidgetId(widgets[0].id)
     } else {
-      showToast('No widget configured yet. Add one first.')
+      setStatusMessage('No widget installed yet. Add one first.')
+      setTimeout(() => setStatusMessage(null), 3000)
     }
   }
 
+  // Handle save from config modal
   const handleSaveWidget = (updated: WidgetInstance) => {
-    setWidgets((prev) => prev.map((w) => (w.id === updated.id ? updated : w)))
-    showToast(`Widget "${WIDGET_STYLES[updated.style]?.label || 'Clock'}" saved.`)
+    setWidgets((prev) =>
+      prev.map((w) => (w.id === updated.id ? updated : w))
+    )
+    setStatusMessage(`Widget "${WIDGET_STYLES[updated.style]?.label}" saved.`)
+    setTimeout(() => setStatusMessage(null), 3000)
   }
 
+  // Add an additional widget instance
   const handleAddWidget = () => {
     const newId = String(Date.now())
     const newWidget = createDefaultWidget(newId)
+    // If photo wallpaper is active, default to Photo theme!
     if (wallpaperMode === 'photo') {
       newWidget.style = 'photo'
-      newWidget.photoUrl = currentPhotoUrl
-      newWidget.photoAlbumId = albums[0]?.id
     } else if (widgets.length % 2 === 1) {
       newWidget.style = 'daylight'
     }
+    newWidget.showDate = true
+    newWidget.dateFormat = 'weekdayDate'
+    newWidget.showWeather = true
     setWidgets((prev) => [...prev, newWidget])
-    showToast('New 4×2 widget added.')
+    setStatusMessage('New 4×2 widget added.')
+    setTimeout(() => setStatusMessage(null), 3000)
   }
 
+  // Delete widget instance
   const handleDeleteWidget = (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
     if (widgets.length <= 1) return
     setWidgets((prev) => prev.filter((w) => w.id !== id))
-    showToast('Widget removed.')
+    setStatusMessage('Widget removed.')
+    setTimeout(() => setStatusMessage(null), 3000)
   }
 
+  // Quick style switch for active widget
   const handleQuickStyleSwitch = (widgetId: string, styleId: WidgetStyleId) => {
     setWidgets((prev) =>
       prev.map((w) =>
@@ -209,14 +180,33 @@ export default function App() {
           ? {
               ...w,
               style: styleId,
-              photoUrl: styleId === 'photo' ? w.photoUrl || currentPhotoUrl : w.photoUrl,
-              showWeather: styleId === 'weather',
+              photoUrl: styleId === 'photo' ? (w.photoUrl || currentPhotoUrl) : w.photoUrl,
+              showWeather: w.showWeather !== false,
             }
           : w
       )
     )
   }
 
+  const handleWeatherSimulationChange = (widgetId: string, condition: WeatherCondition | 'auto') => {
+    setWidgets((prev) =>
+      prev.map((w) =>
+        w.id === widgetId ? { ...w, simulatedCondition: condition } : w
+      )
+    )
+  }
+
+  const handleToggleTempUnit = (widgetId: string) => {
+    setWidgets((prev) =>
+      prev.map((w) =>
+        w.id === widgetId
+          ? { ...w, tempUnit: w.tempUnit === 'F' ? 'C' : 'F' }
+          : w
+      )
+    )
+  }
+
+  // Directly set a photo as the background of the primary clock widget
   const handleApplyToClock = (photoUrl: string) => {
     if (widgets.length > 0) {
       setWidgets((prev) =>
@@ -230,10 +220,12 @@ export default function App() {
             : w
         )
       )
-      showToast('Applied photo as clock background theme.')
+      setStatusMessage('Applied photo as clock background theme!')
+      setTimeout(() => setStatusMessage(null), 3000)
     }
   }
 
+  // Album management handlers
   const handleAddAlbum = (newAlbum: PhotoAlbum) => {
     setAlbums((prev) => [newAlbum, ...prev])
   }
@@ -260,8 +252,10 @@ export default function App() {
     COLOR_WALLPAPERS.find((w) => w.id === selectedGradient)?.bg || COLOR_WALLPAPERS[0].bg
 
   const editingWidget = widgets.find((w) => w.id === editingWidgetId) || null
+
   const currentPhotoItem = allPhotos.find((p) => p.url === currentPhotoUrl)
 
+  // Current formatted date string for status header
   const headerDateStr = effectiveTime.toLocaleDateString('en-US', {
     weekday: 'short',
     month: 'short',
@@ -271,29 +265,28 @@ export default function App() {
 
   const [isReleaseModalOpen, setIsReleaseModalOpen] = useState(false)
   const [isUpdateModalOpen, setIsUpdateModalOpen] = useState(false)
-  const [currentAppVersion, setCurrentAppVersion] = useState('1.5.1')
-  const [currentVersionCode] = useState(9)
+  const [currentAppVersion, setCurrentAppVersion] = useState('1.5.0')
+  const [currentVersionCode] = useState(8)
 
   return (
     <div className="min-h-screen bg-[#070B14] text-[#F5F7FF] flex flex-col font-sans-labels selection:bg-[#6FE7D1]/30">
-      {/* Top Header */}
+      {/* Top Header / App Shell */}
       <header className="border-b border-[#1A2338] bg-[#0B1220]/90 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B2540] to-[#0F1524] border border-[#2E3956] flex items-center justify-center shadow-lg shadow-black/40 shrink-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B2540] to-[#0F1524] border border-[#2E3956] flex items-center justify-center shadow-lg shadow-black/40">
               <Clock size={20} className="text-[#6FE7D1]" />
             </div>
-            <div className="min-w-0">
+            <div>
               <div className="flex items-center gap-2">
-                <h1 className="font-bold text-lg tracking-tight text-[#F5F7FF] whitespace-nowrap">
-                  TZ Clock
-                </h1>
+                <h1 className="font-bold text-lg tracking-tight text-[#F5F7FF]">TZ Clock</h1>
                 <button
                   onClick={() => setIsUpdateModalOpen(true)}
-                  className="text-xs font-mono-digits font-semibold text-[#6FE7D1] hover:underline whitespace-nowrap"
-                  title="Open Update Center"
+                  className="text-[10px] font-mono-digits font-bold px-2 py-0.5 rounded-full bg-[#18233C] hover:bg-[#6FE7D1]/20 text-[#6FE7D1] border border-[#2A3756] transition-colors flex items-center gap-1"
+                  title="In-App Update Center — Click to check for updates"
                 >
-                  v{currentAppVersion}
+                  <ArrowUpCircle size={11} />
+                  <span>v{currentAppVersion}</span>
                 </button>
               </div>
               <p className="text-xs text-[#9AA6C8] hidden sm:flex items-center gap-1.5">
@@ -303,19 +296,27 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <PWAInstallButton />
-
+          {/* Action buttons matching MainActivity + Photo Album + Update controls */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Check for Updates Button */}
+            <button
+              onClick={() => setIsUpdateModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#17233B] hover:bg-[#203152] text-[#6FE7D1] border border-[#2B3E63] transition-colors shadow-sm"
+              title="Check for In-App Updates"
+            >
+              <ArrowUpCircle size={14} />
+              <span className="hidden md:inline">Check Updates</span>
+            </button>
+            {/* GitHub Release Button */}
             <button
               onClick={() => setIsReleaseModalOpen(true)}
-              className="hidden lg:flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl bg-[#131B2D] hover:bg-[#1A253D] text-[#9AA6C8] hover:text-[#F5F7FF] border border-[#222E49] transition-colors whitespace-nowrap"
-              title="Android APK & Release v1.5.1"
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-[#131B2D] hover:bg-[#1A253D] text-[#9AA6C8] hover:text-[#F5F7FF] border border-[#222E49] transition-colors"
+              title="GitHub Release v1.5.0 Details"
             >
-              <ArrowUpCircle size={14} className="text-[#6FE7D1]" />
-              <span>Android APK</span>
+              <span>GitHub Release v1.5.0</span>
             </button>
-
-            <div className="hidden sm:flex items-center bg-[#131B2D] border border-[#222E49] rounded-xl p-1 text-xs">
+            {/* View Mode Toggle */}
+            <div className="flex items-center bg-[#131B2D] border border-[#222E49] rounded-xl p-1 text-xs">
               <button
                 onClick={() => setViewMode('launcher')}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-colors ${
@@ -325,7 +326,7 @@ export default function App() {
                 }`}
               >
                 <Smartphone size={14} />
-                <span className="hidden md:inline">Phone</span>
+                <span className="hidden md:inline">Launcher</span>
               </button>
               <button
                 onClick={() => setViewMode('standalone')}
@@ -340,37 +341,46 @@ export default function App() {
               </button>
             </div>
 
+            {/* Google Photos Album Button */}
+            <button
+              onClick={() => setIsPhotoModalOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-[#17254A] to-[#1E3663] hover:from-[#1F3366] hover:to-[#284882] text-[#6FE7D1] border border-[#2E487E] transition-all shadow-sm"
+              title="Google Photos Album Wallpapers & Backgrounds"
+            >
+              <ImageIcon size={14} />
+              <span className="hidden sm:inline">Google Photos</span>
+            </button>
+
             <button
               onClick={handleEditFirst}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#1B2740] hover:bg-[#253554] text-[#F5F7FF] border border-[#2B3B5C] transition-colors shadow-sm whitespace-nowrap"
-              title="Configure primary widget"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#1B2740] hover:bg-[#253554] text-[#F5F7FF] border border-[#2B3B5C] transition-colors shadow-sm"
+              title="Edit primary widget"
             >
               <Sliders size={14} />
-              <span className="hidden sm:inline">Configure</span>
+              <span>Edit widget</span>
             </button>
 
             <button
               onClick={handleRefreshAll}
-              className="p-2.5 text-[#9AA6C8] hover:text-[#F5F7FF] bg-[#121927] hover:bg-[#1C273E] border border-[#222E49] rounded-xl transition-colors"
-              title="Refresh clocks & weather"
-              aria-label="Refresh clocks and weather"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#121927] hover:bg-[#1C273E] text-[#9AA6C8] hover:text-[#F5F7FF] border border-[#222E49] transition-colors"
+              title="Redraw all widgets"
             >
-              <RotateCw size={15} />
+              <RotateCw size={14} />
+              <span className="hidden sm:inline">Refresh all</span>
             </button>
 
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-2.5 text-[#9AA6C8] hover:text-[#F5F7FF] hover:bg-[#18233A] rounded-xl transition-colors border border-[#222E49]"
-              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Phone Clock'}
-              aria-label="Toggle Fullscreen Clock"
+              className="p-2 text-[#9AA6C8] hover:text-[#F5F7FF] hover:bg-[#18233A] rounded-xl transition-colors border border-[#222E49]"
+              title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Desk Clock'}
             >
-              {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+              {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Status Bar Toast */}
+      {/* Status Bar / Toast Notification */}
       {statusMessage && (
         <div className="bg-[#6FE7D1]/15 border-b border-[#6FE7D1]/30 py-2 px-4 text-center text-xs font-semibold text-[#6FE7D1] animate-in slide-in-from-top-2 duration-150 flex items-center justify-center gap-2">
           <CheckCircle2 size={14} />
@@ -378,15 +388,15 @@ export default function App() {
         </div>
       )}
 
-      {/* Fullscreen Standby / Phone Widget Mode */}
+      {/* Fullscreen Mode */}
       {isFullscreen ? (
-        <main className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 relative transition-all duration-300 overflow-hidden">
+        <main className="flex-1 flex flex-col items-center justify-center p-6 relative transition-all duration-300 overflow-hidden">
+          {/* Photo or Gradient Background */}
           {wallpaperMode === 'photo' ? (
             <div className="absolute inset-0 z-0">
               <img
                 src={currentPhotoUrl}
                 alt="Wallpaper"
-                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover transition-all duration-700"
                 style={{ filter: blurLevel > 0 ? `blur(${blurLevel}px)` : 'none' }}
               />
@@ -399,33 +409,15 @@ export default function App() {
             <div className="absolute inset-0 z-0" style={{ background: activeGradientBg }} />
           )}
 
-          <div className="absolute top-6 right-6 z-20 flex items-center gap-2">
-            <button
-              onClick={() => setKeepScreenOn(!keepScreenOn)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold backdrop-blur-md border transition-all shadow-xl ${
-                keepScreenOn
-                  ? 'bg-[#6FE7D1] text-[#0B1220] border-[#6FE7D1]'
-                  : 'bg-black/60 text-white/85 border-white/15 hover:bg-black/80'
-              }`}
-              title="Keep phone screen awake while viewing clock"
-            >
-              <Sun size={14} />
-              <span>{keepScreenOn ? 'Screen Awake' : 'Keep Awake'}</span>
-            </button>
+          <button
+            onClick={() => setIsFullscreen(false)}
+            className="absolute top-6 right-6 z-20 p-3 rounded-full bg-black/60 text-white/80 hover:text-white hover:bg-black/80 backdrop-blur-md transition-all shadow-xl"
+            title="Exit Fullscreen (Esc)"
+          >
+            <Minimize2 size={20} />
+          </button>
 
-            <button
-              onClick={() => {
-                setKeepScreenOn(false)
-                setIsFullscreen(false)
-              }}
-              className="p-3 rounded-full bg-black/60 text-white/80 hover:text-white hover:bg-black/80 backdrop-blur-md transition-all shadow-xl"
-              title="Exit Fullscreen"
-              aria-label="Exit Fullscreen"
-            >
-              <Minimize2 size={18} />
-            </button>
-          </div>
-
+          {/* Quick photo flick buttons in fullscreen */}
           {wallpaperMode === 'photo' && (
             <div className="absolute bottom-6 right-6 z-20 flex items-center gap-2 bg-black/50 backdrop-blur-md p-1.5 rounded-2xl border border-white/10">
               <button
@@ -457,54 +449,49 @@ export default function App() {
                 widget={widgets[0]}
                 currentTime={effectiveTime}
                 albums={albums}
-                weatherRefreshNonce={weatherRefreshNonce}
                 onClick={() => setEditingWidgetId(widgets[0].id)}
                 className="shadow-2xl shadow-black/80"
               />
             )}
           </div>
 
-          <div className="relative z-10 mt-6 text-xs text-white/75 font-mono-digits tracking-wider flex items-center gap-2 bg-black/40 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
-            <span>Tap clock to configure</span>
+          <div className="relative z-10 mt-6 text-xs text-white/70 font-mono-digits tracking-wider flex items-center gap-2 bg-black/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/10">
+            <span>Tap widget to configure</span>
             <span>·</span>
-            <span>Standby Widget Ready</span>
+            <span>Day & Date enabled</span>
           </div>
         </main>
       ) : (
         <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-8">
-          {/* Intro Bar */}
-          <div className="bg-[#0E1524] border border-[#1C2740] rounded-2xl p-5 sm:p-6 shadow-xl">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Main Informational Card (matching MainActivity & strings.xml) */}
+          <div className="bg-[#0E1524] border border-[#1C2740] rounded-2xl p-5 sm:p-6 shadow-xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-80 h-80 bg-[#6FE7D1]/5 rounded-full blur-3xl pointer-events-none" />
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
               <div className="space-y-1.5 max-w-2xl">
-                <div className="flex items-center gap-2 text-xs text-[#6FE7D1] font-semibold">
-                  <span>Android 4×2 World Clock Widget</span>
-                  <span aria-hidden="true">·</span>
-                  <span>v{currentAppVersion}</span>
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#6FE7D1] animate-pulse" />
+                  <h2 className="text-base font-bold text-[#F5F7FF] tracking-tight">
+                    Android 4×2 World Clock Widget
+                  </h2>
+                  <span className="text-[10px] font-bold bg-[#6FE7D1]/15 text-[#6FE7D1] px-2 py-0.5 rounded-full border border-[#6FE7D1]/20">
+                    Day & Date + Photo Backgrounds
+                  </span>
                 </div>
-                <h2 className="text-lg font-bold text-[#F5F7FF] tracking-tight">
-                  Ready for Your Phone Home Screen & Native Android Builds
-                </h2>
                 <p className="text-xs sm:text-sm text-[#9AA6C8] leading-relaxed">
-                  Install directly to your phone as an offline PWA clock, or compile the native Kotlin{' '}
-                  <code className="text-[#6FE7D1]">android/</code> AppWidget project for your Android home screen with persistent settings, live Open-Meteo weather, and rotating album backgrounds.
+                  One clean, 24-hour home-screen clock with centered local time, full day and date,
+                  plus four secondary city clocks. Connect your Google Photos album, enjoy automatic
+                  wallpaper slideshows, and try the translucent Frosted Glass ambient style.
                 </p>
               </div>
 
+              {/* Quick Toolbar */}
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   onClick={() => setIsPhotoModalOpen(true)}
                   className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#1A253C] hover:bg-[#253554] text-[#6FE7D1] border border-[#2B3C5E] transition-colors"
                 >
                   <ImageIcon size={14} />
-                  <span>Photo Albums</span>
-                </button>
-
-                <button
-                  onClick={() => setIsReleaseModalOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#1A253C] hover:bg-[#253554] text-[#F5F7FF] border border-[#2B3C5E] transition-colors"
-                >
-                  <Smartphone size={14} />
-                  <span>APK Build Info</span>
+                  <span>Google Photos Album</span>
                 </button>
 
                 <button
@@ -518,13 +505,14 @@ export default function App() {
             </div>
           </div>
 
-          {/* Launcher Simulator or Cards */}
+          {/* Home Screen Simulator or Standalone Showcase */}
           {viewMode === 'launcher' ? (
+            /* Launcher Simulator */
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#F5F7FF]">
                   <Smartphone size={16} className="text-[#6FE7D1]" />
-                  <span>Android Home Screen Preview</span>
+                  <span>Android Home Screen Simulation</span>
                   {wallpaperMode === 'photo' && currentPhotoItem && (
                     <span className="text-xs font-normal text-[#9AA6C8] hidden md:inline truncate max-w-xs">
                       · {currentPhotoItem.title}
@@ -532,7 +520,9 @@ export default function App() {
                   )}
                 </div>
 
+                {/* Wallpaper Source Switcher & Album Controls */}
                 <div className="flex flex-wrap items-center gap-2 text-xs">
+                  {/* Mode buttons: Photo vs Solid/Gradient */}
                   <div className="flex items-center bg-[#121927] p-1 rounded-xl border border-[#212E47]">
                     <button
                       onClick={() => setWallpaperMode('photo')}
@@ -543,7 +533,7 @@ export default function App() {
                       }`}
                     >
                       <ImageIcon size={13} />
-                      <span>Albums</span>
+                      <span>Google Photos</span>
                     </button>
                     <button
                       onClick={() => setWallpaperMode('gradient')}
@@ -562,20 +552,21 @@ export default function App() {
                       <button
                         onClick={handlePrevPhoto}
                         className="p-1 hover:bg-[#1E2B47] rounded text-[#9AA6C8] hover:text-[#F5F7FF]"
-                        title="Previous photo"
+                        title="Previous photo in album"
                       >
                         <ChevronLeft size={15} />
                       </button>
                       <button
                         onClick={() => setIsPhotoModalOpen(true)}
                         className="text-[11px] font-semibold text-[#6FE7D1] px-2 py-0.5 hover:underline"
+                        title="Manage Google Photo albums and settings"
                       >
-                        Browse
+                        Browse Photos
                       </button>
                       <button
                         onClick={handleNextPhoto}
                         className="p-1 hover:bg-[#1E2B47] rounded text-[#9AA6C8] hover:text-[#F5F7FF]"
-                        title="Next photo"
+                        title="Next photo in album"
                       >
                         <ChevronRight size={15} />
                       </button>
@@ -600,13 +591,14 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Android Phone Mockup Frame */}
               <div className="relative rounded-3xl p-4 sm:p-8 min-h-[540px] flex flex-col justify-between border border-[#293656] shadow-2xl transition-all duration-300 overflow-hidden">
+                {/* Background rendering (Photo or Gradient) */}
                 {wallpaperMode === 'photo' ? (
                   <div className="absolute inset-0 z-0">
                     <img
                       src={currentPhotoUrl}
                       alt="Wallpaper"
-                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-all duration-700"
                       style={{ filter: blurLevel > 0 ? `blur(${blurLevel}px)` : 'none' }}
                     />
@@ -619,8 +611,8 @@ export default function App() {
                   <div className="absolute inset-0 z-0" style={{ background: activeGradientBg }} />
                 )}
 
-                {/* Status Bar */}
-                <div className="relative z-10 flex items-center justify-between text-[11px] font-mono-digits text-white/90 px-3 py-1 mb-6 select-none bg-black/25 backdrop-blur-sm rounded-full border border-white/10">
+                {/* Android Status Bar */}
+                <div className="relative z-10 flex items-center justify-between text-[11px] font-mono-digits text-white/90 px-3 py-1 mb-6 select-none bg-black/20 backdrop-blur-sm rounded-full border border-white/10">
                   <div className="font-bold flex items-center gap-2">
                     <span>
                       {effectiveTime.toLocaleTimeString([], {
@@ -636,13 +628,14 @@ export default function App() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span>5G</span>
+                    <span>●●●</span>
                     <div className="w-5 h-2.5 rounded-sm border border-white/70 flex items-center p-0.5">
                       <div className="w-full h-full bg-white/90 rounded-2xs" />
                     </div>
                   </div>
                 </div>
 
-                {/* Widgets */}
+                {/* Widgets Container */}
                 <div className="relative z-10 flex-1 flex flex-col items-center justify-center space-y-6 max-w-xl mx-auto w-full">
                   {widgets.map((widget) => (
                     <div key={widget.id} className="w-full relative group">
@@ -650,74 +643,113 @@ export default function App() {
                         widget={widget}
                         currentTime={effectiveTime}
                         albums={albums}
-                        weatherRefreshNonce={weatherRefreshNonce}
                         onClick={() => setEditingWidgetId(widget.id)}
                         className="shadow-2xl shadow-black/70"
                       />
 
-                      <div className="mt-2.5 flex items-center justify-between px-2 text-xs text-white/70 bg-black/30 backdrop-blur-md rounded-xl p-1.5 border border-white/10">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] uppercase tracking-wider font-semibold text-white/70">
-                            Theme:
-                          </span>
-                          <div className="flex items-center gap-1 flex-wrap">
-                            {ALL_STYLES.map((st) => (
+                      {/* Widget overlay controls on hover */}
+                      <div className="mt-2.5 flex flex-col gap-2 px-2.5 py-2 text-xs text-white/70 bg-black/40 backdrop-blur-md rounded-xl border border-white/10">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-white/70">
+                              Theme:
+                            </span>
+                            <div className="flex items-center gap-1 flex-wrap">
+                              {ALL_STYLES.map((st) => (
+                                <button
+                                  key={st.id}
+                                  onClick={() => handleQuickStyleSwitch(widget.id, st.id)}
+                                  className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
+                                    widget.style === st.id
+                                      ? 'bg-white/25 text-white font-bold border border-white/40'
+                                      : 'hover:bg-white/10 text-white/60'
+                                  }`}
+                                >
+                                  {st.label.split(' ')[0]}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              onClick={() => handleToggleTempUnit(widget.id)}
+                              className="text-[10px] font-mono-digits font-bold px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[#6FE7D1] border border-white/15 transition-colors"
+                              title="Toggle °C / °F temperature unit"
+                            >
+                              °{widget.tempUnit || 'C'}
+                            </button>
+
+                            {widgets.length > 1 && (
                               <button
-                                key={st.id}
-                                onClick={() => handleQuickStyleSwitch(widget.id, st.id)}
-                                className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
-                                  widget.style === st.id
-                                    ? 'bg-white/25 text-white font-bold border border-white/40'
-                                    : 'hover:bg-white/10 text-white/60'
-                                }`}
+                                onClick={(e) => handleDeleteWidget(widget.id, e)}
+                                className="text-red-400 hover:text-red-300 p-1 hover:bg-black/30 rounded-md transition-colors"
+                                title="Remove widget"
                               >
-                                {st.label.split(' ')[0]}
+                                <Trash2 size={13} />
                               </button>
-                            ))}
+                            )}
                           </div>
                         </div>
 
-                        {widgets.length > 1 && (
-                          <button
-                            onClick={(e) => handleDeleteWidget(widget.id, e)}
-                            className="text-red-400 hover:text-red-300 p-1 hover:bg-black/30 rounded-md transition-colors"
-                            title="Remove widget"
-                          >
-                            <Trash2 size={13} />
-                          </button>
+                        {/* Interactive Weather Sky Simulator bar when Live Visual Weather theme is active */}
+                        {widget.style === 'weather' && (
+                          <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-white/10">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-300">
+                              Simulate Weather:
+                            </span>
+                            {[
+                              { id: 'auto' as const, label: '🌐 Live' },
+                              { id: 'clear_day' as const, label: '☀️ Sunny' },
+                              { id: 'clear_night' as const, label: '🌙 Night' },
+                              { id: 'partly_cloudy' as const, label: '⛅ Clouds' },
+                              { id: 'cloudy' as const, label: '☁️ Overcast' },
+                              { id: 'rain' as const, label: '🌧️ Rain' },
+                              { id: 'thunderstorm' as const, label: '⛈️ Storm' },
+                              { id: 'snow' as const, label: '❄️ Snow' },
+                              { id: 'fog' as const, label: '🌫️ Fog' },
+                            ].map((cond) => {
+                              const isActiveCond = (widget.simulatedCondition || 'auto') === cond.id
+                              return (
+                                <button
+                                  key={cond.id}
+                                  onClick={() => handleWeatherSimulationChange(widget.id, cond.id)}
+                                  className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
+                                    isActiveCond
+                                      ? 'bg-amber-300/25 text-amber-200 font-bold border border-amber-300/45'
+                                      : 'hover:bg-white/10 text-white/65'
+                                  }`}
+                                >
+                                  {cond.label}
+                                </button>
+                              )
+                            })}
+                          </div>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Dock */}
+                {/* Android App Dock (Icons at bottom) */}
                 <div className="relative z-10 mt-8 pt-4 flex items-center justify-around max-w-sm mx-auto w-full select-none opacity-85">
-                  <button
-                    onClick={() => setIsFullscreen(true)}
-                    className="w-11 h-11 rounded-2xl bg-[#18223C]/90 flex items-center justify-center shadow-lg text-[#6FE7D1] border border-white/20"
-                    title="Open Fullscreen Clock"
-                  >
-                    <Clock size={18} />
-                  </button>
-                  <button
-                    onClick={() => setIsPhotoModalOpen(true)}
-                    className="w-11 h-11 rounded-2xl bg-[#18223C]/90 flex items-center justify-center shadow-lg text-[#F5F7FF] border border-white/20"
-                    title="Manage Photo Albums"
-                  >
-                    <ImageIcon size={18} />
-                  </button>
-                  <button
-                    onClick={handleEditFirst}
-                    className="w-11 h-11 rounded-2xl bg-[#18223C]/90 flex items-center justify-center shadow-lg text-[#F5F7FF] border border-white/20"
-                    title="Configure Widget"
-                  >
-                    <Sliders size={18} />
-                  </button>
+                  <div className="w-11 h-11 rounded-2xl bg-[#2563EB]/90 flex items-center justify-center shadow-lg text-white font-bold text-xs backdrop-blur-sm border border-white/20">
+                    📞
+                  </div>
+                  <div className="w-11 h-11 rounded-2xl bg-[#059669]/90 flex items-center justify-center shadow-lg text-white font-bold text-xs backdrop-blur-sm border border-white/20">
+                    💬
+                  </div>
+                  <div className="w-11 h-11 rounded-2xl bg-[#D97706]/90 flex items-center justify-center shadow-lg text-white font-bold text-xs backdrop-blur-sm border border-white/20">
+                    🌐
+                  </div>
+                  <div className="w-11 h-11 rounded-2xl bg-[#4F46E5]/90 flex items-center justify-center shadow-lg text-white font-bold text-xs backdrop-blur-sm border border-white/20">
+                    ⚙️
+                  </div>
                 </div>
               </div>
             </div>
           ) : (
+            /* Standalone Grid of Widgets */
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-[#F5F7FF] flex items-center gap-2">
@@ -725,7 +757,7 @@ export default function App() {
                   <span>Standalone Widget Cards</span>
                 </h3>
                 <span className="text-xs text-[#9AA6C8]">
-                  Tap any widget to open settings
+                  Click any widget to open settings modal
                 </span>
               </div>
 
@@ -752,7 +784,6 @@ export default function App() {
                       widget={widget}
                       currentTime={effectiveTime}
                       albums={albums}
-                      weatherRefreshNonce={weatherRefreshNonce}
                       onClick={() => setEditingWidgetId(widget.id)}
                     />
                   </div>
@@ -761,15 +792,15 @@ export default function App() {
             </div>
           )}
 
-          {/* Time Simulator */}
+          {/* Time Simulator & Offset Bar */}
           <div className="bg-[#0E1524] border border-[#1C2740] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-[#172238] border border-[#26375A] flex items-center justify-center text-[#6FE7D1]">
                 <Clock size={18} />
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#9AA6C8] uppercase tracking-wider">
-                  Live Clock & DST Simulator
+                <div className="text-xs font-semibold text-[#9AA6C8] uppercase tracking-wider flex items-center gap-2">
+                  <span>Live Clock & Day-Date Simulator</span>
                 </div>
                 <div className="text-sm font-mono-digits font-bold text-[#F5F7FF] mt-0.5">
                   {effectiveTime.toISOString().replace('T', ' ').slice(0, 19)} UTC
@@ -791,7 +822,7 @@ export default function App() {
                 value={timeOffsetMinutes}
                 onChange={(e) => setTimeOffsetMinutes(Number(e.target.value))}
                 className="w-36 sm:w-48 accent-[#6FE7D1]"
-                title="Shift time to test day roll-overs and timezone offsets"
+                title="Shift time (test date roll-overs & timezone day offsets)"
               />
               {timeOffsetMinutes !== 0 && (
                 <button
@@ -804,16 +835,18 @@ export default function App() {
             </div>
           </div>
 
-          {/* Themes Strip */}
+          {/* Themes Showcase Strip */}
           <div className="bg-[#0E1524] border border-[#1C2740] rounded-2xl p-5 space-y-4">
-            <div>
-              <h3 className="text-sm font-bold text-[#F5F7FF] flex items-center gap-2">
-                <Sparkles size={16} className="text-[#6FE7D1]" />
-                <span>Widget Themes (All 7 Styles)</span>
-              </h3>
-              <p className="text-xs text-[#9AA6C8] mt-0.5">
-                Midnight Glass, Porcelain Daylight, Mono Graphite, Aurora Night, Warm Paper, Photo Album, and Live Visual Weather
-              </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-[#F5F7FF] flex items-center gap-2">
+                  <Sparkles size={16} className="text-[#6FE7D1]" />
+                  <span>Widget Themes (Including Google Photo Album & Live Weather)</span>
+                </h3>
+                <p className="text-xs text-[#9AA6C8] mt-0.5">
+                  All 5 canonical design token styles plus rotating photo theme and live visual weather
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
@@ -828,7 +861,8 @@ export default function App() {
                   dateFormat: 'weekdayDate',
                   photoUrl: currentPhotoUrl,
                   photoDimming: 0.45,
-                  showWeather: style.id === 'weather',
+                  showWeather: true,
+                  tempUnit: widgets[0]?.tempUnit || 'C',
                 }
                 const isActive = widgets[0]?.style === style.id
 
@@ -838,7 +872,8 @@ export default function App() {
                     onClick={() => {
                       if (widgets[0]) {
                         handleQuickStyleSwitch(widgets[0].id, style.id)
-                        showToast(`Switched primary widget to ${style.label}.`)
+                        setStatusMessage(`Switched primary widget to ${style.label}.`)
+                        setTimeout(() => setStatusMessage(null), 2500)
                       }
                     }}
                     className={`text-left p-2.5 rounded-2xl border transition-all flex flex-col justify-between ${
@@ -869,29 +904,32 @@ export default function App() {
             </div>
           </div>
 
+          {/* Architecture & Porting Reference */}
           <div className="p-4 rounded-xl bg-[#0B101C] border border-[#172033] text-xs text-[#7A88A8] space-y-1">
             <div className="flex items-center gap-1.5 font-semibold text-[#9AA6C8]">
               <Info size={13} />
-              <span>TZ Clock v{currentAppVersion} — Phone PWA & Native Android AppWidget</span>
+              <span>TZ Clock v1.5.0 — 4×2 World Clock, Rotating Photo Albums & Live Weather</span>
             </div>
             <p>
-              Web preview works offline as an installable PWA with Wake Lock standby clock mode. Native Kotlin home-screen 4×2 AppWidget source code lives in <code className="text-[#6FE7D1]">android/</code> for building a signed APK in Android Studio or GitHub Actions.
+              Features centered 24-hour clock digits in JetBrains Mono, Day & Date display in Manrope,
+              four customizable city clocks, live location temperature & weather condition visuals, and automatic rotating photo album backgrounds.
             </p>
           </div>
         </main>
       )}
 
+      {/* Widget Configuration Modal */}
       {editingWidget && (
         <WidgetConfigModal
           isOpen={true}
           widget={editingWidget}
-          albums={albums}
           currentTime={effectiveTime}
           onSave={handleSaveWidget}
           onClose={() => setEditingWidgetId(null)}
         />
       )}
 
+      {/* Google Photos Album Management Modal */}
       <PhotoAlbumModal
         isOpen={isPhotoModalOpen}
         albums={albums}
@@ -915,12 +953,14 @@ export default function App() {
         onClose={() => setIsPhotoModalOpen(false)}
       />
 
+      {/* GitHub Release v1.5.0 Modal */}
       <GithubReleaseModal
         isOpen={isReleaseModalOpen}
         onClose={() => setIsReleaseModalOpen(false)}
         onOpenUpdateCenter={() => setIsUpdateModalOpen(true)}
       />
 
+      {/* In-App Update Manager Modal */}
       <UpdateManagerModal
         isOpen={isUpdateModalOpen}
         currentVersion={currentAppVersion}
@@ -928,8 +968,6 @@ export default function App() {
         onVersionUpdated={(newVer) => setCurrentAppVersion(newVer)}
         onClose={() => setIsUpdateModalOpen(false)}
       />
-
-      <OfflineIndicator />
     </div>
   )
 }

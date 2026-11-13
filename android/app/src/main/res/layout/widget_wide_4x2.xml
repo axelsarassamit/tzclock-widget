@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Exact 4x2 clock-only layout. One hero time, weekday and four equal city clocks.
      Colors are applied per theme by WidgetRenderer through RemoteViews. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/photoBackground" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="@null" />
+<LinearLayout
     android:id="@+id/widgetRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -23,16 +26,22 @@
         <TextClock
             android:id="@+id/mainTime"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginBottom="22dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="20sp"
+            android:autoSizeMaxTextSize="64sp"
+            android:autoSizeStepGranularity="2sp"
             android:layout_gravity="top|center_horizontal"
             android:gravity="center"
             android:fontFamily="monospace"
             android:textStyle="bold"
             android:includeFontPadding="false"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:scrollHorizontally="false"
             android:letterSpacing="-0.035"
             android:textColor="@color/accent"
-            android:textSize="82sp"
+            android:textSize="64sp"
             android:format12Hour="HH:mm"
             android:format24Hour="HH:mm"
             android:text="00:00" />
@@ -40,15 +49,20 @@
         <TextClock
             android:id="@+id/mainDay"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="18dp"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeMaxTextSize="12sp"
+            android:autoSizeStepGranularity="1sp"
             android:layout_gravity="bottom|center_horizontal"
             android:layout_marginBottom="5dp"
             android:fontFamily="sans"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:letterSpacing="0.27"
+            android:letterSpacing="0.03"
             android:textAllCaps="true"
-            android:singleLine="true"
+            android:maxLines="1"
+            android:scrollHorizontally="false"
             android:textSize="12sp"
             android:textColor="@color/text_muted"
             android:format12Hour="EEEE"
@@ -56,6 +70,8 @@
             android:text="SATURDAY" />
     </FrameLayout>
 
+    <TextView android:id="@+id/weatherText" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textSize="11sp" android:textColor="#FFF0F0F0" android:maxLines="1"
+            android:scrollHorizontally="false" android:ellipsize="end" android:visibility="gone" />
     <FrameLayout
         android:id="@+id/dividerMain"
         android:layout_width="match_parent"
@@ -66,7 +82,7 @@
     <LinearLayout
         android:id="@+id/secGrid"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="56dp"
         android:orientation="horizontal"
         android:baselineAligned="false">
         <RelativeLayout
@@ -87,7 +103,8 @@
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.075"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:ellipsize="end"
                 android:textSize="9sp"
                 android:textColor="@color/text_muted"
@@ -95,19 +112,26 @@
             <TextClock
                 android:id="@+id/sec1Time"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="21dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="16sp"
+                android:autoSizeStepGranularity="1sp"
                 android:layout_below="@id/sec1Label"
                 android:layout_marginTop="3dp"
                 android:fontFamily="monospace"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:textSize="16sp"
                 android:textColor="@color/text_primary"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
                 android:text="00:00" />
+            <TextView android:id="@+id/sec1Weather" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/sec1Time" android:gravity="center" android:textSize="9sp" android:maxLines="1"
+            android:scrollHorizontally="false" android:visibility="gone" />
         </RelativeLayout>
         <RelativeLayout
             android:id="@+id/secRow2"
@@ -134,7 +158,8 @@
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.075"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:ellipsize="end"
                 android:textSize="9sp"
                 android:textColor="@color/text_muted"
@@ -142,19 +167,26 @@
             <TextClock
                 android:id="@+id/sec2Time"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="21dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="16sp"
+                android:autoSizeStepGranularity="1sp"
                 android:layout_below="@id/sec2Label"
                 android:layout_marginTop="3dp"
                 android:fontFamily="monospace"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:textSize="16sp"
                 android:textColor="@color/text_primary"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
                 android:text="00:00" />
+            <TextView android:id="@+id/sec2Weather" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/sec2Time" android:gravity="center" android:textSize="9sp" android:maxLines="1"
+            android:scrollHorizontally="false" android:visibility="gone" />
         </RelativeLayout>
         <RelativeLayout
             android:id="@+id/secRow3"
@@ -181,7 +213,8 @@
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.075"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:ellipsize="end"
                 android:textSize="9sp"
                 android:textColor="@color/text_muted"
@@ -189,19 +222,26 @@
             <TextClock
                 android:id="@+id/sec3Time"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="21dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="16sp"
+                android:autoSizeStepGranularity="1sp"
                 android:layout_below="@id/sec3Label"
                 android:layout_marginTop="3dp"
                 android:fontFamily="monospace"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:textSize="16sp"
                 android:textColor="@color/text_primary"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
                 android:text="00:00" />
+            <TextView android:id="@+id/sec3Weather" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/sec3Time" android:gravity="center" android:textSize="9sp" android:maxLines="1"
+            android:scrollHorizontally="false" android:visibility="gone" />
         </RelativeLayout>
         <RelativeLayout
             android:id="@+id/secRow4"
@@ -228,7 +268,8 @@
                 android:gravity="center"
                 android:includeFontPadding="false"
                 android:letterSpacing="0.075"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:ellipsize="end"
                 android:textSize="9sp"
                 android:textColor="@color/text_muted"
@@ -236,19 +277,28 @@
             <TextClock
                 android:id="@+id/sec4Time"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="21dp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeMaxTextSize="16sp"
+                android:autoSizeStepGranularity="1sp"
                 android:layout_below="@id/sec4Label"
                 android:layout_marginTop="3dp"
                 android:fontFamily="monospace"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:singleLine="true"
+                android:maxLines="1"
+            android:scrollHorizontally="false"
                 android:textSize="16sp"
                 android:textColor="@color/text_primary"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
                 android:text="00:00" />
+            <TextView android:id="@+id/sec4Weather" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/sec4Time" android:gravity="center" android:textSize="9sp" android:maxLines="1"
+            android:scrollHorizontally="false" android:visibility="gone" />
         </RelativeLayout>
     </LinearLayout>
 </LinearLayout>
+
+</FrameLayout>
