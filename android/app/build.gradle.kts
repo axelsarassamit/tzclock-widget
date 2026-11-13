@@ -4,13 +4,6 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val releasePropsFile = rootProject.file("keystore.properties")
-val releaseProps = Properties().apply {
-    if (releasePropsFile.exists()) {
-        releasePropsFile.inputStream().use { load(it) }
-    }
-}
-
 android {
     namespace = "dev.axels.tzclock"
     compileSdk = 35
