@@ -49,6 +49,12 @@
         android:textSize="13sp"
         android:minHeight="20dp" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/addWidget"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/main_add_widget" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

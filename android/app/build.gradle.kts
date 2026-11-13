@@ -35,6 +35,7 @@ android {
             applicationIdSuffix = ".preview"
             versionNameSuffix = "-preview"
             resValue("string", "app_name", "TZClock Preview")
+            resValue("string", "widget_wide_4x2_label", "TZClock Preview (4x2)")
             matchingFallbacks += listOf("debug")
         }
     }

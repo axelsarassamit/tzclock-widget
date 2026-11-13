@@ -19,6 +19,19 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.addWidget.setOnClickListener {
+            val manager = AppWidgetManager.getInstance(this)
+            val requested = runCatching {
+                manager.isRequestPinAppWidgetSupported && manager.requestPinAppWidget(
+                    ComponentName(this, Wide4x2Widget::class.java), null, null
+                )
+            }.getOrDefault(false)
+            binding.statusText.text = if (requested) {
+                getString(R.string.main_confirm_widget)
+            } else {
+                getString(R.string.main_widget_picker_fallback, getString(R.string.app_name))
+            }
+        }
         binding.updateCenter.setOnClickListener {
             startActivity(android.content.Intent(this, UpdateCenterActivity::class.java))
         }

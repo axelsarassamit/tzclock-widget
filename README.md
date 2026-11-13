@@ -4,7 +4,7 @@ TZClock is a native Android 4x2 world clock widget with a main clock and four op
 
 ## Set up a widget
 
-1. Add TZ Clock from the home screen widget picker.
+1. Open TZClock and tap **Add widget**, then confirm in your launcher. You can also use the home screen widget picker. The separate test build is labelled **TZClock Preview (4x2)**.
 2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time.
 3. Choose a date format, optional city weather, and Celsius or Fahrenheit.
 4. For the Photo theme, select one of the supplied offline albums or choose multiple images from the Android document picker. Adjust dimming, blur, and rotation.

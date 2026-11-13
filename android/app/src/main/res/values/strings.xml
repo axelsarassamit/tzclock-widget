@@ -24,7 +24,10 @@
     <string name="config_cancel">Cancel</string>
     <string name="config_cancel_short">Cancel</string>
 
-    <string name="main_explain">Long-press your home screen, choose Widgets, and add TZ Clock (4×2). Tap the widget to edit its cities and theme.</string>
+    <string name="main_explain">Tap Add widget below to place your clock on the home screen. Then tap the clock to edit its cities and theme.</string>
+    <string name="main_add_widget">Add widget</string>
+    <string name="main_confirm_widget">Confirm Add in your launcher, then tap the widget to choose its settings.</string>
+    <string name="main_widget_picker_fallback">Open your launcher widget picker and look for %1$s. This launcher did not accept direct addition.</string>
     <string name="main_sizes_header">Your 4×2 world clock</string>
     <string name="main_sizes_body">One main clock and four optional city clocks update automatically. Choose 12-hour or 24-hour time, date formats, photo albums and city temperatures in widget settings.</string>
     <string name="main_open_config">Edit first widget</string>
