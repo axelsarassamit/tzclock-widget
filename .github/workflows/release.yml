@@ -1,6 +1,10 @@
 name: Build & Publish Native Android APK Release
 
 on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/release.yml'
   push:
     tags:
       - 'v*'
@@ -15,8 +19,33 @@ permissions:
   contents: write
 
 jobs:
+  android-validation:
+    name: Validate Android debug build on PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android 35 SDK
+        run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compile and test debug APK without release credentials
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TZClock-debug-ci
+          path: android/app/build/outputs/apk/debug/*.apk
+
   android-release:
     name: Build, Test, Sign & Publish Android APK
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
 
     steps:
