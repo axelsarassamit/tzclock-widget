@@ -8,9 +8,11 @@ data class WidgetOptions(
     val photos: List<String> = emptyList(),
     val rotate: Boolean = true,
     val rotationMinutes: Long = 15,
-    val dim: Int = 55,
+    val dim: Int = 45,
     val blur: Boolean = false,
-    val use24Hour: Boolean = true
+    val use24Hour: Boolean = true,
+    val googleAlbumUrl: String = "",
+    val albumWifiOnly: Boolean = true
 ) {
 
     fun photo(now: Long): String? = if (photos.isEmpty()) null else photos[

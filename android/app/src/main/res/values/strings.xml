@@ -35,7 +35,7 @@
     <string name="main_refreshed">All widgets redrawn.</string>
     <string name="main_no_widget">No widget installed yet. Add one from the widget picker first.</string>
     <string name="config_compact_title">Your clock</string>
-    <string name="config_compact_hint">Choose a theme and your four cities. The large clock follows your phone unless changed.</string>
+    <string name="config_compact_hint">Choose a theme, a Google Photos album, weather visuals and your four cities.</string>
     <string name="config_city_slot_fmt">City %1$d</string>
     <string name="config_remove_city">Remove city</string>
 </resources>

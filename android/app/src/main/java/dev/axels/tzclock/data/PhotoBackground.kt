@@ -9,7 +9,11 @@ object PhotoBackground {
 
     fun bitmap(context: Context, uri: String, dim: Int, blur: Boolean): Bitmap? = runCatching {
         val source = Uri.parse(uri)
-        fun open() = if (uri.startsWith("asset:photos/")) context.assets.open(uri.removePrefix("asset:")) else context.contentResolver.openInputStream(source)
+        fun open() = when {
+            uri.startsWith("asset:photos/") -> context.assets.open(uri.removePrefix("asset:"))
+            SharedAlbumParser.isPhotoUrl(uri) -> SharedAlbumRepository.photoFile(context,uri).takeIf { it.exists() }?.inputStream()
+            else -> context.contentResolver.openInputStream(source)
+        }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         open()?.use { BitmapFactory.decodeStream(it, null, bounds) }
         require(bounds.outWidth > 0 && bounds.outHeight > 0)
@@ -27,6 +31,9 @@ object PhotoBackground {
         val w = image.width * scale; val h = image.height * scale
         canvas.drawBitmap(image, null, RectF((640-w)/2, (320-h)/2, (640+w)/2, (320+h)/2), paint)
         canvas.drawColor(Color.argb(dim.coerceIn(10, 85) * 255 / 100, 0, 0, 0))
+        val vignette = Paint().apply { shader = LinearGradient(0f,0f,0f,320f,
+            intArrayOf(0x66000000,0x40000000,0xBF000000.toInt()),floatArrayOf(0f,0.5f,1f),Shader.TileMode.CLAMP) }
+        canvas.drawRect(0f,0f,640f,320f,vignette)
         if (image !== decoded) image.recycle()
         decoded.recycle()
         output

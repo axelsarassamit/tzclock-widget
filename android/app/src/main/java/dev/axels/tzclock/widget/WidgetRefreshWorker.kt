@@ -14,6 +14,15 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
         val ids = AppWidgetManager.getInstance(applicationContext).getAppWidgetIds(ComponentName(applicationContext, Wide4x2Widget::class.java))
         // Apply saved choices immediately, even when weather requests are slow or offline.
         ids.forEach { if (!isStopped) WidgetRenderer.update(applicationContext, it) }
+        val albums=SharedAlbumRepository(applicationContext)
+        for(id in ids) {
+            if(isStopped) return Result.success()
+            val options=prefs.options(id)
+            if(options.googleAlbumUrl.isNotBlank() && prefs.getStyle(id)==WidgetStyle.PHOTO) {
+                albums.refresh(options.googleAlbumUrl,options,force=inputData.getBoolean("forceAlbum",false))
+                WidgetRenderer.update(applicationContext,id)
+            }
+        }
         val zones = ids.filter { prefs.options(it).weather || prefs.getStyle(it) == WidgetStyle.WEATHER }
             .flatMap { id -> (0..4).mapNotNull { prefs.resolvedZoneOrNull(id, it) } }.distinct()
         val weather = WeatherRepository(applicationContext)
@@ -38,7 +47,7 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
         fun now(context: Context) {
             schedule(context)
             WorkManager.getInstance(context).enqueueUniqueWork("widget-refresh", ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().build())
+                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("forceAlbum" to true)).build())
         }
     }
 }

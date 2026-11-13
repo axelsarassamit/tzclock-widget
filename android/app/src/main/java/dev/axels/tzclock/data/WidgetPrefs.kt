@@ -71,9 +71,11 @@ class WidgetPrefs(context: Context) {
         sp.getString(key(id, "photos"), "")?.split("\n")?.filter { it.isNotBlank() } ?: emptyList(),
         sp.getBoolean(key(id, "rotate"), true),
         sp.getLong(key(id, "rotation_minutes"), 15),
-        sp.getInt(key(id, "dim"), 55),
+        sp.getInt(key(id, "dim"), 45),
         sp.getBoolean(key(id, "blur"), false),
-        sp.getBoolean(key(id, "24_hour"), true)
+        sp.getBoolean(key(id, "24_hour"), true),
+        sp.getString(key(id, "google_album_url"), "") ?: "",
+        sp.getBoolean(key(id, "album_wifi_only"), true)
     )
 
     fun setOptions(id: Int, options: WidgetOptions) = sp.edit {
@@ -87,6 +89,8 @@ class WidgetPrefs(context: Context) {
         putInt(key(id, "dim"), options.dim.coerceIn(10,85))
         putBoolean(key(id, "blur"), options.blur)
         putBoolean(key(id, "24_hour"), options.use24Hour)
+        putString(key(id, "google_album_url"), options.googleAlbumUrl)
+        putBoolean(key(id, "album_wifi_only"), options.albumWifiOnly)
     }
 
     private fun key(appWidgetId: Int, name: String) = "wid_${appWidgetId}_$name"

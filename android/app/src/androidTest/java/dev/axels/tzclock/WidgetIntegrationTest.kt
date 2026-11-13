@@ -97,7 +97,7 @@ class WidgetIntegrationTest {
                         assertTrue("Rendered weather: ${view.findViewById<TextView>(R.id.weatherText).text}", view.findViewById<TextView>(R.id.weatherText).text.contains("86\u00b0F"))
                         assertNotNull(view.findViewById<ImageView>(R.id.photoBackground).drawable)
                     }
-                    val night=WeatherBackground.bitmap(Weather(10.0,0,false,System.currentTimeMillis()))
+                    val night=WeatherBackground.bitmap(context,Weather(10.0,0,false,System.currentTimeMillis()))
                     assertEquals(640,night.width); assertEquals(320,night.height); night.recycle()
                 } finally {
                     prefs.clear(id)

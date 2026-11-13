@@ -37,3 +37,6 @@ Thumbs.db
 
 # TypeScript incremental build output
 *.tsbuildinfo
+
+# Local investigation and render sources
+/work/

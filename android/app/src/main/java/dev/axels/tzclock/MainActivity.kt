@@ -3,6 +3,17 @@ package dev.axels.tzclock
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Bundle
+import android.content.Intent
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.*
+import dev.axels.tzclock.data.*
+import dev.axels.tzclock.widget.WidgetStyle
+import dev.axels.tzclock.widget.WidgetPreviewConfig
+import dev.axels.tzclock.widget.WidgetConfigActivity
+import dev.axels.tzclock.ui.UiChrome
+import com.google.android.material.button.MaterialButton
 import androidx.appcompat.app.AppCompatActivity
 import dev.axels.tzclock.databinding.ActivityMainBinding
 import dev.axels.tzclock.widget.WidgetRenderer
@@ -15,10 +26,17 @@ import dev.axels.tzclock.widget.Wide4x2Widget
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
+    private var previewJob: Job?=null
+    private var demoStyle=WidgetStyle.MIDNIGHT
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        UiChrome.applyInsets(binding.root)
+        binding.appVersion.text="v${BuildConfig.VERSION_NAME}"
+        buildThemeChips()
+        receiveAlbumShare(intent)
         binding.addWidget.setOnClickListener {
             val manager = AppWidgetManager.getInstance(this)
             val requested = runCatching {
@@ -38,7 +56,8 @@ class MainActivity : AppCompatActivity() {
         dev.axels.tzclock.widget.WidgetRefreshWorker.schedule(this)
         binding.refreshAll.setOnClickListener {
             refreshAllWidgets()
-            binding.statusText.text = getString(R.string.main_refreshed)
+            binding.statusText.text = "Refreshing weather and Google Photos…"
+            renderPreview()
         }
         binding.openConfigSample.setOnClickListener {
             // Open config on the first installed widget of any size, if present.
@@ -59,6 +78,66 @@ class MainActivity : AppCompatActivity() {
             }
             binding.statusText.text = getString(R.string.main_no_widget)
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        routePendingAlbum()
+        previewJob?.cancel()
+        previewJob=lifecycleScope.launch {
+            while(isActive) { renderPreview();delay(30_000) }
+        }
+    }
+    override fun onPause() { previewJob?.cancel();super.onPause() }
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent);setIntent(intent);receiveAlbumShare(intent) }
+
+    private fun widgetIds()=AppWidgetManager.getInstance(this).getAppWidgetIds(ComponentName(this,Wide4x2Widget::class.java))
+    private fun renderPreview() {
+        lifecycleScope.launch {
+            val id=widgetIds().firstOrNull()
+            val preview=if(id==null) WidgetPreviewConfig(demoStyle,WidgetOptions(),listOf(null,"Europe/Stockholm","Asia/Qatar","Asia/Singapore","Australia/Brisbane")) else null
+            val views=withContext(Dispatchers.IO) { WidgetRenderer.createViews(applicationContext,id ?: 0,preview) }
+            binding.mainPreview.removeAllViews()
+            binding.mainPreview.addView(views.apply(applicationContext,binding.mainPreview),FrameLayout.LayoutParams(-1,-1))
+            if(id!=null) {
+                val options=WidgetPrefs(this@MainActivity).options(id)
+                binding.statusText.text=if(options.googleAlbumUrl.isNotBlank()) SharedAlbumRepository(this@MainActivity).status(options.googleAlbumUrl) else "Tap your clock to choose a theme and set up your four cities."
+            } else binding.statusText.text="Preview a theme, then add your clock to the home screen."
+        }
+    }
+    private fun buildThemeChips() {
+        for(style in WidgetStyle.ALL) binding.themeChips.addView(MaterialButton(this,null,com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text=when(style) {WidgetStyle.MIDNIGHT->"Midnight";WidgetStyle.DAYLIGHT->"Porcelain";WidgetStyle.MONO->"Mono";WidgetStyle.AURORA->"Aurora";WidgetStyle.PAPERCUT->"Warm";WidgetStyle.PHOTO->"Photo";WidgetStyle.WEATHER->"Live"}
+            textSize=10f;isAllCaps=false;minWidth=0
+            setPadding(18,0,18,0)
+            layoutParams=LinearLayout.LayoutParams(-2,-1).apply {marginEnd=8}
+            setOnClickListener {
+                val id=widgetIds().firstOrNull()
+                if(id==null) demoStyle=style else {
+                    WidgetPrefs(this@MainActivity).setStyle(id,style)
+                    lifecycleScope.launch(Dispatchers.IO) { WidgetRenderer.update(applicationContext,id) }
+                    dev.axels.tzclock.widget.WidgetRefreshWorker.now(applicationContext)
+                }
+                renderPreview()
+            }
+        })
+    }
+    private fun receiveAlbumShare(intent: Intent) {
+        if(intent.action!=Intent.ACTION_SEND) return
+        val text=intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
+        val candidate=Regex("https://(?:photos\\.app\\.goo\\.gl/[^\\s]+|photos\\.google\\.com/share/[^\\s]+)").find(text)?.value ?: text
+        val url=runCatching { SharedAlbumParser.validateUrl(candidate) }.getOrNull() ?: return
+        intent.removeExtra(Intent.EXTRA_TEXT)
+        getSharedPreferences("pending_album",MODE_PRIVATE).edit().putString("url",url).apply()
+        routePendingAlbum()
+    }
+    private fun routePendingAlbum() {
+        val pending=getSharedPreferences("pending_album",MODE_PRIVATE)
+        val url=pending.getString("url",null) ?: return
+        val id=widgetIds().firstOrNull() ?: return
+        pending.edit().remove("url").apply()
+        startActivity(Intent(this,WidgetConfigActivity::class.java)
+            .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).putExtra(WidgetConfigActivity.EXTRA_GOOGLE_ALBUM_URL,url))
     }
 
     private fun refreshAllWidgets() {

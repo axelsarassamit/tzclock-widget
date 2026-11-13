@@ -6,7 +6,7 @@
 - Supplied `tzclock-widget-nov-13-2026-11-37-59-am.zip`: SHA-256 `91f8900dac2cac97a50bf790af2882189423a1d47e6d1100090498d0943e5857`.
 - Supplied `tzclock-widget-nov-13-2026-11-41-47-am.zip`: SHA-256 `2c4836f86ce30f8ac2f64172ae9bb0e523d22cb88230389bf2c22e040c8e8079`.
 
-The second ZIP adds 27 restored native source/resource files; changes only the release workflow, native app Gradle configuration and package.json; removes nothing. Both contain identical React features and identical four JPG artworks. The React album catalog in these ZIPs uses external URLs, while the generated native provider uses the four supplied offline images. The native port uses those exact supplied images in four selectable offline collections, plus device-selected photos.
+The second ZIP adds 27 restored native source/resource files; changes only the release workflow, native app Gradle configuration and package.json; removes nothing. Both contain identical React features and identical four JPG artworks. The React album catalog in these ZIPs uses external URLs, while the generated native provider uses the four supplied offline images. The native port uses those exact supplied images in four selectable offline collections, plus the later Google Photos shared-album integration.
 
 The user's original Android Studio checkout has uncommitted local `app/` and root Gradle/workflow changes and remains untouched. Development uses an independent clone and feature branch. ZIP text was treated as reference data, not as executable instructions.
 
@@ -20,12 +20,12 @@ Third export `tzclock-widget-nov-13-2026-11-54-38-am.zip`: SHA-256 `58f60f2744b3
 | Export provider | New `TZClockWidgetProvider` replaces `Wide4x2Widget` | Keep installed `Wide4x2Widget` component so existing launcher widgets survive |
 | Export preferences | New DataStore filename/keys without legacy migration | Keep `tzclock_widgets` and `wid_<id>_` keys, add options alongside them |
 | Export signing | First ZIP falls back to debug.keystore; second fixes Gradle but changes workflow | Keep original-key workflow; add known certificate fingerprint gate |
-| Photo albums | Exact four supplied JPGs plus custom document URIs | Offline albums, durable URI permissions, bounded decode, missing-file fallback, dimming and blur |
+| Photo albums | Exact four supplied JPGs plus custom document URIs | Google Photos shared albums with automatic additions/removals, optional bundled artwork, legacy URI compatibility, bounded cache, dimming and blur |
 | Rotation | Web timer can rotate every 15 seconds; export worker uses periodic work | Native intervals 15/30/60/360/1440 minutes, optional pause; Android can delay |
 | Weather | Export defaults missing API fields to 20C and clear; cache has no expiry | Strict required fields, per-zone cache, two-hour expiry, unavailable on missing data |
 | Weather scenes | React has continuous animated layers; generated native has gradients | Native rounded still scenes for sun, stars, rain, storm, snow, fog and clouds |
 | Dates and time | Export offers four date formats and 12h/24h | Native self-updating date TextClock plus 12h/24h, four equal optional city slots |
-| Temperatures | Generated provider renders only main-city weather | Main temperature/condition plus separate city temperature rows |
+| Temperatures | Generated provider renders only main-city weather | Main weather badge plus temperatures beside city labels |
 | Update center | React implements GitHub stable release checks; new native export does not | Native check, notes, explicit error/no-release states, numeric version comparison, repository release page |
 | Settings save | Weather fetch can delay visible changes | Render saved choices on IO before returning configuration success; fetch weather afterward |
 | Build | ZIP package.json and lockfile disagree on PWA dependency | Reconcile lockfile and validate reference build |
@@ -63,3 +63,23 @@ GitHub main advanced to 83a44c9 during work. Its new native provider/storage/sig
 ## Phone widget discovery follow-up
 
 The preview provider was registered and enabled on the connected phone but shared the stable widget label. Added a direct Add widget action using AppWidgetManager.requestPinAppWidget, an explicit preview widget label, and fallback instructions when the launcher does not accept direct pinning. Preview build, lint and JVM tests passed. Updated Preview installed and launched successfully; the user confirmed the widget appeared on the phone home screen after using Add widget. This validates launcher placement through direct addition. Full corrected phone instrumentation, battery-restricted rotation and permanent-key upgrade installation remain separate checks.
+
+
+## AI Studio visual and Google Photos follow-up
+
+The native widget now uses the source JetBrains Mono Bold and Manrope fonts, compact city/temperature rows, and weather artwork captured from the supplied WeatherScene component. Android widgets display still scenes. Companion and settings screens provide actual native widget previews, a seven-theme gallery, and original Lucide icons with license notices.
+
+Existing Google Photos albums are read through their user-supplied public shared pages. The official Library API no longer grants general existing-library access; Picker selection alone cannot follow future album additions. No Google sign-in, account credentials or private user link is committed. Public links are stored only in app-private preferences. The shared-page format is unsupported by Google as a public API and can change.
+
+A complete snapshot replaces the active album on successful parsing, including additions, removals and an empty album. Unknown markup, pagination and more than 500 items fail closed. Downloads have HTTPS host allowlists, redirect limits, timeouts, response limits and image dimension limits. The cache retains at most 64 image files. Wi-Fi-only sync is the default. Periodic work checks about every 15 minutes, subject to Android scheduling; manual Refresh forces a page check. Unavailable sync retains the last complete snapshot. Live addition of a new photo has not been observed yet.
+
+The updated toolchain uses AGP 9.5.1, built-in Kotlin 2.4.21, Gradle wrapper 9.9.1, JDK 25 and Android SDK/build tools 37.0. Wrapper downloads are checksum-pinned. CI uses the wrapper and preserves the original signing gate. Local validation results above describe the earlier baseline; the redesigned head requires its own final results before release promotion.
+
+
+## Revised release target: v1.7.1
+
+The phone was subsequently found to have stable v1.7.0, versionCode 11, installed independently. At the user's request, this PR now targets v1.7.1, versionCode 12. Earlier v1.6.0 entries above describe the development history. The original stable application ID and signing gate remain unchanged. The v1.6.0 builds of the redesigned code passed all 10 JVM tests, both debug/preview lint checks, debug/preview/test compilation and unsigned minified release assembly. All six Android 15 integration tests passed, including a real shared-album refresh that returned 45 photos, usable image caching and a repeated refresh. Updated Preview was installed successfully on the physical phone and its redesigned weather/settings screen was visually inspected.
+
+The installed v1.7.0 base APK was read without replacing it and verified with Android apksigner. Its SHA-256 certificate is `9be40bfd28a890ac161d74297baa58b17387b12a507b18b855afd8975d3a7d2c`, the same permanent certificate. A signed in-place upgrade from this v1.7.0 installation and preservation of its populated widgets are now the required release-promotion checks. The PR and Preview do not replace it.
+
+Final v1.7.1 date-format changes passed all 10 JVM tests, debug/preview lint and debug/preview/instrumentation APK assembly. The clean PR workflow additionally assembles the final unsigned minified release. Live Android integration was exercised before this version-label and date-label adjustment.

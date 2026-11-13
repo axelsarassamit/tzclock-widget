@@ -21,10 +21,10 @@ object FeatureRules {
     fun rotationMinutes(value: Long) = value.coerceIn(15, 1440)
 
     fun datePattern(format: String, show: Boolean) = if (!show) "EEEE" else when (format) {
-        "dayDateYear" -> "EEEE, d MMM yyyy"
-        "short" -> "dd/MM/yyyy"
+        "dayDateYear" -> "EEEE · d MMM yyyy"
+        "short" -> "EEE · d MMM"
         "weekdayOnly" -> "EEEE"
-        else -> "EEE, d MMM"
+        else -> "EEEE · d MMM"
     }
 
     fun condition(code: Int, day: Boolean): String = when (code) {

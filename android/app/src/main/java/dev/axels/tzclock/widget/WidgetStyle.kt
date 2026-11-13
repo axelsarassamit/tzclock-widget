@@ -17,8 +17,8 @@ enum class WidgetStyle(
     val textMuted: Int,
     val divider: Int,
 ) {
-    PHOTO("photo", "Photo album", R.drawable.widget_bg_midnight, 0xFF69E5D1.toInt(), 0xFFFFFFFF.toInt(), 0xFFF0F0F0.toInt(), 0xFF64748B.toInt()),
-    WEATHER("weather", "Live weather", R.drawable.widget_bg_midnight, 0xFF69E5D1.toInt(), 0xFFFFFFFF.toInt(), 0xFFF0F0F0.toInt(), 0xFF64748B.toInt()),
+    PHOTO("photo", "Photo Album Background", R.drawable.widget_bg_midnight, 0xFF6FE7D1.toInt(), 0xFFFFFFFF.toInt(), 0xFFE1EBF5.toInt(), 0x38FFFFFF),
+    WEATHER("weather", "Live Visual Weather", R.drawable.widget_bg_midnight, 0xFFFFD166.toInt(), 0xFFFFFFFF.toInt(), 0xFFA2C2E8.toInt(), 0x40A2C2E8),
     MIDNIGHT(
         "midnight",
         "Midnight Glass",

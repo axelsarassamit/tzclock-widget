@@ -1,4 +1,4 @@
-# TZClock v1.6.0 native Android
+# TZClock v1.7.1 native Android
 
 TZClock is a native Android 4x2 world clock widget with a main clock and four optional city clocks. Android 8 or later is required. The application ID remains `dev.axels.tzclock`.
 
@@ -7,27 +7,29 @@ TZClock is a native Android 4x2 world clock widget with a main clock and four op
 1. Open TZClock and tap **Add widget**, then confirm in your launcher. You can also use the home screen widget picker. The separate test build is labelled **TZClock Preview (4x2)**.
 2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time.
 3. Choose a date format, optional city weather, and Celsius or Fahrenheit.
-4. For the Photo theme, select one of the supplied offline albums or choose multiple images from the Android document picker. Adjust dimming, blur, and rotation.
+4. For the Photo theme, paste a Google Photos shared-album link. New and removed photos are checked automatically. Optional bundled artwork is also available. Adjust dimming, blur, and rotation.
 5. Tap Save. Cancel discards staged settings.
 
 Photo rotation uses WorkManager with intervals from 15 minutes to one day. Android may delay background updates during battery saving. Clocks and dates use native TextClock views and continue independently. Weather scenes are native still images, rather than the React app's continuous CSS animation. Calendar-day offset badges refresh with widget content and may lag a city midnight until Android permits a refresh.
 
-Weather is supplied by [Open-Meteo](https://open-meteo.com/) for the selected timezone's representative city, not device GPS. Known city coordinates come from the AI Studio source. Unsupported zones show unavailable. Successfully fetched temperatures remain usable for up to two hours; expired or missing values are never replaced with simulated weather. City temperatures have their own row below the clocks.
+Weather is supplied by [Open-Meteo](https://open-meteo.com/) for the selected timezone's representative city, not device GPS. Known city coordinates come from the AI Studio source. Unsupported zones show unavailable. Successfully fetched temperatures remain usable for up to two hours; expired or missing values are never replaced with simulated weather. City temperatures sit beside the city labels, matching the AI Studio layout.
 
 Open Update Center in the companion app to check published stable GitHub releases, read release notes, and open the repository release page. Download and installation remain user actions. Android enforces update signatures.
 
+Google Photos automatic updates use the public shared-album page, not account access or the restricted Library API. Anyone with the shared link can view the album. Wi-Fi-only syncing is enabled by default. Cached photos remain available offline; a failed refresh retains the last complete album. Albums requiring pagination or exceeding 500 photos are rejected rather than silently importing only part of the album. Google may change its shared-page format.
+
 ## Build the native app
 
-Use JDK 17, Android SDK platform/build tools 35, and Gradle 8.9 or a compatible installed 8.x version. Open `android/` in Android Studio, or run:
+Use JDK 25, Android SDK platform 37.0/build tools 37.0.0, and the included Gradle 9.9.1 wrapper. The native build uses AGP 9.5.1 with built-in Kotlin 2.4.21. Open `android/` in Android Studio, or run:
 
 ```shell
 cd android
-gradle testDebugUnitTest lintDebug assembleDebug assembleRelease
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease
 ```
 
 Outputs are `app/build/outputs/apk/debug/app-debug.apk` and `app/build/outputs/apk/release/app-release-unsigned.apk`. The debug APK uses a development certificate and must not replace the installed permanent-key release. Do not uninstall the stable app to test it; use an emulator.
 
-For side-by-side phone testing, `gradle assemblePreview` builds **TZClock Preview** (`dev.axels.tzclock.preview`) with isolated app data. This does not replace the permanent-key app. Preview testing does not prove upgrade migration.
+For side-by-side phone testing, `./gradlew assemblePreview` builds **TZClock Preview** (`dev.axels.tzclock.preview`) with isolated app data. This does not replace the permanent-key app. Preview testing does not prove upgrade migration.
 
 The release build is deliberately unsigned locally. The existing release workflow requires `TZCLOCK_KEYSTORE_B64` and `TZCLOCK_KEYSTORE_PASSWORD`, signs with alias `tzclock`, and checks the certificate against published v1.4.2 before preparing a draft release. There is no debug-key fallback. No release is published by a feature branch or PR build.
 
@@ -35,10 +37,10 @@ The release build is deliberately unsigned locally. The existing release workflo
 
 ```shell
 cd android
-gradle connectedDebugAndroidTest
+./gradlew connectedDebugAndroidTest
 ```
 
-For the isolated phone preview, `gradle -PtestBuildType=preview connectedPreviewAndroidTest` targets only TZClock Preview.
+For the isolated phone preview, `./gradlew -PtestBuildType=preview connectedPreviewAndroidTest` targets only TZClock Preview.
 
 Instrumentation checks legacy preferences, new options, all seven RemoteViews themes, missing-photo fallback, expired weather, and 12-hour rendering at minimum widget width. It also writes rendered widget previews to app-private files for visual review. A real launcher and physical phone still need validation before release promotion.
 

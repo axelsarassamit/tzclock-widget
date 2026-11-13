@@ -1,14 +1,2 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <color name="screen_bg">#F5F3EE</color>
-    <color name="surface_start">#FFFFFF</color>
-    <color name="surface_end">#EDE9E0</color>
-    <color name="surface_stroke">#D6D1C4</color>
-    <color name="text_primary">#141A26</color>
-    <color name="text_muted">#4A5371</color>
-    <color name="accent">#0E7C7B</color>
-    <color name="divider">#D6D1C4</color>
-    <color name="ic_launcher_bg">#0B1220</color>
-    <color name="config_surface">#FFFFFF</color>
-    <color name="config_border">#DCE0E8</color>
-</resources>
+<?xml version="1.0" encoding="utf-8"?><resources>
+<color name="screen_bg">#070B14</color><color name="surface_start">#18223C</color><color name="surface_end">#101827</color><color name="surface_stroke">#293656</color><color name="text_primary">#F5F7FF</color><color name="text_muted">#9AA6C8</color><color name="accent">#6FE7D1</color><color name="divider">#23314E</color><color name="ic_launcher_bg">#0B1220</color><color name="config_surface">#131C2E</color><color name="config_border">#23314E</color></resources>

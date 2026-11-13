@@ -24,9 +24,18 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.activity.result.contract.ActivityResultContracts
 import android.content.Intent
-import android.widget.Switch
+import com.google.android.material.materialswitch.MaterialSwitch
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.graphics.drawable.GradientDrawable
+import androidx.core.content.res.ResourcesCompat
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import dev.axels.tzclock.data.SharedAlbumParser
+import dev.axels.tzclock.data.SharedAlbumRepository
+import dev.axels.tzclock.ui.UiChrome
 import android.widget.SeekBar
 import dev.axels.tzclock.data.ZoneCatalog
 import java.time.ZoneId
@@ -39,24 +48,17 @@ class WidgetConfigActivity : AppCompatActivity() {
     private lateinit var prefs: WidgetPrefs
     private lateinit var rows: LinearLayout
     private val stagedZones = arrayOfNulls<String>(5)
-    private lateinit var stagedStyle: WidgetStyle
+    private lateinit var previewHost: FrameLayout
+    private var previewJob: Job? = null
+    private var stagedStyle: WidgetStyle = WidgetStyle.DEFAULT
+        set(value) { field=value; refreshPreview() }
     private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
     private val valueViews = mutableMapOf<Int, TextView>()
     private lateinit var styleValue: TextView
     private var options = WidgetOptions()
+        set(value) { field=value; refreshPreview() }
     private lateinit var albumValue: TextView
-    private val photoPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
-        if (uris.isNotEmpty()) {
-            val retained = uris.take(100).mapNotNull { uri ->
-                runCatching {
-                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    uri.toString()
-                }.getOrNull()
-            }
-            options = options.copy(photos = retained)
-            albumValue.text = "${retained.size} selected photos"
-        }
-    }
+    companion object { const val EXTRA_GOOGLE_ALBUM_URL="dev.axels.tzclock.GOOGLE_ALBUM_URL" }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,13 +86,21 @@ class WidgetConfigActivity : AppCompatActivity() {
             options = WidgetOptions(state.getString("date", "weekdayDate"), state.getBoolean("showDate", true),
                 state.getBoolean("weather"), state.getString("unit", "C"),
                 state.getStringArrayList("photos") ?: emptyList(), state.getBoolean("rotate", true),
-                state.getLong("interval", 15), state.getInt("dim", 55), state.getBoolean("blur"), state.getBoolean("24h", true))
+                state.getLong("interval", 15), state.getInt("dim", 55), state.getBoolean("blur"), state.getBoolean("24h", true), state.getString("googleAlbum", ""), state.getBoolean("albumWifi",true))
+        }
+        if(savedInstanceState==null) intent.getStringExtra(EXTRA_GOOGLE_ALBUM_URL)?.let { shared ->
+            runCatching { SharedAlbumParser.validateUrl(shared) }.getOrNull()?.let {
+                options=options.copy(googleAlbumUrl=it); stagedStyle=WidgetStyle.PHOTO
+            }
         }
         setContentView(R.layout.activity_widget_config)
+        UiChrome.applyInsets(findViewById(android.R.id.content))
+        previewHost=findViewById(R.id.configPreview)
         rows = findViewById(R.id.configRows)
         buildStyle()
         for (slot in 0..4) buildZone(slot)
         buildFeatures()
+        refreshPreview()
         findViewById<MaterialButton>(R.id.configSave).setOnClickListener { save() }
         findViewById<MaterialButton>(R.id.configCancel).setOnClickListener { finish() }
     }
@@ -99,14 +109,14 @@ class WidgetConfigActivity : AppCompatActivity() {
 
     private fun title(text: String) = TextView(this).apply {
         this.text = text
-        textSize = 12f
+        textSize = 10f
         setTextColor(getColor(R.color.text_muted))
         letterSpacing = 0.07f
     }
 
     private fun value(text: String = "") = TextView(this).apply {
         this.text = text
-        textSize = 16f
+        textSize = 15f
         setTextColor(getColor(R.color.text_primary))
         maxLines = 1
         ellipsize = android.text.TextUtils.TruncateAt.END
@@ -132,47 +142,51 @@ class WidgetConfigActivity : AppCompatActivity() {
         info.addView(title(label))
         info.addView(current)
         outer.addView(info)
-        // Icon-only action avoids localized "Change" text wrapping on narrow screens.
-        val edit = TextView(this).apply {
-            text = "✎"
-            textSize = 23f
-            gravity = Gravity.CENTER
-            setTextColor(getColor(R.color.text_primary))
-            contentDescription = getString(R.string.config_change) + " " + label
-            isClickable = true
-            isFocusable = true
-            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        outer.setOnClickListener { onClick() }
+        val edit=ImageButton(this).apply {
+            setImageResource(R.drawable.ic_edit)
+            imageTintList=android.content.res.ColorStateList.valueOf(getColor(R.color.text_primary))
+            setPadding(dp(12),dp(12),dp(12),dp(12))
+            background=GradientDrawable().apply { setColor(0xFF1C2840.toInt());cornerRadius=dp(12).toFloat() }
+            contentDescription=getString(R.string.config_change)+" "+label
+            layoutParams=LinearLayout.LayoutParams(dp(44),dp(44))
             setOnClickListener { onClick() }
         }
         outer.addView(edit)
-        if (clear != null) {
-            val remove = TextView(this).apply {
-                text = "×"
-                textSize = 24f
-                gravity = Gravity.CENTER
-                contentDescription = getString(R.string.config_remove_city)
-                setTextColor(getColor(R.color.text_muted))
-                layoutParams = LinearLayout.LayoutParams(dp(40), dp(48))
-                setOnClickListener { clear() }
-            }
-            outer.addView(remove)
-        }
+        if(clear!=null) outer.addView(ImageButton(this).apply {
+            setImageResource(R.drawable.ic_close)
+            imageTintList=android.content.res.ColorStateList.valueOf(getColor(R.color.text_muted))
+            background=null;setPadding(dp(10),dp(10),dp(10),dp(10))
+            contentDescription=getString(R.string.config_remove_city)
+            layoutParams=LinearLayout.LayoutParams(dp(40),dp(44))
+            setOnClickListener { clear() }
+        })
         rows.addView(outer)
     }
 
     private fun buildStyle() {
         styleValue = value(stagedStyle.label)
         row(getString(R.string.config_style_label), styleValue, {
-            val labels = WidgetStyle.ALL.map { it.label }.toTypedArray()
-            val selected = WidgetStyle.ALL.indexOfFirst { it.id == stagedStyle.id }
-            AlertDialog.Builder(this)
-                .setTitle(R.string.config_style_pick)
-                .setSingleChoiceItems(labels, selected) { dialog, which ->
-                    stagedStyle = WidgetStyle.ALL[which]
-                    styleValue.text = stagedStyle.label
-                    dialog.dismiss()
+            val gallery=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(12),0,dp(12),dp(8)) }
+            val dialog=AlertDialog.Builder(this).setTitle("Visual style")
+                .setView(android.widget.ScrollView(this).apply { addView(gallery) }).setNegativeButton(R.string.config_cancel_short,null).create()
+            for(style in WidgetStyle.ALL) {
+                val card=LinearLayout(this).apply {
+                    orientation=LinearLayout.VERTICAL
+                    setPadding(dp(8),dp(8),dp(8),dp(8))
+                    background=GradientDrawable().apply { setColor(0xFF111A2B.toInt());cornerRadius=dp(16).toFloat();setStroke(dp(1),if(style==stagedStyle)getColor(R.color.accent) else 0xFF23314E.toInt()) }
+                    layoutParams=LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(10) }
                 }
-                .setNegativeButton(R.string.config_cancel_short, null).show()
+                val thumb=FrameLayout(this).apply { layoutParams=LinearLayout.LayoutParams(-1,dp(148)) }
+                card.addView(thumb)
+                val preview=WidgetPreviewConfig(style,options,stagedZones.toList())
+                thumb.addView(WidgetRenderer.createViews(this,widgetId,preview).apply(applicationContext,thumb))
+                card.addView(value(style.label).apply { setPadding(dp(6),dp(8),0,dp(4)) })
+                card.setOnClickListener { stagedStyle=style;styleValue.text=style.label;dialog.dismiss() }
+                card.contentDescription="Choose "+style.label;card.isFocusable=true
+                gallery.addView(card)
+            }
+            dialog.show()
         })
     }
 
@@ -194,6 +208,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         val tv = valueViews[slot] ?: return
         if (zone == null && slot > 0) {
             tv.text = getString(R.string.config_slot_empty)
+            refreshPreview()
             return
         }
         val id = zone ?: ZoneId.systemDefault().id
@@ -201,6 +216,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         val label = if (zone == null) getString(R.string.widget_local)
                     else ZoneCatalog.shortLabel(id)
         tv.text = "$label  ·  ${now.format(clockFormat)}"
+        refreshPreview()
     }
 
     private fun pickZone(slot: Int) {
@@ -265,11 +281,15 @@ class WidgetConfigActivity : AppCompatActivity() {
         state.putBoolean("weather", options.weather); state.putString("unit", options.unit)
         state.putStringArrayList("photos", ArrayList(options.photos)); state.putBoolean("rotate", options.rotate)
         state.putLong("interval", options.rotationMinutes); state.putInt("dim", options.dim); state.putBoolean("blur", options.blur); state.putBoolean("24h", options.use24Hour)
+        state.putString("googleAlbum",options.googleAlbumUrl);state.putBoolean("albumWifi",options.albumWifiOnly)
     }
 
     private fun toggle(label: String, checked: Boolean, changed: (Boolean) -> Unit) {
-        rows.addView(Switch(this).apply {
-            text = label; isChecked = checked; minHeight = dp(48)
+        rows.addView(MaterialSwitch(this).apply {
+            text = label; isChecked = checked; minHeight = dp(56);textSize=12f
+            setPadding(dp(16),dp(8),dp(16),dp(8))
+            background=androidx.core.content.ContextCompat.getDrawable(this@WidgetConfigActivity,R.drawable.config_row_background)
+            layoutParams=LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) }
             setOnCheckedChangeListener { _, enabled -> changed(enabled) }
         })
     }
@@ -294,17 +314,19 @@ class WidgetConfigActivity : AppCompatActivity() {
         toggle("Show city weather and temperature", options.weather) { options = options.copy(weather = it) }
         toggle("Use Fahrenheit", options.unit == "F") { options = options.copy(unit = if (it) "F" else "C") }
         rows.addView(value("Weather: timezone city, not GPS. Open-Meteo.com").apply { textSize = 12f; maxLines = 3 })
-        albumValue = value(if (options.photos.isEmpty()) "Default landscapes album" else "${options.photos.size} selected photos")
-        row("Photo album (Photo theme)", albumValue, {
-            val labels = (PhotoAlbums.bundled.map { it.first } + "Choose my photos").toTypedArray()
-            choose("Photo album", labels, -1) { index ->
-                if (index == PhotoAlbums.bundled.size) photoPicker.launch(arrayOf("image/*")) else {
-                    options = options.copy(photos = PhotoAlbums.bundled[index].second)
-                    albumValue.text = labels[index]
-                }
+        albumValue=value(albumSummary())
+        row("Google Photos shared album",albumValue,{ editGoogleAlbum() },{
+            options=options.copy(googleAlbumUrl="");albumValue.text=albumSummary()
+        })
+        rows.addView(value("Album additions and removals are checked about every 15 minutes. Android may delay refreshes.").apply { textSize=11f;maxLines=3;setPadding(0,0,0,dp(12)) })
+        toggle("Sync Google Photos on Wi-Fi only",options.albumWifiOnly) { options=options.copy(albumWifiOnly=it) }
+        val builtin=value("Optional bundled artwork")
+        row("Built-in backgrounds",builtin,{
+            val labels=PhotoAlbums.bundled.map { it.first }.toTypedArray()
+            choose("Built-in backgrounds",labels,-1) { index ->
+                options=options.copy(googleAlbumUrl="",photos=PhotoAlbums.bundled[index].second)
+                albumValue.text=albumSummary();builtin.text=labels[index]
             }
-        }, {
-            options = options.copy(photos = emptyList()); albumValue.text = "Default landscapes album"
         })
         toggle("Rotate album photos", options.rotate) { options = options.copy(rotate = it) }
         val intervals = longArrayOf(15, 30, 60, 360, 1440)
@@ -329,6 +351,43 @@ class WidgetConfigActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(bar: SeekBar?) {}
             })
         })
+    }
+
+    private fun albumSummary(): String {
+        if(options.googleAlbumUrl.isBlank()) return "Connect your Google Photos album"
+        val repo=SharedAlbumRepository(this)
+        return repo.snapshot(options.googleAlbumUrl)?.let { "${it.title} · ${it.photos.size} photos" } ?: "Shared album ready to sync"
+    }
+
+    private fun editGoogleAlbum() {
+        val form=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(8),dp(20),0) }
+        val input=EditText(this).apply { hint="https://photos.app.goo.gl/…";setText(options.googleAlbumUrl);inputType=InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI;maxLines=3 }
+        form.addView(input)
+        form.addView(value("Use a shared Google Photos album. Anyone with its link can view it. New photos are picked up on refresh.").apply { textSize=12f;maxLines=5;setPadding(0,dp(12),0,dp(8)) })
+        if(options.googleAlbumUrl.isNotBlank()) form.addView(value(SharedAlbumRepository(this).status(options.googleAlbumUrl)).apply {textSize=11f;maxLines=3})
+        val dialog=AlertDialog.Builder(this).setTitle("Google Photos album").setView(form)
+            .setPositiveButton("Use album",null).setNegativeButton(R.string.config_cancel_short,null).create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                runCatching { SharedAlbumParser.validateUrl(input.text.toString()) }.fold({ url ->
+                    options=options.copy(googleAlbumUrl=url,photos=emptyList());stagedStyle=WidgetStyle.PHOTO
+                    styleValue.text=stagedStyle.label;albumValue.text=albumSummary();dialog.dismiss()
+                },{ input.error="Enter a valid Google Photos shared-album link." })
+            }
+        }
+        dialog.show()
+    }
+
+    private fun refreshPreview() {
+        if(!::previewHost.isInitialized || !::prefs.isInitialized) return
+        previewJob?.cancel()
+        previewJob=lifecycleScope.launch {
+            delay(100)
+            val preview=WidgetPreviewConfig(stagedStyle,options,stagedZones.toList())
+            val views=withContext(Dispatchers.IO) { WidgetRenderer.createViews(applicationContext,widgetId,preview) }
+            previewHost.removeAllViews()
+            previewHost.addView(views.apply(applicationContext,previewHost),FrameLayout.LayoutParams(-1,-1))
+        }
     }
 
     private fun save() {
