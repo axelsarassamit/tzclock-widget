@@ -1,0 +1,112 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="600dp" android:height="300dp" android:viewportWidth="600" android:viewportHeight="300">
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="189" android:startY="-88" android:endX="411" android:endY="388">
+                <item android:offset="0" android:color="#040712" />
+                <item android:offset="0.52" android:color="#0A1128" />
+                <item android:offset="1" android:color="#172347" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M-120,40 a200,200 0 1,0 400,0 a200,200 0 1,0 -400,0" android:name="nebula">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="80" android:centerY="40" android:gradientRadius="200">
+                <item android:offset="0" android:color="#306366F1" />
+                <item android:offset="1" android:color="#006366F1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M518,36 a42,42 0 1,0 84,0 a42,42 0 1,0 -84,0" android:name="moonGlow">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="560" android:centerY="36" android:gradientRadius="42">
+                <item android:offset="0" android:color="#44BAE6FD" />
+                <item android:offset="1" android:color="#00BAE6FD" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="moon" android:translateX="540" android:translateY="16" android:scaleX="0.625" android:scaleY="0.625">
+        <path android:pathData="M42.6 43.4c-9.9 0-18-8-18-18 0-5.4 2.4-10.3 6.2-13.6C21.5 13 14.3 20.9 14.3 30.5c0 10.5 8.5 19 19 19 7.8 0 14.5-4.7 17.4-11.4-2.4 3.2-5.1 5.3-8.1 5.3z" android:fillColor="#E6FEF3C7" />
+    </group>
+    <group android:name="star0" android:translateX="12.0" android:translateY="12.0" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot0" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star1" android:translateX="56.400000000000006" android:translateY="48.900000000000006" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot1" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star2" android:translateX="100.80000000000001" android:translateY="85.80000000000001" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot2" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star3" android:translateX="145.2" android:translateY="75.89999999999999" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot3" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star4" android:translateX="189.60000000000002" android:translateY="112.80000000000001" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot4" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star5" android:translateX="141.0" android:translateY="149.7" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot5" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star6" android:translateX="185.39999999999998" android:translateY="139.79999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot6" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star7" android:translateX="229.79999999999998" android:translateY="176.7" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot7" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star8" android:translateX="274.20000000000005" android:translateY="213.60000000000002" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot8" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star9" android:translateX="318.59999999999997" android:translateY="203.70000000000002" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot9" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star10" android:translateX="270.0" android:translateY="36.60000000000001" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot10" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star11" android:translateX="314.4" android:translateY="73.5" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot11" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star12" android:translateX="358.79999999999995" android:translateY="63.599999999999966" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot12" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star13" android:translateX="403.20000000000005" android:translateY="100.5" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot13" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star14" android:translateX="447.59999999999997" android:translateY="137.39999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot14" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star15" android:translateX="399.0" android:translateY="127.5" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot15" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star16" android:translateX="443.4" android:translateY="164.39999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot16" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star17" android:translateX="487.79999999999995" android:translateY="201.29999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot17" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star18" android:translateX="532.1999999999999" android:translateY="191.39999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot18" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star19" android:translateX="576.6" android:translateY="24.299999999999983" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot19" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star20" android:translateX="528.0" android:translateY="61.20000000000002" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot20" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star21" android:translateX="572.4" android:translateY="51.29999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot21" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star22" android:translateX="40.79999999999998" android:translateY="88.19999999999993" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot22" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star23" android:translateX="85.19999999999993" android:translateY="125.09999999999997" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot23" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#26000000" />
+                <item android:offset="0.5" android:color="#33000000" />
+                <item android:offset="1" android:color="#73000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

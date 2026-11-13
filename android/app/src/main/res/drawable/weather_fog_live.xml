@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<animated-selector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/weather_idle" android:state_window_focused="false" android:drawable="@drawable/weather_fog_vector" />
+    <item android:id="@+id/weather_focused" android:state_window_focused="true" android:drawable="@drawable/weather_fog_vector" />
+    <transition android:fromId="@id/weather_idle" android:toId="@id/weather_focused" android:reversible="false">
+        <animated-vector android:drawable="@drawable/weather_fog_vector">
+            <target android:name="fog0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="265" android:valueTo="335" android:valueType="floatType" android:duration="6500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="fogPaint0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.35" android:valueTo="0.65" android:valueType="floatType" android:duration="6500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="fog1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="265" android:valueTo="335" android:valueType="floatType" android:duration="8000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="fogPaint1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.35" android:valueTo="0.65" android:valueType="floatType" android:duration="8000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="fog2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="265" android:valueTo="335" android:valueType="floatType" android:duration="9500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="fogPaint2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.35" android:valueTo="0.65" android:valueType="floatType" android:duration="9500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+        </animated-vector>
+    </transition>
+</animated-selector>

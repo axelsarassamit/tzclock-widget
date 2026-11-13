@@ -17,6 +17,17 @@ object WeatherBackground {
         "Thunderstorm" -> R.drawable.weather_thunderstorm
         else -> R.drawable.weather_cloudy
     }
+    fun animatedResource(weather: Weather): Int = when(resource(weather)) {
+        R.drawable.weather_clear_day -> R.drawable.weather_clear_day_live
+        R.drawable.weather_clear_night -> R.drawable.weather_clear_night_live
+        R.drawable.weather_partly_cloudy -> R.drawable.weather_partly_cloudy_live
+        R.drawable.weather_cloudy -> R.drawable.weather_cloudy_live
+        R.drawable.weather_rain -> R.drawable.weather_rain_live
+        R.drawable.weather_thunderstorm -> R.drawable.weather_thunderstorm_live
+        R.drawable.weather_snow -> R.drawable.weather_snow_live
+        R.drawable.weather_fog -> R.drawable.weather_fog_live
+        else -> R.drawable.weather_cloudy_live
+    }
     fun bitmap(context: Context, weather: Weather): Bitmap {
         val source = BitmapFactory.decodeResource(context.resources, resource(weather))
         val result = Bitmap.createBitmap(640, 320, Bitmap.Config.ARGB_8888)

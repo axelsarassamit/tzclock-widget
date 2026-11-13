@@ -75,7 +75,10 @@ class WidgetPrefs(context: Context) {
         sp.getBoolean(key(id, "blur"), false),
         sp.getBoolean(key(id, "24_hour"), true),
         sp.getString(key(id, "google_album_url"), "") ?: "",
-        sp.getBoolean(key(id, "album_wifi_only"), true)
+        sp.getBoolean(key(id, "album_wifi_only"), true),
+        ClockAppearance.weather(sp.getString(key(id,"main_weather_display"),"compact") ?: "compact"),
+        ClockAppearance.font(sp.getString(key(id,"main_clock_font"),"jetbrains") ?: "jetbrains"),
+        ClockAppearance.size(sp.getString(key(id,"main_clock_size"),"normal") ?: "normal")
     )
 
     fun setOptions(id: Int, options: WidgetOptions) = sp.edit {
@@ -91,6 +94,9 @@ class WidgetPrefs(context: Context) {
         putBoolean(key(id, "24_hour"), options.use24Hour)
         putString(key(id, "google_album_url"), options.googleAlbumUrl)
         putBoolean(key(id, "album_wifi_only"), options.albumWifiOnly)
+        putString(key(id,"main_weather_display"),ClockAppearance.weather(options.mainWeatherDisplay))
+        putString(key(id,"main_clock_font"),ClockAppearance.font(options.mainClockFont))
+        putString(key(id,"main_clock_size"),ClockAppearance.size(options.mainClockSize))
     }
 
     private fun key(appWidgetId: Int, name: String) = "wid_${appWidgetId}_$name"

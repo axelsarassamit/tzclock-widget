@@ -128,9 +128,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.7.1
-          name: TZ Clock v1.7.1 — Native Android
+          name: TZClock v1.7.1
           draft: true
-          prerelease: true
+          prerelease: false
           files: ${{ env.APK_NAME }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

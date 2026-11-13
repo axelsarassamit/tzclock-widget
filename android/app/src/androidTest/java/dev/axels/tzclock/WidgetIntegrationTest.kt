@@ -32,13 +32,13 @@ class WidgetIntegrationTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 try {
-                    prefs.setSlot(id, 0, "Asia/Bangkok"); prefs.setSlot(id, 1, "Europe/Stockholm")
+                    prefs.setSlot(id, 0, "Etc/GMT+3"); prefs.setSlot(id, 1, "Europe/Stockholm")
                     for (style in WidgetStyle.ALL) {
                         prefs.setStyle(id, style)
                         prefs.setOptions(id, WidgetOptions(weather=true, dateFormat="short", photos=listOf("content://missing/photo")))
                         val view = WidgetRenderer.createViews(context, id).apply(context, FrameLayout(context))
-                        assertEquals("Asia/Bangkok", view.findViewById<TextClock>(R.id.mainTime).timeZone)
-                        assertEquals("dd/MM/yyyy", view.findViewById<TextClock>(R.id.mainDay).format24Hour)
+                        assertEquals("Etc/GMT+3", view.findViewById<TextClock>(R.id.mainTime).timeZone)
+                        assertEquals("EEE · d MMM", view.findViewById<TextClock>(R.id.mainDay).format24Hour)
                         assertEquals(View.INVISIBLE, view.findViewById<View>(R.id.secRow4).visibility)
                         assertTrue(view.findViewById<TextView>(R.id.weatherText).text.contains("Weather unavailable"))
                     }
@@ -83,7 +83,7 @@ class WidgetIntegrationTest {
     }
     @Test fun liveWeatherScenesApplyAndRespectSelectedUnit() {
         val cache=context.getSharedPreferences("weather_cache",0)
-        val zone="Asia/Bangkok"; val previous=cache.getString(zone,null)
+        val zone="Pacific/Kiritimati"; val previous=cache.getString(zone,null)
         val id=991004; val prefs=WidgetPrefs(context)
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
@@ -104,6 +104,111 @@ class WidgetIntegrationTest {
                     cache.edit().apply { if(previous==null) remove(zone) else putString(zone,previous) }.commit()
                 }
             }
+        }
+    }
+    @Test fun mainClockAppearanceAndFullWeatherFitAndPersist() {
+        val id=991005;val prefs=WidgetPrefs(context)
+        val cache=context.getSharedPreferences("weather_cache",0)
+        val previous=cache.getString("Pacific/Kiritimati",null)
+        cache.edit().putString("Pacific/Kiritimati",org.json.JSONObject().put("temp",33.0).put("code",61).put("day",true).put("fetched",System.currentTimeMillis()).toString()).commit()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                try {
+                    val provider=android.appwidget.AppWidgetManager.getInstance(context).installedProviders.first { it.provider.packageName==context.packageName && it.provider.className==Wide4x2Widget::class.java.name }
+                    assertEquals("Provider must stay two-row sized",110*activity.resources.displayMetrics.density,provider.minHeight.toFloat(),1f)
+                    prefs.setSlot(id,0,"Pacific/Kiritimati")
+                    val faces=mutableSetOf<android.graphics.Typeface>()
+                    for(widgetHeight in listOf(110,180)) for(font in ClockAppearance.fonts) for(size in ClockAppearance.sizes) {
+                        val options=WidgetOptions(mainWeatherDisplay="condition",mainClockFont=font,mainClockSize=size,use24Hour=false,dateFormat="dayDateYear")
+                        prefs.setOptions(id,options)
+                        assertEquals(options,prefs.options(id))
+                        val view=WidgetRenderer.createViews(context,id,WidgetPreviewConfig(WidgetStyle.DEFAULT,options,listOf("Pacific/Kiritimati",null,null,null,null),widgetHeight)).apply(context,FrameLayout(context))
+                        val density=activity.resources.displayMetrics.density
+                        val width=(250*density).toInt();val height=(widgetHeight*density).toInt()
+                        view.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY))
+                        view.layout(0,0,width,height)
+                        val clock=view.findViewById<TextClock>(R.id.mainTime)
+                        assertTrue("Main time must fit $font/$size",clock.paint.measureText(clock.text.toString())<=clock.width+1)
+                        assertEquals(ClockAppearance.sizeSp(size)*activity.resources.displayMetrics.scaledDensity,clock.autoSizeMaxTextSize.toFloat(),1f)
+                        assertEquals((if(size=="extraLarge") 2 else if(widgetHeight<150) 4 else 12)*density,view.findViewById<View>(R.id.widgetRoot).paddingStart.toFloat(),1f)
+                        faces.add(clock.typeface)
+                        assertTrue("Main clock must fit vertically",clock.layout.height<=clock.height-clock.compoundPaddingTop-clock.compoundPaddingBottom+1)
+                        val badge=view.findViewById<TextView>(R.id.weatherTextFull)
+                        assertTrue(badge.text.contains("33\u00b0C (Rainy)"))
+                        assertEquals("Condition must stay visible with a long date",0,badge.layout.getEllipsisCount(0))
+                        assertTrue("Full condition must fit",badge.paint.measureText(badge.text.toString())<=badge.width+1)
+                    }
+                    assertEquals("Each font should use its own typeface",4,faces.size)
+                    prefs.setOptions(id,WidgetOptions(mainWeatherDisplay="hidden"))
+                    val hidden=WidgetRenderer.createViews(context,id).apply(context,FrameLayout(context))
+                    assertEquals(View.GONE,hidden.findViewById<View>(R.id.weatherText).visibility)
+                } finally {
+                    prefs.clear(id)
+                    cache.edit().apply {if(previous==null)remove("Pacific/Kiritimati") else putString("Pacific/Kiritimati",previous)}.commit()
+                }
+            }
+        }
+    }
+
+    @Test fun weatherBackgroundMovesContinuouslyInFocusedRemoteViews() {
+        val id=991006;val prefs=WidgetPrefs(context)
+        val cache=context.getSharedPreferences("weather_cache",0)
+        val previous=cache.getString("Pacific/Kiritimati",null)
+        try {
+            prefs.setSlot(id,0,"Pacific/Kiritimati");prefs.setStyle(id,WidgetStyle.WEATHER)
+            for((slot,zone) in listOf("Europe/Stockholm","Asia/Qatar","Asia/Singapore","Australia/Brisbane").withIndex()) prefs.setSlot(id,slot+1,zone)
+            prefs.setOptions(id,WidgetOptions(mainWeatherDisplay="condition"))
+            for(code in listOf(61,3)) {
+                cache.edit().putString("Pacific/Kiritimati",org.json.JSONObject().put("temp",33.0).put("code",code).put("day",true).put("fetched",System.currentTimeMillis()).toString()).commit()
+                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                    lateinit var image: ImageView
+                    lateinit var host: FrameLayout
+                    var density=1f
+                    val location=IntArray(2)
+                    scenario.onActivity { activity ->
+                        density=activity.resources.displayMetrics.density
+                        val width=(320*density).toInt();val height=(160*density).toInt()
+                        host=FrameLayout(activity).apply {setPadding(0,(50*density).toInt(),0,0)}
+                        val rendered=WidgetRenderer.createViews(context,id,WidgetPreviewConfig(WidgetStyle.WEATHER,prefs.options(id),(0..4).map {prefs.getSlot(id,it)},110)).apply(context,host)
+                        host.addView(rendered,FrameLayout.LayoutParams(-1,-1))
+                        activity.addContentView(host,android.view.ViewGroup.LayoutParams(width,height))
+                        host.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY))
+                        host.layout(0,0,width,height)
+                        image=rendered.findViewById(R.id.photoBackground)
+                    }
+                    Thread.sleep(800)
+                    scenario.onActivity {
+                        image.getLocationOnScreen(location)
+                        val current=image.drawable.current
+                        assertTrue("Focused widget must start a native vector animator: ${image.drawable.state.joinToString()} / $current",current is android.graphics.drawable.AnimatedVectorDrawable)
+                        assertTrue((current as android.graphics.drawable.AnimatedVectorDrawable).isRunning)
+                    }
+                    var previousFrame: android.graphics.Bitmap?=null
+                    var changed=0
+                    for(sample in 0..5) {
+                        Thread.sleep(50)
+                        val screenshot=InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+                        val frame=android.graphics.Bitmap.createBitmap(screenshot,location[0]+(2*density).toInt(),location[1]+(2*density).toInt(),image.width-(4*density).toInt(),image.height-(4*density).toInt())
+                        previousFrame?.let { if(!it.sameAs(frame))changed++;it.recycle() }
+                        previousFrame=frame
+                        if(sample==0 || sample==5) {
+                            val whole=android.graphics.Bitmap.createBitmap(screenshot,location[0],location[1],image.width,image.height)
+                            java.io.File(context.filesDir,"native-vector-$code-$sample.png").outputStream().use { whole.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it) }
+                            whole.recycle()
+                        }
+                        screenshot.recycle()
+                    }
+                    previousFrame?.recycle()
+                    assertTrue("Weather $code must advance smoothly across samples; changed=$changed",changed>=4)
+                    scenario.onActivity {
+                        (image.drawable.current as? android.graphics.drawable.Animatable)?.stop()
+                        (host.parent as? android.view.ViewGroup)?.removeView(host)
+                    }
+                }
+            }
+        } finally {
+            prefs.clear(id)
+            cache.edit().apply {if(previous==null)remove("Pacific/Kiritimati") else putString("Pacific/Kiritimati",previous)}.commit()
         }
     }
 }

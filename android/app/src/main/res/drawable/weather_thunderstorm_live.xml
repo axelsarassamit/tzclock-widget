@@ -1,0 +1,851 @@
+<?xml version='1.0' encoding='utf-8'?>
+<animated-selector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/weather_idle" android:state_window_focused="false" android:drawable="@drawable/weather_thunderstorm_vector" />
+    <item android:id="@+id/weather_focused" android:state_window_focused="true" android:drawable="@drawable/weather_thunderstorm_vector" />
+    <transition android:fromId="@id/weather_idle" android:toId="@id/weather_focused" android:reversible="false">
+        <animated-vector android:drawable="@drawable/weather_thunderstorm_vector">
+            <target android:name="cloud0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="-66.56" android:valueTo="-3.1999999999999993" android:valueType="floatType" android:duration="8000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="cloud1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="369.6" android:valueTo="313.28" android:valueType="floatType" android:duration="10500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="-20" />
+                                <keyframe android:fraction="0.9444444444444444" android:value="320" />
+                                <keyframe android:fraction="0.9445444444444444" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="-20" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="14.666666666666668" />
+                                <keyframe android:fraction="0.9444444444444444" android:value="-42.0" />
+                                <keyframe android:fraction="0.9445444444444444" android:value="18.0" />
+                                <keyframe android:fraction="1" android:value="14.666666666666668" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="47" />
+                                <keyframe android:fraction="0.7583333333333333" android:value="320" />
+                                <keyframe android:fraction="0.7584333333333333" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="47" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="28.099999999999994" />
+                                <keyframe android:fraction="0.7583333333333333" android:value="-17.400000000000002" />
+                                <keyframe android:fraction="0.7584333333333333" android:value="42.599999999999994" />
+                                <keyframe android:fraction="1" android:value="28.099999999999994" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="114" />
+                                <keyframe android:fraction="0.5722222222222222" android:value="320" />
+                                <keyframe android:fraction="0.5723222222222222" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="114" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="41.533333333333324" />
+                                <keyframe android:fraction="0.5722222222222222" android:value="7.199999999999996" />
+                                <keyframe android:fraction="0.5723222222222222" android:value="67.19999999999999" />
+                                <keyframe android:fraction="1" android:value="41.533333333333324" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop3">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="181" />
+                                <keyframe android:fraction="0.3861111111111111" android:value="320" />
+                                <keyframe android:fraction="0.3862111111111111" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="181" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="33.36666666666665" />
+                                <keyframe android:fraction="0.3861111111111111" android:value="10.199999999999996" />
+                                <keyframe android:fraction="0.3862111111111111" android:value="70.19999999999999" />
+                                <keyframe android:fraction="1" android:value="33.36666666666665" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop4">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="248" />
+                                <keyframe android:fraction="0.2" android:value="320" />
+                                <keyframe android:fraction="0.2001" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="248" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="46.8" />
+                                <keyframe android:fraction="0.2" android:value="34.8" />
+                                <keyframe android:fraction="0.2001" android:value="94.8" />
+                                <keyframe android:fraction="1" android:value="46.8" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop5">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="315" />
+                                <keyframe android:fraction="0.013888888888888888" android:value="320" />
+                                <keyframe android:fraction="0.013988888888888888" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="315" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="60.23333333333332" />
+                                <keyframe android:fraction="0.013888888888888888" android:value="59.39999999999999" />
+                                <keyframe android:fraction="0.013988888888888888" android:value="119.39999999999999" />
+                                <keyframe android:fraction="1" android:value="60.23333333333332" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop6">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="42" />
+                                <keyframe android:fraction="0.7722222222222223" android:value="320" />
+                                <keyframe android:fraction="0.7723222222222222" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="42" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="108.73333333333332" />
+                                <keyframe android:fraction="0.7722222222222223" android:value="62.39999999999999" />
+                                <keyframe android:fraction="0.7723222222222222" android:value="122.39999999999999" />
+                                <keyframe android:fraction="1" android:value="108.73333333333332" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop7">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="109" />
+                                <keyframe android:fraction="0.5861111111111111" android:value="320" />
+                                <keyframe android:fraction="0.5862111111111111" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="109" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="122.16666666666667" />
+                                <keyframe android:fraction="0.5861111111111111" android:value="87.0" />
+                                <keyframe android:fraction="0.5862111111111111" android:value="147.0" />
+                                <keyframe android:fraction="1" android:value="122.16666666666667" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop8">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="176" />
+                                <keyframe android:fraction="0.4" android:value="320" />
+                                <keyframe android:fraction="0.4001" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="176" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="135.6" />
+                                <keyframe android:fraction="0.4" android:value="111.6" />
+                                <keyframe android:fraction="0.4001" android:value="171.6" />
+                                <keyframe android:fraction="1" android:value="135.6" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop9">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="243" />
+                                <keyframe android:fraction="0.21388888888888888" android:value="320" />
+                                <keyframe android:fraction="0.21398888888888887" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="243" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="127.43333333333334" />
+                                <keyframe android:fraction="0.21388888888888888" android:value="114.6" />
+                                <keyframe android:fraction="0.21398888888888887" android:value="174.6" />
+                                <keyframe android:fraction="1" android:value="127.43333333333334" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop10">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="310" />
+                                <keyframe android:fraction="0.027777777777777776" android:value="320" />
+                                <keyframe android:fraction="0.027877777777777776" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="310" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="140.86666666666665" />
+                                <keyframe android:fraction="0.027777777777777776" android:value="139.2" />
+                                <keyframe android:fraction="0.027877777777777776" android:value="199.2" />
+                                <keyframe android:fraction="1" android:value="140.86666666666665" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop11">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="37" />
+                                <keyframe android:fraction="0.7861111111111111" android:value="320" />
+                                <keyframe android:fraction="0.7862111111111111" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="37" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="210.96666666666664" />
+                                <keyframe android:fraction="0.7861111111111111" android:value="163.79999999999998" />
+                                <keyframe android:fraction="0.7862111111111111" android:value="223.79999999999998" />
+                                <keyframe android:fraction="1" android:value="210.96666666666664" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop12">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="104" />
+                                <keyframe android:fraction="0.6" android:value="320" />
+                                <keyframe android:fraction="0.6001" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="104" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="202.79999999999998" />
+                                <keyframe android:fraction="0.6" android:value="166.79999999999998" />
+                                <keyframe android:fraction="0.6001" android:value="226.79999999999998" />
+                                <keyframe android:fraction="1" android:value="202.79999999999998" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop13">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="171" />
+                                <keyframe android:fraction="0.41388888888888886" android:value="320" />
+                                <keyframe android:fraction="0.41398888888888885" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="171" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="216.2333333333333" />
+                                <keyframe android:fraction="0.41388888888888886" android:value="191.39999999999998" />
+                                <keyframe android:fraction="0.41398888888888885" android:value="251.39999999999998" />
+                                <keyframe android:fraction="1" android:value="216.2333333333333" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop14">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="238" />
+                                <keyframe android:fraction="0.22777777777777777" android:value="320" />
+                                <keyframe android:fraction="0.22787777777777776" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="238" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="229.66666666666666" />
+                                <keyframe android:fraction="0.22777777777777777" android:value="216.0" />
+                                <keyframe android:fraction="0.22787777777777776" android:value="276.0" />
+                                <keyframe android:fraction="1" android:value="229.66666666666666" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop15">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="305" />
+                                <keyframe android:fraction="0.041666666666666664" android:value="320" />
+                                <keyframe android:fraction="0.04176666666666667" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="305" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="221.5" />
+                                <keyframe android:fraction="0.041666666666666664" android:value="219.0" />
+                                <keyframe android:fraction="0.04176666666666667" android:value="279.0" />
+                                <keyframe android:fraction="1" android:value="221.5" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop16">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="32" />
+                                <keyframe android:fraction="0.8" android:value="320" />
+                                <keyframe android:fraction="0.8001" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="32" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="291.6" />
+                                <keyframe android:fraction="0.8" android:value="243.60000000000002" />
+                                <keyframe android:fraction="0.8001" android:value="303.6" />
+                                <keyframe android:fraction="1" android:value="291.6" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop17">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="99" />
+                                <keyframe android:fraction="0.6138888888888889" android:value="320" />
+                                <keyframe android:fraction="0.6139888888888889" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="99" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="305.0333333333333" />
+                                <keyframe android:fraction="0.6138888888888889" android:value="268.2" />
+                                <keyframe android:fraction="0.6139888888888889" android:value="328.2" />
+                                <keyframe android:fraction="1" android:value="305.0333333333333" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop18">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="166" />
+                                <keyframe android:fraction="0.42777777777777776" android:value="320" />
+                                <keyframe android:fraction="0.42787777777777775" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="166" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="296.8666666666667" />
+                                <keyframe android:fraction="0.42777777777777776" android:value="271.2" />
+                                <keyframe android:fraction="0.42787777777777775" android:value="331.2" />
+                                <keyframe android:fraction="1" android:value="296.8666666666667" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop19">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="233" />
+                                <keyframe android:fraction="0.24166666666666667" android:value="320" />
+                                <keyframe android:fraction="0.24176666666666666" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="233" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="310.3" />
+                                <keyframe android:fraction="0.24166666666666667" android:value="295.8" />
+                                <keyframe android:fraction="0.24176666666666666" android:value="355.8" />
+                                <keyframe android:fraction="1" android:value="310.3" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop20">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="300" />
+                                <keyframe android:fraction="0.05555555555555555" android:value="320" />
+                                <keyframe android:fraction="0.055655555555555555" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="300" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="323.7333333333333" />
+                                <keyframe android:fraction="0.05555555555555555" android:value="320.4" />
+                                <keyframe android:fraction="0.055655555555555555" android:value="380.4" />
+                                <keyframe android:fraction="1" android:value="323.7333333333333" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop21">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="27" />
+                                <keyframe android:fraction="0.8138888888888889" android:value="320" />
+                                <keyframe android:fraction="0.8139888888888889" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="27" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="372.2333333333333" />
+                                <keyframe android:fraction="0.8138888888888889" android:value="323.4" />
+                                <keyframe android:fraction="0.8139888888888889" android:value="383.4" />
+                                <keyframe android:fraction="1" android:value="372.2333333333333" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop22">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="94" />
+                                <keyframe android:fraction="0.6277777777777778" android:value="320" />
+                                <keyframe android:fraction="0.6278777777777778" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="94" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="385.6666666666667" />
+                                <keyframe android:fraction="0.6277777777777778" android:value="348.0" />
+                                <keyframe android:fraction="0.6278777777777778" android:value="408.0" />
+                                <keyframe android:fraction="1" android:value="385.6666666666667" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop23">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="161" />
+                                <keyframe android:fraction="0.44166666666666665" android:value="320" />
+                                <keyframe android:fraction="0.44176666666666664" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="161" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="399.1" />
+                                <keyframe android:fraction="0.44166666666666665" android:value="372.6" />
+                                <keyframe android:fraction="0.44176666666666664" android:value="432.6" />
+                                <keyframe android:fraction="1" android:value="399.1" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop24">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="228" />
+                                <keyframe android:fraction="0.25555555555555554" android:value="320" />
+                                <keyframe android:fraction="0.2556555555555555" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="228" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="390.9333333333333" />
+                                <keyframe android:fraction="0.25555555555555554" android:value="375.59999999999997" />
+                                <keyframe android:fraction="0.2556555555555555" android:value="435.59999999999997" />
+                                <keyframe android:fraction="1" android:value="390.9333333333333" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop25">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="295" />
+                                <keyframe android:fraction="0.06944444444444445" android:value="320" />
+                                <keyframe android:fraction="0.06954444444444445" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="295" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="404.36666666666673" />
+                                <keyframe android:fraction="0.06944444444444445" android:value="400.20000000000005" />
+                                <keyframe android:fraction="0.06954444444444445" android:value="460.20000000000005" />
+                                <keyframe android:fraction="1" android:value="404.36666666666673" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop26">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="22" />
+                                <keyframe android:fraction="0.8277777777777777" android:value="320" />
+                                <keyframe android:fraction="0.8278777777777777" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="22" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="474.46666666666664" />
+                                <keyframe android:fraction="0.8277777777777777" android:value="424.79999999999995" />
+                                <keyframe android:fraction="0.8278777777777777" android:value="484.79999999999995" />
+                                <keyframe android:fraction="1" android:value="474.46666666666664" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop27">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="89" />
+                                <keyframe android:fraction="0.6416666666666667" android:value="320" />
+                                <keyframe android:fraction="0.6417666666666667" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="89" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="466.29999999999995" />
+                                <keyframe android:fraction="0.6416666666666667" android:value="427.79999999999995" />
+                                <keyframe android:fraction="0.6417666666666667" android:value="487.79999999999995" />
+                                <keyframe android:fraction="1" android:value="466.29999999999995" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop28">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="156" />
+                                <keyframe android:fraction="0.45555555555555555" android:value="320" />
+                                <keyframe android:fraction="0.45565555555555554" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="156" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="479.7333333333334" />
+                                <keyframe android:fraction="0.45555555555555555" android:value="452.40000000000003" />
+                                <keyframe android:fraction="0.45565555555555554" android:value="512.4000000000001" />
+                                <keyframe android:fraction="1" android:value="479.7333333333334" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop29">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="223" />
+                                <keyframe android:fraction="0.26944444444444443" android:value="320" />
+                                <keyframe android:fraction="0.2695444444444444" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="223" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="493.1666666666667" />
+                                <keyframe android:fraction="0.26944444444444443" android:value="477.0" />
+                                <keyframe android:fraction="0.2695444444444444" android:value="537.0" />
+                                <keyframe android:fraction="1" android:value="493.1666666666667" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop30">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="290" />
+                                <keyframe android:fraction="0.08333333333333333" android:value="320" />
+                                <keyframe android:fraction="0.08343333333333333" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="290" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="485.0" />
+                                <keyframe android:fraction="0.08333333333333333" android:value="480.0" />
+                                <keyframe android:fraction="0.08343333333333333" android:value="540.0" />
+                                <keyframe android:fraction="1" android:value="485.0" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop31">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="17" />
+                                <keyframe android:fraction="0.8416666666666667" android:value="320" />
+                                <keyframe android:fraction="0.8417666666666667" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="17" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="460" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="555.0999999999999" />
+                                <keyframe android:fraction="0.8416666666666667" android:value="504.5999999999999" />
+                                <keyframe android:fraction="0.8417666666666667" android:value="564.5999999999999" />
+                                <keyframe android:fraction="1" android:value="555.0999999999999" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop32">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="84" />
+                                <keyframe android:fraction="0.6555555555555556" android:value="320" />
+                                <keyframe android:fraction="0.6556555555555555" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="84" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="540" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="568.5333333333334" />
+                                <keyframe android:fraction="0.6555555555555556" android:value="529.2" />
+                                <keyframe android:fraction="0.6556555555555555" android:value="589.2" />
+                                <keyframe android:fraction="1" android:value="568.5333333333334" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop33">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="151" />
+                                <keyframe android:fraction="0.46944444444444444" android:value="320" />
+                                <keyframe android:fraction="0.46954444444444443" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="151" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="620" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="560.3666666666667" />
+                                <keyframe android:fraction="0.46944444444444444" android:value="532.2" />
+                                <keyframe android:fraction="0.46954444444444443" android:value="592.2" />
+                                <keyframe android:fraction="1" android:value="560.3666666666667" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop34">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="218" />
+                                <keyframe android:fraction="0.2833333333333333" android:value="320" />
+                                <keyframe android:fraction="0.2834333333333333" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="218" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="700" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="573.8" />
+                                <keyframe android:fraction="0.2833333333333333" android:value="556.8" />
+                                <keyframe android:fraction="0.2834333333333333" android:value="616.8" />
+                                <keyframe android:fraction="1" android:value="573.8" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="drop35">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="285" />
+                                <keyframe android:fraction="0.09722222222222222" android:value="320" />
+                                <keyframe android:fraction="0.09732222222222223" android:value="-40" />
+                                <keyframe android:fraction="1" android:value="285" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:duration="380" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateX" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="587.2333333333335" />
+                                <keyframe android:fraction="0.09722222222222222" android:value="581.4000000000001" />
+                                <keyframe android:fraction="0.09732222222222223" android:value="641.4000000000001" />
+                                <keyframe android:fraction="1" android:value="587.2333333333335" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flash">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="0" />
+                                <keyframe android:fraction="0.72" android:value="0" />
+                                <keyframe android:fraction="0.73" android:value="0.85" />
+                                <keyframe android:fraction="0.75" android:value="0.15" />
+                                <keyframe android:fraction="0.76" android:value="0" />
+                                <keyframe android:fraction="0.77" android:value="0.95" />
+                                <keyframe android:fraction="0.8" android:value="0" />
+                                <keyframe android:fraction="1" android:value="0" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="bolt">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="0" />
+                                <keyframe android:fraction="0.72" android:value="0" />
+                                <keyframe android:fraction="0.73" android:value="0.85" />
+                                <keyframe android:fraction="0.75" android:value="0.15" />
+                                <keyframe android:fraction="0.76" android:value="0" />
+                                <keyframe android:fraction="0.77" android:value="0.95" />
+                                <keyframe android:fraction="0.8" android:value="0" />
+                                <keyframe android:fraction="1" android:value="0" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                    </set>
+                </aapt:attr>
+            </target>
+        </animated-vector>
+    </transition>
+</animated-selector>

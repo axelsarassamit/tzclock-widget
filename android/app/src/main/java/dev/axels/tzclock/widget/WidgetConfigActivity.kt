@@ -18,6 +18,11 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import dev.axels.tzclock.R
 import dev.axels.tzclock.data.WidgetPrefs
+import android.Manifest
+import androidx.activity.result.contract.ActivityResultContracts
+import dev.axels.tzclock.data.LocationWeather
+import dev.axels.tzclock.data.WeatherRepository
+import dev.axels.tzclock.data.ClockAppearance
 import dev.axels.tzclock.data.WidgetOptions
 import dev.axels.tzclock.data.PhotoAlbums
 import androidx.lifecycle.lifecycleScope
@@ -57,6 +62,8 @@ class WidgetConfigActivity : AppCompatActivity() {
     private lateinit var styleValue: TextView
     private var options = WidgetOptions()
         set(value) { field=value; refreshPreview() }
+    private lateinit var locationValue: TextView
+    private val locationPermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { updateLocationWeather() }
     private lateinit var albumValue: TextView
     companion object { const val EXTRA_GOOGLE_ALBUM_URL="dev.axels.tzclock.GOOGLE_ALBUM_URL" }
 
@@ -86,7 +93,7 @@ class WidgetConfigActivity : AppCompatActivity() {
             options = WidgetOptions(state.getString("date", "weekdayDate"), state.getBoolean("showDate", true),
                 state.getBoolean("weather"), state.getString("unit", "C"),
                 state.getStringArrayList("photos") ?: emptyList(), state.getBoolean("rotate", true),
-                state.getLong("interval", 15), state.getInt("dim", 55), state.getBoolean("blur"), state.getBoolean("24h", true), state.getString("googleAlbum", ""), state.getBoolean("albumWifi",true))
+                state.getLong("interval", 15), state.getInt("dim", 55), state.getBoolean("blur"), state.getBoolean("24h", true), state.getString("googleAlbum", ""), state.getBoolean("albumWifi",true), state.getString("mainWeather","compact"),state.getString("mainFont","jetbrains"),state.getString("mainSize","normal"))
         }
         if(savedInstanceState==null) intent.getStringExtra(EXTRA_GOOGLE_ALBUM_URL)?.let { shared ->
             runCatching { SharedAlbumParser.validateUrl(shared) }.getOrNull()?.let {
@@ -96,8 +103,10 @@ class WidgetConfigActivity : AppCompatActivity() {
         setContentView(R.layout.activity_widget_config)
         UiChrome.applyInsets(findViewById(android.R.id.content))
         previewHost=findViewById(R.id.configPreview)
+        previewHost.layoutParams=previewHost.layoutParams.apply {height=dp(WidgetRenderer.widgetHeight(this@WidgetConfigActivity,widgetId).coerceIn(110,190))}
         rows = findViewById(R.id.configRows)
         buildStyle()
+        buildAppearance()
         for (slot in 0..4) buildZone(slot)
         buildFeatures()
         refreshPreview()
@@ -282,6 +291,7 @@ class WidgetConfigActivity : AppCompatActivity() {
         state.putStringArrayList("photos", ArrayList(options.photos)); state.putBoolean("rotate", options.rotate)
         state.putLong("interval", options.rotationMinutes); state.putInt("dim", options.dim); state.putBoolean("blur", options.blur); state.putBoolean("24h", options.use24Hour)
         state.putString("googleAlbum",options.googleAlbumUrl);state.putBoolean("albumWifi",options.albumWifiOnly)
+        state.putString("mainWeather",options.mainWeatherDisplay);state.putString("mainFont",options.mainClockFont);state.putString("mainSize",options.mainClockSize)
     }
 
     private fun toggle(label: String, checked: Boolean, changed: (Boolean) -> Unit) {
@@ -300,6 +310,31 @@ class WidgetConfigActivity : AppCompatActivity() {
         }.setNegativeButton(R.string.config_cancel_short, null).show()
     }
 
+    private fun buildAppearance() {
+        val fontLabels=arrayOf("JetBrains Mono (original)","Manrope","System sans","Serif")
+        val fontValue=value(fontLabels[ClockAppearance.fonts.indexOf(ClockAppearance.font(options.mainClockFont))])
+        row("Main time font",fontValue,{
+            choose("Main time font",fontLabels,ClockAppearance.fonts.indexOf(ClockAppearance.font(options.mainClockFont))) { index ->
+                options=options.copy(mainClockFont=ClockAppearance.fonts[index]);fontValue.text=fontLabels[index]
+            }
+        })
+        val sizeLabels=arrayOf("Small","Default","Large","Extra large")
+        val sizeValue=value(sizeLabels[ClockAppearance.sizes.indexOf(ClockAppearance.size(options.mainClockSize))])
+        row("Main time size",sizeValue,{
+            choose("Main time size",sizeLabels,ClockAppearance.sizes.indexOf(ClockAppearance.size(options.mainClockSize))) { index ->
+                options=options.copy(mainClockSize=ClockAppearance.sizes[index]);sizeValue.text=sizeLabels[index]
+            }
+        })
+        rows.addView(value("Time automatically shrinks to fit your widget.").apply {textSize=11f;maxLines=2})
+        val weatherLabels=arrayOf("Icon and temperature","Icon, temperature and condition","Temperature only","Hidden")
+        val weatherValue=value(weatherLabels[ClockAppearance.weatherModes.indexOf(ClockAppearance.weather(options.mainWeatherDisplay))])
+        row("Main weather display",weatherValue,{
+            choose("Main weather display",weatherLabels,ClockAppearance.weatherModes.indexOf(ClockAppearance.weather(options.mainWeatherDisplay))) { index ->
+                options=options.copy(mainWeatherDisplay=ClockAppearance.weatherModes[index]);weatherValue.text=weatherLabels[index]
+            }
+        })
+    }
+
     private fun buildFeatures() {
         val formats = arrayOf("weekdayDate", "dayDateYear", "short", "weekdayOnly")
         val labels = arrayOf("Weekday and date", "Day, date and year", "Short date", "Weekday only")
@@ -313,7 +348,12 @@ class WidgetConfigActivity : AppCompatActivity() {
         toggle("Show date (off shows weekday)", options.showDate) { options = options.copy(showDate = it) }
         toggle("Show city weather and temperature", options.weather) { options = options.copy(weather = it) }
         toggle("Use Fahrenheit", options.unit == "F") { options = options.copy(unit = if (it) "F" else "C") }
-        rows.addView(value("Weather: timezone city, not GPS. Open-Meteo.com").apply { textSize = 12f; maxLines = 3 })
+        locationValue=value(if(LocationWeather.granted(this)) "Update phone location" else "Enable phone location")
+        row("Automatic/local weather",locationValue,{
+            if(LocationWeather.granted(this)) updateLocationWeather()
+            else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
+        })
+        rows.addView(value("Automatic uses your phone location when enabled. Selected timezones use their city. Open-Meteo receives coordinates for local weather.").apply {textSize=11f;maxLines=5})
         albumValue=value(albumSummary())
         row("Google Photos shared album",albumValue,{ editGoogleAlbum() },{
             options=options.copy(googleAlbumUrl="");albumValue.text=albumSummary()
@@ -383,10 +423,23 @@ class WidgetConfigActivity : AppCompatActivity() {
         previewJob?.cancel()
         previewJob=lifecycleScope.launch {
             delay(100)
-            val preview=WidgetPreviewConfig(stagedStyle,options,stagedZones.toList())
+            val preview=WidgetPreviewConfig(stagedStyle,options,stagedZones.toList(),WidgetRenderer.widgetHeight(this@WidgetConfigActivity,widgetId))
             val views=withContext(Dispatchers.IO) { WidgetRenderer.createViews(applicationContext,widgetId,preview) }
             previewHost.removeAllViews()
             previewHost.addView(views.apply(applicationContext,previewHost),FrameLayout.LayoutParams(-1,-1))
+        }
+    }
+
+    private fun updateLocationWeather() {
+        if(!::locationValue.isInitialized) return
+        locationValue.text="Updating location…"
+        LocationWeather.request(this) {
+            lifecycleScope.launch {
+                val place=LocationWeather.mainPlace(this@WidgetConfigActivity,stagedZones[0] ?: ZoneId.systemDefault().id,stagedZones[0]==null)
+                withContext(Dispatchers.IO) {runCatching {WeatherRepository(applicationContext).refresh(place,true)}}
+                locationValue.text=place.label
+                WidgetRefreshWorker.now(applicationContext);refreshPreview()
+            }
         }
     }
 

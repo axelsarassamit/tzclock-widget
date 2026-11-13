@@ -1,5 +1,8 @@
 package dev.axels.tzclock
 
+import android.Manifest
+import androidx.activity.result.contract.ActivityResultContracts
+import java.time.ZoneId
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.os.Bundle
@@ -26,6 +29,8 @@ import dev.axels.tzclock.widget.Wide4x2Widget
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
 
+    private var renderedKey: String?=null
+    private val locationPermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refreshLocationWeather(true) }
     private var previewJob: Job?=null
     private var demoStyle=WidgetStyle.MIDNIGHT
 
@@ -36,6 +41,10 @@ class MainActivity : AppCompatActivity() {
         UiChrome.applyInsets(binding.root)
         binding.appVersion.text="v${BuildConfig.VERSION_NAME}"
         buildThemeChips()
+        binding.locationWeather.setOnClickListener {
+            if(LocationWeather.granted(this)) refreshLocationWeather(true)
+            else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
         receiveAlbumShare(intent)
         binding.addWidget.setOnClickListener {
             val manager = AppWidgetManager.getInstance(this)
@@ -56,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         dev.axels.tzclock.widget.WidgetRefreshWorker.schedule(this)
         binding.refreshAll.setOnClickListener {
             refreshAllWidgets()
+            refreshLocationWeather(true)
             binding.statusText.text = "Refreshing weather and Google Photos…"
             renderPreview()
         }
@@ -83,6 +93,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         routePendingAlbum()
+        renderedKey=null
+        refreshLocationWeather(false)
         previewJob?.cancel()
         previewJob=lifecycleScope.launch {
             while(isActive) { renderPreview();delay(30_000) }
@@ -96,9 +108,20 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val id=widgetIds().firstOrNull()
             val preview=if(id==null) WidgetPreviewConfig(demoStyle,WidgetOptions(),listOf(null,"Europe/Stockholm","Asia/Qatar","Asia/Singapore","Australia/Brisbane")) else null
-            val views=withContext(Dispatchers.IO) { WidgetRenderer.createViews(applicationContext,id ?: 0,preview) }
-            binding.mainPreview.removeAllViews()
-            binding.mainPreview.addView(views.apply(applicationContext,binding.mainPreview),FrameLayout.LayoutParams(-1,-1))
+            val prefs=WidgetPrefs(this@MainActivity)
+            val zone=id?.let {prefs.resolvedZoneOrNull(it,0)} ?: ZoneId.systemDefault().id
+            val place=LocationWeather.mainPlace(this@MainActivity,zone,id==null || prefs.getSlot(id,0)==null)
+            binding.weatherSource.text="Weather: ${place.label}"
+            val photoOptions=id?.let {prefs.options(it)}
+            val photoTick=if(id!=null && prefs.getStyle(id)==WidgetStyle.PHOTO && photoOptions?.rotate==true) System.currentTimeMillis()/(FeatureRules.rotationMinutes(photoOptions.rotationMinutes)*60_000) else 0
+            val key=listOf(photoTick,id,preview,id?.let {prefs.getStyle(it)},id?.let {prefs.options(it)},id?.let {(0..4).map {slot->prefs.getSlot(it,slot)}},WeatherRepository(this@MainActivity).cached(place.key),place.key).toString()
+            if(key!=renderedKey) {
+                val views=withContext(Dispatchers.IO) {WidgetRenderer.createViews(applicationContext,id ?: 0,preview)}
+                binding.mainPreview.layoutParams=binding.mainPreview.layoutParams.apply {height=((if(id==null)190 else WidgetRenderer.widgetHeight(this@MainActivity,id).coerceIn(110,190))*resources.displayMetrics.density).toInt()}
+                binding.mainPreview.removeAllViews()
+                binding.mainPreview.addView(views.apply(applicationContext,binding.mainPreview),FrameLayout.LayoutParams(-1,-1))
+                renderedKey=key
+            }
             if(id!=null) {
                 val options=WidgetPrefs(this@MainActivity).options(id)
                 binding.statusText.text=if(options.googleAlbumUrl.isNotBlank()) SharedAlbumRepository(this@MainActivity).status(options.googleAlbumUrl) else "Tap your clock to choose a theme and set up your four cities."
@@ -138,6 +161,18 @@ class MainActivity : AppCompatActivity() {
         pending.edit().remove("url").apply()
         startActivity(Intent(this,WidgetConfigActivity::class.java)
             .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id).putExtra(WidgetConfigActivity.EXTRA_GOOGLE_ALBUM_URL,url))
+    }
+
+    private fun refreshLocationWeather(force: Boolean) {
+        val refresh={ lifecycleScope.launch {
+            val id=widgetIds().firstOrNull();val prefs=WidgetPrefs(this@MainActivity)
+            val zone=id?.let {prefs.resolvedZoneOrNull(it,0)} ?: ZoneId.systemDefault().id
+            val place=LocationWeather.mainPlace(this@MainActivity,zone,id==null || prefs.getSlot(id,0)==null)
+            withContext(Dispatchers.IO) {runCatching {WeatherRepository(applicationContext).refresh(place,force)}}
+            if(id!=null) dev.axels.tzclock.widget.WidgetRefreshWorker.now(applicationContext)
+            renderPreview()
+        };Unit }
+        if(LocationWeather.granted(this)) LocationWeather.request(this,refresh) else refresh()
     }
 
     private fun refreshAllWidgets() {

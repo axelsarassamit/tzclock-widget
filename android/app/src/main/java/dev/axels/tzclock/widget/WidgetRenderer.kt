@@ -16,12 +16,16 @@ import java.time.ZoneId
 import dev.axels.tzclock.data.ZoneCatalog
 
 /** Exactly one 4x2 widget: native self-updating TextClocks, no alarms. */
-data class WidgetPreviewConfig(val style: WidgetStyle, val options: WidgetOptions, val zones: List<String?>)
+data class WidgetPreviewConfig(val style: WidgetStyle, val options: WidgetOptions, val zones: List<String?>, val heightDp: Int = 190)
 
 object WidgetRenderer {
     const val KIND_WIDE_4X2 = "wide_4x2"
     const val EXTRA_KIND = "dev.axels.tzclock.EXTRA_KIND"
     private const val TAG = "TZClock"
+
+    fun widgetHeight(context: Context,id: Int): Int = runCatching {
+        AppWidgetManager.getInstance(context).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,180).takeIf {it>0} ?: 180
+    }.getOrDefault(180)
 
     fun update(context: Context, widgetId: Int, kind: String = KIND_WIDE_4X2) {
         try {
@@ -39,9 +43,19 @@ object WidgetRenderer {
         val now = Instant.now()
         val mainZone = ZoneId.of((slot(0) ?: ZoneId.systemDefault().id))
         val repository = WeatherRepository(context)
-        val weather = repository.cached(mainZone.id)
-        val views = RemoteViews(context.packageName, R.layout.widget_wide_4x2)
+        val mainPlace=LocationWeather.mainPlace(context,mainZone.id,slot(0)==null)
+        val weather = repository.cached(mainPlace.key)
+        val compact=(preview?.heightDp ?: widgetHeight(context,widgetId))<150
+        val views = RemoteViews(context.packageName, ClockLayouts.resource(options.mainClockFont,options.mainClockSize,compact))
         views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
+        val weatherEnabled = options.weather || style == WidgetStyle.WEATHER
+        val fullWeather = weatherEnabled && ClockAppearance.weather(options.mainWeatherDisplay)=="condition"
+        val weatherView = if(fullWeather) R.id.weatherTextFull else R.id.weatherText
+        val dateView = if(fullWeather) R.id.mainDayFull else R.id.mainDay
+        views.setViewVisibility(R.id.captionCompact,if(fullWeather) View.GONE else View.VISIBLE)
+        views.setViewVisibility(R.id.captionFull,if(fullWeather) View.VISIBLE else View.GONE)
+        views.setViewPadding(R.id.mainTime,0,0,0,if(fullWeather) ((if(compact) 10 else 16)*context.resources.displayMetrics.density).toInt() else 0)
+        views.setViewVisibility(R.id.photoBackground,View.GONE)
         var cloudPhotoMissing = false
         if (style == WidgetStyle.PHOTO) {
             val cloudPhotos = if (options.googleAlbumUrl.isNotBlank()) SharedAlbumRepository(context).snapshot(options.googleAlbumUrl)?.photos?.map { it.url }.orEmpty() else emptyList()
@@ -57,41 +71,42 @@ object WidgetRenderer {
                 ?: if(options.googleAlbumUrl.isBlank()) PhotoBackground.bitmap(context,PhotoAlbums.bundled.first().second.first(),options.dim,options.blur) else null
             cloudPhotoMissing = options.googleAlbumUrl.isNotBlank() && photo == null
             if (photo != null) {
+                views.setViewVisibility(R.id.photoBackground,View.VISIBLE)
                 views.setImageViewBitmap(R.id.photoBackground, photo)
                 views.setInt(R.id.widgetRoot, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
             }
         } else if (style == WidgetStyle.WEATHER && weather != null) {
-            views.setImageViewBitmap(R.id.photoBackground, WeatherBackground.bitmap(context, weather))
+            views.setViewVisibility(R.id.photoBackground,View.VISIBLE)
+            views.setImageViewResource(R.id.photoBackground, WeatherBackground.animatedResource(weather))
             views.setInt(R.id.widgetRoot, "setBackgroundColor", android.graphics.Color.TRANSPARENT)
         }
-        val weatherEnabled = options.weather || style == WidgetStyle.WEATHER
-        views.setViewVisibility(R.id.weatherText, if (weatherEnabled) View.VISIBLE else View.GONE)
-        views.setInt(R.id.weatherText, "setTextColor", style.textPrimary)
+        views.setViewVisibility(weatherView, if (weatherEnabled && ClockAppearance.weather(options.mainWeatherDisplay)!="hidden") View.VISIBLE else View.GONE)
+        views.setInt(weatherView, "setTextColor", style.textPrimary)
         val icon = weather?.let { when (FeatureRules.condition(it.code,it.day)) {
             "Sunny" -> "☀"; "Clear night" -> "☾"; "Rain" -> "🌧"; "Snow" -> "❄"
             "Thunderstorm" -> "⛈"; "Fog" -> "🌫"; "Partly cloudy" -> "⛅"; else -> "☁"
         } } ?: ""
-        val badge = weather?.let { "$icon ${it.temperature(options.unit)}" } ?: "Weather unavailable"
-        val city = slot(0)?.let { " · ${ZoneCatalog.shortLabel(it).uppercase()}" } ?: ""
-        views.setTextViewText(R.id.weatherText,"· $badge$city")
-        views.setInt(R.id.weatherText,"setTextColor",style.accent)
-        views.setContentDescription(R.id.weatherText, "${ZoneCatalog.shortLabel(mainZone.id)}: " +
+        val badge = ClockAppearance.badge(options.mainWeatherDisplay,icon,weather?.temperature(options.unit),weather?.let { FeatureRules.condition(it.code,it.day) })
+        val city = " · "+(if(slot(0)==null) mainPlace.label else ZoneCatalog.shortLabel(mainZone.id)).uppercase()
+        views.setTextViewText(weatherView,"· $badge$city")
+        views.setInt(weatherView,"setTextColor",style.accent)
+        views.setContentDescription(weatherView, "${mainPlace.label}: " +
             (weather?.let { "${it.temperature(options.unit)}, ${FeatureRules.condition(it.code,it.day)}" } ?: "Weather unavailable"))
         if (cloudPhotoMissing) {
-            views.setViewVisibility(R.id.weatherText,View.VISIBLE)
-            views.setTextViewText(R.id.weatherText,"Google Photos: syncing")
-            views.setContentDescription(R.id.weatherText,SharedAlbumRepository(context).status(options.googleAlbumUrl))
+            views.setViewVisibility(weatherView,View.VISIBLE)
+            views.setTextViewText(weatherView,"Google Photos: syncing")
+            views.setContentDescription(weatherView,SharedAlbumRepository(context).status(options.googleAlbumUrl))
         }
         val datePattern = FeatureRules.datePattern(options.dateFormat, options.showDate)
-        views.setCharSequence(R.id.mainDay, "setFormat12Hour", datePattern)
-        views.setCharSequence(R.id.mainDay, "setFormat24Hour", datePattern)
+        views.setCharSequence(dateView, "setFormat12Hour", datePattern)
+        views.setCharSequence(dateView, "setFormat24Hour", datePattern)
         val clockPattern = if (options.use24Hour) "HH:mm" else "h:mm a"
         views.setCharSequence(R.id.mainTime, "setFormat12Hour", clockPattern)
         views.setCharSequence(R.id.mainTime, "setFormat24Hour", clockPattern)
         views.setString(R.id.mainTime, "setTimeZone", slot(0))
-        views.setString(R.id.mainDay, "setTimeZone", slot(0))
+        views.setString(dateView, "setTimeZone", slot(0))
         runCatching { views.setInt(R.id.mainTime, "setTextColor", style.accent) }
-        runCatching { views.setInt(R.id.mainDay, "setTextColor", style.textMuted) }
+        runCatching { views.setInt(dateView, "setTextColor", style.textMuted) }
         views.setInt(R.id.dividerMain, "setBackgroundColor", style.divider)
         val rowIds = intArrayOf(R.id.secRow1, R.id.secRow2, R.id.secRow3, R.id.secRow4)
         val labelIds = intArrayOf(R.id.sec1Label, R.id.sec2Label, R.id.sec3Label, R.id.sec4Label)

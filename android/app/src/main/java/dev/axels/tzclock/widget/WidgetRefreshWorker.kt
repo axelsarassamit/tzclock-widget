@@ -24,11 +24,11 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
             }
         }
         val zones = ids.filter { prefs.options(it).weather || prefs.getStyle(it) == WidgetStyle.WEATHER }
-            .flatMap { id -> (0..4).mapNotNull { prefs.resolvedZoneOrNull(id, it) } }.distinct()
+            .flatMap { id -> (0..4).mapNotNull { slot -> prefs.resolvedZoneOrNull(id,slot)?.let { zone -> LocationWeather.mainPlace(applicationContext,zone,slot==0 && prefs.getSlot(id,0)==null) } } }.distinctBy {it.key}
         val weather = WeatherRepository(applicationContext)
         for (zone in zones) {
             if (isStopped) return Result.success()
-            runCatching { weather.refresh(zone) }
+            runCatching { weather.refresh(zone,force=inputData.getBoolean("forceWeather",false)) }
         }
         ids.forEach { if (!isStopped) WidgetRenderer.update(applicationContext, it) }
         return Result.success()
@@ -47,7 +47,7 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
         fun now(context: Context) {
             schedule(context)
             WorkManager.getInstance(context).enqueueUniqueWork("widget-refresh", ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("forceAlbum" to true)).build())
+                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("forceAlbum" to true,"forceWeather" to true)).build())
         }
     }
 }

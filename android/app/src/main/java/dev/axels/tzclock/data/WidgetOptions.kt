@@ -12,7 +12,10 @@ data class WidgetOptions(
     val blur: Boolean = false,
     val use24Hour: Boolean = true,
     val googleAlbumUrl: String = "",
-    val albumWifiOnly: Boolean = true
+    val albumWifiOnly: Boolean = true,
+    val mainWeatherDisplay: String = "compact",
+    val mainClockFont: String = "jetbrains",
+    val mainClockSize: String = "normal"
 ) {
 
     fun photo(now: Long): String? = if (photos.isEmpty()) null else photos[

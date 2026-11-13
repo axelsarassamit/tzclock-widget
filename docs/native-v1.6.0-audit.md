@@ -83,3 +83,19 @@ The phone was subsequently found to have stable v1.7.0, versionCode 11, installe
 The installed v1.7.0 base APK was read without replacing it and verified with Android apksigner. Its SHA-256 certificate is `9be40bfd28a890ac161d74297baa58b17387b12a507b18b855afd8975d3a7d2c`, the same permanent certificate. A signed in-place upgrade from this v1.7.0 installation and preservation of its populated widgets are now the required release-promotion checks. The PR and Preview do not replace it.
 
 Final v1.7.1 date-format changes passed all 10 JVM tests, debug/preview lint and debug/preview/instrumentation APK assembly. The clean PR workflow additionally assembles the final unsigned minified release. Live Android integration was exercised before this version-label and date-label adjustment.
+
+
+## Main clock appearance follow-up
+
+Per-widget settings now offer four main-time fonts, four maximum-size presets with native automatic fitting, and four main weather badge modes including condition text such as `33°C (Rainy)`. Defaults preserve the original appearance. Font/size layouts are generated from the single widget template and retain actual native TextClocks, rather than bitmap times. New fields use the existing preference namespace and settings state restoration. Secondary clocks and their weather are unaffected by hiding only the main weather badge.
+
+
+## Final motion, sizing and location correction
+
+The experimental frame loops were rejected after choppy playback. They have been replaced with continuous native animated vectors on all supported Android versions. Rain, snow, clouds, stars, fog, sun and lightning use interpolated object animators based on the source artwork. Launcher window focus starts playback. No per-frame widget worker is used.
+
+The provider retains its original 110dp minimum and 4 by 2 target. Compact generated layouts fit all 16 font and size combinations at both 110dp and 180dp heights. Extra large uses 2dp outer padding and a fit-to-area upper bound. Full weather captions have a separate line.
+
+Automatic weather uses optional foreground phone location acquisition. The saved location remains usable for up to 24 hours, with an explicit last-known label after 30 minutes; missing, disabled or expired location falls back to the timezone city. Pinned timezones use independent city coordinates and cache keys. There is no background location tracking.
+
+Final local validation passed 14 JVM tests, debug lint, app and test assembly, and all 8 Android integration tests including private shared-album refresh. Motion assertions observed native running vector animators and changing frames for rain and clouds at 110dp height. The initial runtime failure was an emulator SystemUI ANR dialog stealing focus; after closing that dialog the complete suite passed. Physical launcher wake/resume and the signed production installation remain release checks.

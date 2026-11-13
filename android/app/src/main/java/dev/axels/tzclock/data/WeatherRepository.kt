@@ -19,17 +19,19 @@ class WeatherRepository(private val context: Context) {
             .takeIf { System.currentTimeMillis() - it.fetched in 0..7_200_000 }
     }.getOrNull()
 
-    fun refresh(zone: String) {
-        if (cached(zone)?.let { System.currentTimeMillis() - it.fetched < 900_000 } == true) return
-        val cities = JSONObject(context.assets.open("weather-cities.json").bufferedReader().use { it.readText() })
-        val coordinates = cities.optJSONArray(zone) ?: return // A timezone is not GPS. Unknown city stays unavailable.
-        val url = "https://api.open-meteo.com/v1/forecast?latitude=${coordinates.getDouble(0)}&longitude=${coordinates.getDouble(1)}&current=temperature_2m,weather_code,is_day"
-        val current = getJson(url).getJSONObject("current")
-        val temp = current.getDouble("temperature_2m")
-        require(temp.isFinite() && temp in -100.0..70.0)
-        cache.edit().putString(zone, JSONObject().put("temp", temp)
-            .put("code", current.getInt("weather_code")).put("day", current.getInt("is_day") == 1)
-            .put("fetched", System.currentTimeMillis()).toString()).apply()
+    fun refresh(zone: String,force: Boolean=false) = refresh(WeatherPlace(zone,zone),force)
+    fun refresh(place: WeatherPlace,force: Boolean=false) {
+        if(!force && cached(place.key)?.let {System.currentTimeMillis()-it.fetched<900_000}==true) return
+        val coordinates=if(place.latitude!=null && place.longitude!=null) place.latitude to place.longitude else {
+            val cities=JSONObject(context.assets.open("weather-cities.json").bufferedReader().use {it.readText()})
+            val city=cities.optJSONArray(place.key) ?: return
+            city.getDouble(0) to city.getDouble(1)
+        }
+        require(coordinates.first.isFinite() && coordinates.second.isFinite() && coordinates.first in -90.0..90.0 && coordinates.second in -180.0..180.0)
+        val url="https://api.open-meteo.com/v1/forecast?latitude=${coordinates.first}&longitude=${coordinates.second}&current=temperature_2m,weather_code,is_day"
+        val current=getJson(url).getJSONObject("current")
+        val temp=current.getDouble("temperature_2m");require(temp.isFinite() && temp in -100.0..70.0)
+        cache.edit().putString(place.key,JSONObject().put("temp",temp).put("code",current.getInt("weather_code")).put("day",current.getInt("is_day")==1).put("fetched",System.currentTimeMillis()).toString()).apply()
     }
 
     companion object {

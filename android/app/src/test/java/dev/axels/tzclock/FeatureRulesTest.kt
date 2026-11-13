@@ -23,6 +23,7 @@ class FeatureRulesTest {
     @Test fun formatsAndBatteryBounds() {
         assertEquals("EEEE", FeatureRules.datePattern("short", false))
         assertEquals("EEEE · d MMM", FeatureRules.datePattern("weekdayDate", true))
+        assertEquals("EEE · d MMM", FeatureRules.datePattern("short", true))
         assertEquals(15L, FeatureRules.rotationMinutes(0))
         assertEquals(60L, FeatureRules.rotationMinutes(60))
     }

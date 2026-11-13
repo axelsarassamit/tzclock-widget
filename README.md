@@ -5,14 +5,14 @@ TZClock is a native Android 4x2 world clock widget with a main clock and four op
 ## Set up a widget
 
 1. Open TZClock and tap **Add widget**, then confirm in your launcher. You can also use the home screen widget picker. The separate test build is labelled **TZClock Preview (4x2)**.
-2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time.
-3. Choose a date format, optional city weather, and Celsius or Fahrenheit.
+2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time. Main time font offers JetBrains Mono, Manrope, system sans and serif; size offers Small, Default, Large and Extra large. Extra large uses approximately 2dp outer padding and fills the available clock area. Time automatically shrinks to fit.
+3. Choose a date format, optional city weather, and Celsius or Fahrenheit. Main weather display offers icon/temperature, full condition text such as `🌧 33°C (Rainy)`, temperature only, or hidden.
 4. For the Photo theme, paste a Google Photos shared-album link. New and removed photos are checked automatically. Optional bundled artwork is also available. Adjust dimming, blur, and rotation.
 5. Tap Save. Cancel discards staged settings.
 
-Photo rotation uses WorkManager with intervals from 15 minutes to one day. Android may delay background updates during battery saving. Clocks and dates use native TextClock views and continue independently. Weather scenes are native still images, rather than the React app's continuous CSS animation. Calendar-day offset badges refresh with widget content and may lag a city midnight until Android permits a refresh.
+Photo rotation uses WorkManager with intervals from 15 minutes to one day. Android may delay background updates during battery saving. Clocks and dates use native TextClock views and continue independently. Weather scenes use continuous native vector animation based on the original AI Studio artwork on all supported Android versions. Motion runs in the launcher without per-frame widget updates. Calendar-day offset badges refresh with widget content and may lag a city midnight until Android permits a refresh.
 
-Weather is supplied by [Open-Meteo](https://open-meteo.com/) for the selected timezone's representative city, not device GPS. Known city coordinates come from the AI Studio source. Unsupported zones show unavailable. Successfully fetched temperatures remain usable for up to two hours; expired or missing values are never replaced with simulated weather. City temperatures sit beside the city labels, matching the AI Studio layout.
+Weather is supplied by [Open-Meteo](https://open-meteo.com/). Automatic main time can use optional phone location permission; open the app or settings to refresh the location. Background refresh uses the last saved location for up to 24 hours, then falls back to the timezone city. Pinned main and secondary timezones always use their representative city. Coordinates are sent to Open-Meteo for the forecast. Known city coordinates come from the AI Studio source. Unsupported zones show unavailable. Successfully fetched temperatures remain usable for up to two hours; expired or missing values are never replaced with simulated weather. City temperatures sit beside the city labels, matching the AI Studio layout.
 
 Open Update Center in the companion app to check published stable GitHub releases, read release notes, and open the repository release page. Download and installation remain user actions. Android enforces update signatures.
 
@@ -42,7 +42,7 @@ cd android
 
 For the isolated phone preview, `./gradlew -PtestBuildType=preview connectedPreviewAndroidTest` targets only TZClock Preview.
 
-Instrumentation checks legacy preferences, new options, all seven RemoteViews themes, missing-photo fallback, expired weather, and 12-hour rendering at minimum widget width. It also writes rendered widget previews to app-private files for visual review. A real launcher and physical phone still need validation before release promotion.
+Instrumentation checks legacy preferences, new options, all seven RemoteViews themes, missing-photo fallback, expired weather, and 12-hour rendering at minimum widget width. It also writes rendered widget previews to app-private files for visual review. The compact layout retains a 110dp minimum height and a 4 by 2 cell target. Launcher cell sizing can vary.
 
 ## AI Studio reference
 
