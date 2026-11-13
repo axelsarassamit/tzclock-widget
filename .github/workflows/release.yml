@@ -36,6 +36,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Verify recovered native Android resources
+        run: |
+          test -f android/app/src/main/AndroidManifest.xml
+          test -f android/app/src/main/res/values/strings.xml
+          test -f android/app/src/main/res/values/themes.xml
+          test -f android/app/src/main/res/layout/widget_wide_4x2.xml
       - name: Compile and test debug APK without release credentials
         working-directory: android
         run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug
