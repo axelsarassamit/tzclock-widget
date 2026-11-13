@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exact 4x2 clock-only layout. One hero time, weekday and four equal city clocks.
+     Colors are applied per theme by WidgetRenderer through RemoteViews. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:baselineAligned="false"
+    android:padding="6dp"
+    android:background="@drawable/widget_bg_midnight">
+
+    <!-- Flexible hero area. Main clock and weekday are anchored independently.
+         This prevents the large digit font metrics from pushing the weekday
+         under the divider on Xiaomi/HyperOS launchers. -->
+    <FrameLayout
+        android:id="@+id/hero"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TextClock
+            android:id="@+id/mainTime"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:gravity="center"
+            android:fontFamily="@font/jetbrains_mono"
+            android:textStyle="bold"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:letterSpacing="-0.035"
+            android:textColor="@color/accent"
+            android:textSize="82sp"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:text="00:00" />
+
+        <TextClock
+            android:id="@+id/mainDay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="5dp"
+            android:fontFamily="@font/manrope"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.27"
+            android:textAllCaps="true"
+            android:singleLine="true"
+            android:textSize="12sp"
+            android:textColor="@color/text_muted"
+            android:format12Hour="EEEE"
+            android:format24Hour="EEEE"
+            android:text="SATURDAY" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/dividerMain"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/divider" />
+
+    <!-- Four equal bottom columns never compete with the large hero time. -->
+    <LinearLayout
+        android:id="@+id/secGrid"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:baselineAligned="false">
+        <RelativeLayout
+            android:id="@+id/secRow1"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:gravity="center_horizontal">
+            <TextView
+                android:id="@+id/sec1Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/manrope"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.075"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="9sp"
+                android:textColor="@color/text_muted"
+                android:text="STOCKHOLM" />
+            <TextClock
+                android:id="@+id/sec1Time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/sec1Label"
+                android:layout_marginTop="3dp"
+                android:fontFamily="@font/jetbrains_mono"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:text="00:00" />
+        </RelativeLayout>
+        <RelativeLayout
+            android:id="@+id/secRow2"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:gravity="center_horizontal">
+            <FrameLayout
+                android:id="@+id/sec2Divider"
+                android:layout_width="1dp"
+                android:layout_height="36dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:background="@color/divider" />
+            <TextView
+                android:id="@+id/sec2Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/manrope"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.075"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="9sp"
+                android:textColor="@color/text_muted"
+                android:text="QATAR" />
+            <TextClock
+                android:id="@+id/sec2Time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/sec2Label"
+                android:layout_marginTop="3dp"
+                android:fontFamily="@font/jetbrains_mono"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:text="00:00" />
+        </RelativeLayout>
+        <RelativeLayout
+            android:id="@+id/secRow3"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:gravity="center_horizontal">
+            <FrameLayout
+                android:id="@+id/sec3Divider"
+                android:layout_width="1dp"
+                android:layout_height="36dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:background="@color/divider" />
+            <TextView
+                android:id="@+id/sec3Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/manrope"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.075"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="9sp"
+                android:textColor="@color/text_muted"
+                android:text="SINGAPORE" />
+            <TextClock
+                android:id="@+id/sec3Time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/sec3Label"
+                android:layout_marginTop="3dp"
+                android:fontFamily="@font/jetbrains_mono"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:text="00:00" />
+        </RelativeLayout>
+        <RelativeLayout
+            android:id="@+id/secRow4"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:gravity="center_horizontal">
+            <FrameLayout
+                android:id="@+id/sec4Divider"
+                android:layout_width="1dp"
+                android:layout_height="36dp"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:background="@color/divider" />
+            <TextView
+                android:id="@+id/sec4Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/manrope"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.075"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="9sp"
+                android:textColor="@color/text_muted"
+                android:text="BRISBANE" />
+            <TextClock
+                android:id="@+id/sec4Time"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/sec4Label"
+                android:layout_marginTop="3dp"
+                android:fontFamily="@font/jetbrains_mono"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:singleLine="true"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:text="00:00" />
+        </RelativeLayout>
+    </LinearLayout>
+</LinearLayout>
