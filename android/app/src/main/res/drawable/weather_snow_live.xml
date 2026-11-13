@@ -1,0 +1,436 @@
+<?xml version='1.0' encoding='utf-8'?>
+<animated-selector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/weather_idle" android:state_window_focused="false" android:drawable="@drawable/weather_snow_vector" />
+    <item android:id="@+id/weather_focused" android:state_window_focused="true" android:drawable="@drawable/weather_snow_vector" />
+    <transition android:fromId="@id/weather_idle" android:toId="@id/weather_focused" android:reversible="false">
+        <animated-vector android:drawable="@drawable/weather_snow_vector">
+            <target android:name="cloud0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="-30.72" android:valueTo="25.6" android:valueType="floatType" android:duration="14000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="2800" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="0" />
+                                <keyframe android:fraction="0.96875" android:value="310" />
+                                <keyframe android:fraction="0.96885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="0" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="-10.0" android:valueTo="14.0" android:valueType="floatType" android:duration="1400" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="3500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="83" />
+                                <keyframe android:fraction="0.709375" android:value="310" />
+                                <keyframe android:fraction="0.709475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="83" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="20.599999999999998" android:valueTo="44.599999999999994" android:valueType="floatType" android:duration="1750" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4199" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="166" />
+                                <keyframe android:fraction="0.45" android:value="310" />
+                                <keyframe android:fraction="0.4501" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="166" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="51.199999999999996" android:valueTo="75.19999999999999" android:valueType="floatType" android:duration="2099" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake3">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4899" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="249" />
+                                <keyframe android:fraction="0.190625" android:value="310" />
+                                <keyframe android:fraction="0.19072499999999998" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="249" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="81.80000000000001" android:valueTo="105.80000000000001" android:valueType="floatType" android:duration="2449" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake4">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5600" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="32" />
+                                <keyframe android:fraction="0.86875" android:value="310" />
+                                <keyframe android:fraction="0.86885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="32" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="76.4" android:valueTo="100.4" android:valueType="floatType" android:duration="2800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake5">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="6300" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="115" />
+                                <keyframe android:fraction="0.609375" android:value="310" />
+                                <keyframe android:fraction="0.609475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="115" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="107.0" android:valueTo="131.0" android:valueType="floatType" android:duration="3150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake6">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="2800" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="198" />
+                                <keyframe android:fraction="0.35" android:value="310" />
+                                <keyframe android:fraction="0.35009999999999997" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="198" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="137.60000000000002" android:valueTo="161.60000000000002" android:valueType="floatType" android:duration="1400" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake7">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="3500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="281" />
+                                <keyframe android:fraction="0.090625" android:value="310" />
+                                <keyframe android:fraction="0.090725" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="281" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="168.2" android:valueTo="192.2" android:valueType="floatType" android:duration="1750" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake8">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4199" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="64" />
+                                <keyframe android:fraction="0.76875" android:value="310" />
+                                <keyframe android:fraction="0.76885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="64" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="162.8" android:valueTo="186.8" android:valueType="floatType" android:duration="2099" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake9">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4899" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="147" />
+                                <keyframe android:fraction="0.509375" android:value="310" />
+                                <keyframe android:fraction="0.509475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="147" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="193.39999999999998" android:valueTo="217.39999999999998" android:valueType="floatType" android:duration="2449" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake10">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5600" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="230" />
+                                <keyframe android:fraction="0.25" android:value="310" />
+                                <keyframe android:fraction="0.2501" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="230" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="224.0" android:valueTo="248.0" android:valueType="floatType" android:duration="2800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake11">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="6300" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="13" />
+                                <keyframe android:fraction="0.928125" android:value="310" />
+                                <keyframe android:fraction="0.928225" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="13" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="254.60000000000002" android:valueTo="278.6" android:valueType="floatType" android:duration="3150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake12">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="2800" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="96" />
+                                <keyframe android:fraction="0.66875" android:value="310" />
+                                <keyframe android:fraction="0.66885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="96" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="249.20000000000005" android:valueTo="273.20000000000005" android:valueType="floatType" android:duration="1400" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake13">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="3500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="179" />
+                                <keyframe android:fraction="0.409375" android:value="310" />
+                                <keyframe android:fraction="0.409475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="179" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="279.8" android:valueTo="303.8" android:valueType="floatType" android:duration="1750" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake14">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4199" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="262" />
+                                <keyframe android:fraction="0.15" android:value="310" />
+                                <keyframe android:fraction="0.15009999999999998" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="262" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="310.4" android:valueTo="334.4" android:valueType="floatType" android:duration="2099" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake15">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4899" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="45" />
+                                <keyframe android:fraction="0.828125" android:value="310" />
+                                <keyframe android:fraction="0.828225" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="45" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="341.0" android:valueTo="365.0" android:valueType="floatType" android:duration="2449" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake16">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5600" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="128" />
+                                <keyframe android:fraction="0.56875" android:value="310" />
+                                <keyframe android:fraction="0.56885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="128" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="335.6" android:valueTo="359.6" android:valueType="floatType" android:duration="2800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake17">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="6300" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="211" />
+                                <keyframe android:fraction="0.309375" android:value="310" />
+                                <keyframe android:fraction="0.309475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="211" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="366.20000000000005" android:valueTo="390.20000000000005" android:valueType="floatType" android:duration="3150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake18">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="2800" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="294" />
+                                <keyframe android:fraction="0.05" android:value="310" />
+                                <keyframe android:fraction="0.050100000000000006" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="294" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="396.79999999999995" android:valueTo="420.79999999999995" android:valueType="floatType" android:duration="1400" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake19">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="3500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="77" />
+                                <keyframe android:fraction="0.728125" android:value="310" />
+                                <keyframe android:fraction="0.728225" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="77" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="427.40000000000003" android:valueTo="451.40000000000003" android:valueType="floatType" android:duration="1750" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake20">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4199" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="160" />
+                                <keyframe android:fraction="0.46875" android:value="310" />
+                                <keyframe android:fraction="0.46885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="160" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="422.0" android:valueTo="446.0" android:valueType="floatType" android:duration="2099" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake21">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4899" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="243" />
+                                <keyframe android:fraction="0.209375" android:value="310" />
+                                <keyframe android:fraction="0.209475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="243" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="452.6" android:valueTo="476.6" android:valueType="floatType" android:duration="2449" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake22">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5600" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="26" />
+                                <keyframe android:fraction="0.8875" android:value="310" />
+                                <keyframe android:fraction="0.8876" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="26" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="483.20000000000005" android:valueTo="507.20000000000005" android:valueType="floatType" android:duration="2800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake23">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="6300" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="109" />
+                                <keyframe android:fraction="0.628125" android:value="310" />
+                                <keyframe android:fraction="0.628225" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="109" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="513.8" android:valueTo="537.8" android:valueType="floatType" android:duration="3150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake24">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="2800" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="192" />
+                                <keyframe android:fraction="0.36875" android:value="310" />
+                                <keyframe android:fraction="0.36885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="192" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="508.4000000000001" android:valueTo="532.4000000000001" android:valueType="floatType" android:duration="1400" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake25">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="3500" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="275" />
+                                <keyframe android:fraction="0.109375" android:value="310" />
+                                <keyframe android:fraction="0.109475" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="275" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="539.0" android:valueTo="563.0" android:valueType="floatType" android:duration="1750" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake26">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4199" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="58" />
+                                <keyframe android:fraction="0.7875" android:value="310" />
+                                <keyframe android:fraction="0.7876" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="58" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="569.6" android:valueTo="593.6" android:valueType="floatType" android:duration="2099" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake27">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="4899" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="141" />
+                                <keyframe android:fraction="0.528125" android:value="310" />
+                                <keyframe android:fraction="0.528225" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="141" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="12.200000000000017" android:valueTo="36.20000000000002" android:valueType="floatType" android:duration="2449" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+        </animated-vector>
+    </transition>
+</animated-selector>

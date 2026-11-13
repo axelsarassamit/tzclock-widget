@@ -1,7 +1,6 @@
 import React from 'react'
 import { WidgetStyleId } from '../types/widget'
 import { ALL_STYLES } from '../data/widgetStyles'
-import { BUNDLED_DEFAULT_PHOTO } from '../data/photoAlbums'
 import { X, Check } from 'lucide-react'
 
 interface ThemePickerModalProps {
@@ -64,18 +63,23 @@ export const ThemePickerModal: React.FC<ThemePickerModalProps> = ({
                     className="w-14 h-9 rounded-lg flex items-center justify-center border shadow-inner shrink-0 relative overflow-hidden"
                     style={{
                       background: style.isPhoto
-                        ? `url("${BUNDLED_DEFAULT_PHOTO}") center/cover`
+                        ? 'url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=200&q=70") center/cover'
+                        : style.isWeather
+                        ? 'linear-gradient(155deg, #0D4782 0%, #1B6EC2 55%, #48A3E8 100%)'
                         : style.background,
                       border: style.border,
                       borderRadius: style.id === 'mono' ? '6px' : '9px',
                     }}
                   >
                     {style.isPhoto && <div className="absolute inset-0 bg-black/40" />}
+                    {style.isWeather && (
+                      <div className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-amber-300/60 blur-[3px]" />
+                    )}
                     <span
                       className="font-mono-digits font-bold text-xs relative z-10"
                       style={{
                         color: style.accent,
-                        textShadow: style.isPhoto ? '0 1px 4px rgba(0,0,0,0.8)' : 'none',
+                        textShadow: style.isPhoto || style.isWeather ? '0 1px 4px rgba(0,0,0,0.8)' : 'none',
                       }}
                     >
                       14:32

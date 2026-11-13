@@ -63,7 +63,7 @@ export const UpdateManagerModal: React.FC<UpdateManagerModalProps> = ({
     setTimeout(() => {
       setIsChecking(false)
       setLastCheckedTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
-      
+
       // If version is 1.5.0, show up to date by default
       if (currentVersion === '1.5.0') {
         setUpdateStatus('up_to_date')

@@ -1,54 +1,57 @@
-# TZ Clock v1.5.1 — Phone-Ready PWA & Native Android 4×2 World Clock Widget
+# TZClock v1.7.1 native Android
 
-**TZ Clock** (`dev.axels.tzclock`, **v1.5.1 / versionCode 9**) ships in two ways:
-1. **Installable Phone PWA (React + TypeScript + Vite)**: Install directly to your Android or iPhone home screen with full offline caching, bundled wallpapers, live Open-Meteo weather, 12h/24h & city reordering controls, and a fullscreen Keep-Awake standby clock mode.
-2. **Native Android AppWidget & Jetpack Compose Companion (`/android/`)**: A genuine Kotlin Android home-screen 4×2 widget (`AppWidgetProvider` + `<TextClock>` + `DataStore` + `WorkManager`) built with AGP 8.7 / JDK 17 and automated via GitHub Actions.
+TZClock is a native Android 4x2 world clock widget with a main clock and four optional city clocks. Android 8 or later is required. The application ID remains `dev.axels.tzclock`.
 
----
+## Set up a widget
 
-## Option 1: Install on Your Phone Immediately (PWA)
+1. Open TZClock and tap **Add widget**, then confirm in your launcher. You can also use the home screen widget picker. The separate test build is labelled **TZClock Preview (4x2)**.
+2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time. Main time font offers JetBrains Mono, Manrope, system sans and serif; size offers Small, Default, Large and Extra large. Extra large uses approximately 2dp outer padding and fills the available clock area. Time automatically shrinks to fit.
+3. Choose a date format, optional city weather, and Celsius or Fahrenheit. Main weather display offers icon/temperature, full condition text such as `🌧 33°C (Rainy)`, temperature only, or hidden.
+4. For the Photo theme, paste a Google Photos shared-album link. New and removed photos are checked automatically. Optional bundled artwork is also available. Adjust dimming, blur, and rotation.
+5. Tap Save. Cancel discards staged settings.
 
-1. Open the deployed web app URL in **Chrome (Android)** or **Safari (iOS)**.
-2. Tap **Install App** in the top bar (or browser menu → **Add to Home Screen**).
-3. Launch **TZ Clock** from your home screen in standalone full-screen mode — works offline, persists multiple widget configurations locally, and supports **Fullscreen Standby Mode** with optional Screen Wake Lock.
+Photo rotation uses WorkManager with intervals from 15 minutes to one day. Android may delay background updates during battery saving. Clocks and dates use native TextClock views and continue independently. Weather scenes use continuous native vector animation based on the original AI Studio artwork on all supported Android versions. Motion runs in the launcher without per-frame widget updates. Calendar-day offset badges refresh with widget content and may lag a city midnight until Android permits a refresh.
 
-## Option 2: Real Native Android Home-Screen Widget APK (`/android/`)
+Weather is supplied by [Open-Meteo](https://open-meteo.com/). Automatic main time can use optional phone location permission; open the app or settings to refresh the location. Background refresh uses the last saved location for up to 24 hours, then falls back to the timezone city. Pinned main and secondary timezones always use their representative city. Coordinates are sent to Open-Meteo for the forecast. Known city coordinates come from the AI Studio source. Unsupported zones show unavailable. Successfully fetched temperatures remain usable for up to two hours; expired or missing values are never replaced with simulated weather. City temperatures sit beside the city labels, matching the AI Studio layout.
 
-The `/android/` directory contains the full native Kotlin project:
-- **Package**: `dev.axels.tzclock` (`versionCode = 9`, `versionName = "1.5.1"`)
-- **4×2 Fixed-Grid Widget**: `TZClockWidgetProvider` + `widget_tzclock_4x2.xml` using Android's system `<TextClock>` for battery-free minute ticks across the main clock and 4 secondary time zones.
-- **Jetpack Compose Companion App**: Multi-instance widget editor (`MainActivity` & `WidgetConfigActivity`) with live 4×2 preview, theme selector, city manager & reordering, 12h/24h toggle, date format selector, weather unit toggle, and Android Photo Picker (`PickMultipleVisualMedia`).
-- **Background Updates**: `WidgetUpdateWorker` (`WorkManager`, 30-minute interval with `CONNECTED` network constraint) refreshes Open-Meteo temperatures and rotates photo album backgrounds safely within Android background limits.
+Open Update Center in the companion app to check published stable GitHub releases, read release notes, and open the repository release page. Download and installation remain user actions. Android enforces update signatures.
 
-### Build Locally in Android Studio or via Gradle
-```bash
+Google Photos automatic updates use the public shared-album page, not account access or the restricted Library API. Anyone with the shared link can view the album. Wi-Fi-only syncing is enabled by default. Cached photos remain available offline; a failed refresh retains the last complete album. Albums requiring pagination or exceeding 500 photos are rejected rather than silently importing only part of the album. Google may change its shared-page format.
+
+## Build the native app
+
+Use JDK 25, Android SDK platform 37.0/build tools 37.0.0, and the included Gradle 9.9.1 wrapper. The native build uses AGP 9.5.1 with built-in Kotlin 2.4.21. Open `android/` in Android Studio, or run:
+
+```shell
 cd android
-gradle assembleRelease
-# Output APK: android/app/build/outputs/apk/release/app-release.apk
-```
-*(Requires JDK 17 and Android SDK 35. If `keystore.properties` is not provided, builds sign with `android/app/debug.keystore` for upgrade compatibility with prior debug-signed builds; configure GitHub Secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD` for production signing.)*
-
-### Build & Release via GitHub Actions
-Push a `v1.5.1` tag to trigger `.github/workflows/release.yml`, which runs unit tests (`testDebugUnitTest`), `lintDebug`, builds & verifies `TZClock-v1.5.1-release.apk` with `apksigner` and `aapt2`, and attaches the real APK to the GitHub Release:
-```bash
-git add -A
-git commit -m "Release v1.5.1"
-git tag -a v1.5.1 -m "TZ Clock v1.5.1"
-git push origin main --tags
+./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease
 ```
 
-## Themes & Styles
-1. **Midnight Glass** (`glass-dark`): Deep navy gradient (`#18223C` → `#101827`) with mint accent (`#69E5D1`).
-2. **Porcelain Daylight** (`daylight`): Warm off-white (`#F6F5F1` → `#ECEAE4`) with deep teal accent (`#087E83`).
-3. **Mono Graphite** (`minimal-mono`): Dark slate (`#17191D`) with crisp light typography (`#F5F5F4`).
-4. **Aurora Night** (`aurora`): Indigo twilight gradient (`#172449` → `#0C1226`) with ice blue accent (`#8CEBFF`).
-5. **Warm Paper** (`papercut`): Editorial cream (`#F3ECDC`) with terracotta accent (`#9D4E45`).
-6. **Rotating Photo Album** (`photo`): Built-in offline photography or custom device photos with dimming and rotation interval.
-7. **Live Visual Weather** (`weather`): Dynamic background matching real-time Open-Meteo weather conditions & `°C`/`°F` badge.
+Outputs are `app/build/outputs/apk/debug/app-debug.apk` and `app/build/outputs/apk/release/app-release-unsigned.apk`. The debug APK uses a development certificate and must not replace the installed permanent-key release. Do not uninstall the stable app to test it; use an emulator.
 
-## Web Development
-```bash
-npm install
+For side-by-side phone testing, `./gradlew assemblePreview` builds **TZClock Preview** (`dev.axels.tzclock.preview`) with isolated app data. This does not replace the permanent-key app. Preview testing does not prove upgrade migration.
+
+The release build is deliberately unsigned locally. The existing release workflow requires `TZCLOCK_KEYSTORE_B64` and `TZCLOCK_KEYSTORE_PASSWORD`, signs with alias `tzclock`, and checks the certificate against published v1.4.2 before preparing a draft release. There is no debug-key fallback. No release is published by a feature branch or PR build.
+
+## Validate on an emulator
+
+```shell
+cd android
+./gradlew connectedDebugAndroidTest
+```
+
+For the isolated phone preview, `./gradlew -PtestBuildType=preview connectedPreviewAndroidTest` targets only TZClock Preview.
+
+Instrumentation checks legacy preferences, new options, all seven RemoteViews themes, missing-photo fallback, expired weather, and 12-hour rendering at minimum widget width. It also writes rendered widget previews to app-private files for visual review. The compact layout retains a 110dp minimum height and a 4 by 2 cell target. Launcher cell sizing can vary.
+
+## AI Studio reference
+
+The root React/Vite app preserves the supplied November 13 export, including its weather scene layer and artwork. It is a reference and standalone web app, not the Android widget runtime.
+
+```shell
+npm ci
+npm run build
 npm run dev
 ```
-Open `http://localhost:3000`.
+
+See [the parity audit](docs/native-v1.6.0-audit.md) for source provenance, integration decisions, and validation limits. Third-party font notices remain under `third_party_fonts/`.

@@ -149,10 +149,9 @@ export default function App() {
   const handleAddWidget = () => {
     const newId = String(Date.now())
     const newWidget = createDefaultWidget(newId)
+    // If photo wallpaper is active, default to Photo theme!
     if (wallpaperMode === 'photo') {
       newWidget.style = 'photo'
-      newWidget.photoUrl = currentPhotoUrl
-      newWidget.photoAlbumId = albums[0]?.id
     } else if (widgets.length % 2 === 1) {
       newWidget.style = 'daylight'
     }
@@ -182,33 +181,33 @@ export default function App() {
               ...w,
               style: styleId,
               photoUrl: styleId === 'photo' ? (w.photoUrl || currentPhotoUrl) : w.photoUrl,
+              showWeather: w.showWeather !== false,
             }
           : w
       )
     )
   }
 
-  // Quick weather condition / unit switch for active widget
-  const handleQuickWeatherChange = (
-    widgetId: string,
-    simulatedCondition: WeatherCondition | 'auto'
-  ) => {
+  const handleWeatherSimulationChange = (widgetId: string, condition: WeatherCondition | 'auto') => {
     setWidgets((prev) =>
-      prev.map((w) => (w.id === widgetId ? { ...w, simulatedCondition } : w))
+      prev.map((w) =>
+        w.id === widgetId ? { ...w, simulatedCondition: condition } : w
+      )
     )
   }
 
   const handleToggleTempUnit = (widgetId: string) => {
     setWidgets((prev) =>
       prev.map((w) =>
-        w.id === widgetId ? { ...w, tempUnit: w.tempUnit === 'F' ? 'C' : 'F' } : w
+        w.id === widgetId
+          ? { ...w, tempUnit: w.tempUnit === 'F' ? 'C' : 'F' }
+          : w
       )
     )
   }
 
   // Directly set a photo as the background of the primary clock widget
   const handleApplyToClock = (photoUrl: string) => {
-    const matchedAlbum = albums.find((a) => a.photos.some((p) => p.url === photoUrl))
     if (widgets.length > 0) {
       setWidgets((prev) =>
         prev.map((w, idx) =>
@@ -217,7 +216,6 @@ export default function App() {
                 ...w,
                 style: 'photo',
                 photoUrl,
-                photoAlbumId: matchedAlbum?.id || w.photoAlbumId,
               }
             : w
         )
@@ -649,11 +647,11 @@ export default function App() {
                         className="shadow-2xl shadow-black/70"
                       />
 
-                      {/* Widget overlay controls */}
-                      <div className="mt-2.5 flex flex-col gap-1.5 px-2 text-xs text-white/70 bg-black/35 backdrop-blur-md rounded-xl p-2 border border-white/10">
+                      {/* Widget overlay controls on hover */}
+                      <div className="mt-2.5 flex flex-col gap-2 px-2.5 py-2 text-xs text-white/70 bg-black/40 backdrop-blur-md rounded-xl border border-white/10">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold text-white/70 shrink-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-white/70">
                               Theme:
                             </span>
                             <div className="flex items-center gap-1 flex-wrap">
@@ -673,10 +671,10 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               onClick={() => handleToggleTempUnit(widget.id)}
-                              className="text-[10px] font-mono-digits font-bold px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[#6FE7D1] transition-colors"
+                              className="text-[10px] font-mono-digits font-bold px-2 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-[#6FE7D1] border border-white/15 transition-colors"
                               title="Toggle °C / °F temperature unit"
                             >
                               °{widget.tempUnit || 'C'}
@@ -694,37 +692,38 @@ export default function App() {
                           </div>
                         </div>
 
-                        {/* Quick Weather Look Switcher when Live Visual Weather theme is active */}
+                        {/* Interactive Weather Sky Simulator bar when Live Visual Weather theme is active */}
                         {widget.style === 'weather' && (
-                          <div className="flex items-center gap-1 flex-wrap pt-1.5 border-t border-white/10">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-200/90 mr-1">
-                              Weather:
+                          <div className="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-white/10">
+                            <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-300">
+                              Simulate Weather:
                             </span>
-                            {(
-                              [
-                                { id: 'auto', label: 'Live' },
-                                { id: 'clear_day', label: '☀️ Sunny' },
-                                { id: 'clear_night', label: '🌙 Night' },
-                                { id: 'partly_cloudy', label: '⛅ Clouds' },
-                                { id: 'cloudy', label: '☁️ Overcast' },
-                                { id: 'rain', label: '🌧️ Rain' },
-                                { id: 'thunderstorm', label: '⛈️ Storm' },
-                                { id: 'snow', label: '❄️ Snow' },
-                                { id: 'fog', label: '🌫️ Fog' },
-                              ] as { id: WeatherCondition | 'auto'; label: string }[]
-                            ).map((cond) => (
-                              <button
-                                key={cond.id}
-                                onClick={() => handleQuickWeatherChange(widget.id, cond.id)}
-                                className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
-                                  (widget.simulatedCondition || 'auto') === cond.id
-                                    ? 'bg-amber-400/25 text-amber-200 font-bold border border-amber-300/40'
-                                    : 'hover:bg-white/10 text-white/65'
-                                }`}
-                              >
-                                {cond.label}
-                              </button>
-                            ))}
+                            {[
+                              { id: 'auto' as const, label: '🌐 Live' },
+                              { id: 'clear_day' as const, label: '☀️ Sunny' },
+                              { id: 'clear_night' as const, label: '🌙 Night' },
+                              { id: 'partly_cloudy' as const, label: '⛅ Clouds' },
+                              { id: 'cloudy' as const, label: '☁️ Overcast' },
+                              { id: 'rain' as const, label: '🌧️ Rain' },
+                              { id: 'thunderstorm' as const, label: '⛈️ Storm' },
+                              { id: 'snow' as const, label: '❄️ Snow' },
+                              { id: 'fog' as const, label: '🌫️ Fog' },
+                            ].map((cond) => {
+                              const isActiveCond = (widget.simulatedCondition || 'auto') === cond.id
+                              return (
+                                <button
+                                  key={cond.id}
+                                  onClick={() => handleWeatherSimulationChange(widget.id, cond.id)}
+                                  className={`text-[10px] px-2 py-0.5 rounded-md transition-all ${
+                                    isActiveCond
+                                      ? 'bg-amber-300/25 text-amber-200 font-bold border border-amber-300/45'
+                                      : 'hover:bg-white/10 text-white/65'
+                                  }`}
+                                >
+                                  {cond.label}
+                                </button>
+                              )
+                            })}
                           </div>
                         )}
                       </div>
@@ -864,7 +863,6 @@ export default function App() {
                   photoDimming: 0.45,
                   showWeather: true,
                   tempUnit: widgets[0]?.tempUnit || 'C',
-                  simulatedCondition: style.id === 'weather' ? (widgets[0]?.simulatedCondition || 'rain') : 'auto',
                 }
                 const isActive = widgets[0]?.style === style.id
 
@@ -926,7 +924,6 @@ export default function App() {
           isOpen={true}
           widget={editingWidget}
           currentTime={effectiveTime}
-          albums={albums}
           onSave={handleSaveWidget}
           onClose={() => setEditingWidgetId(null)}
         />

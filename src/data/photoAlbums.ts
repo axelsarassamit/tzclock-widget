@@ -1,4 +1,9 @@
 import { PhotoAlbum } from '../types/widget'
+import bundledDefaultPhoto from '../assets/images/album_yosemite_valley_1794534701161.jpg'
+import bundledFallbackPhoto from '../assets/images/album_misty_fjords_1794534701816.jpg'
+
+export const BUNDLED_DEFAULT_PHOTO = bundledDefaultPhoto
+export const BUNDLED_FALLBACK_PHOTO = bundledFallbackPhoto
 
 export const DEFAULT_ALBUMS: PhotoAlbum[] = [
   {

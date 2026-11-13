@@ -18,11 +18,8 @@ export function createDefaultWidget(id = '1'): WidgetInstance {
     style: DEFAULT_STYLE_ID,
     slots: [...DEFAULT_SLOTS],
     isInitialized: true,
-    showDate: true,
-    dateFormat: 'weekdayDate',
     showWeather: true,
     tempUnit: 'C',
-    simulatedCondition: 'auto',
   }
 }
 

@@ -1,52 +1,21 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.plugin.compose")
-}
-
-val releasePropsFile = rootProject.file("keystore.properties")
-val releaseProps = Properties().apply {
-    if (releasePropsFile.exists()) {
-        releasePropsFile.inputStream().use { load(it) }
-    }
 }
 
 android {
     namespace = "dev.axels.tzclock"
-    compileSdk = 35
+    testBuildType = providers.gradleProperty("testBuildType").getOrElse("debug")
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "dev.axels.tzclock"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 9
-        versionName = "1.5.1"
+        targetSdk = 37
+        versionCode = 12
+        versionName = "1.7.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-    }
-
-    signingConfigs {
-        create("release") {
-            val customStorePath = releaseProps.getProperty("storeFile")
-                ?: System.getenv("TZCLOCK_KEYSTORE_PATH")
-            if (!customStorePath.isNullOrBlank() && file(customStorePath).exists()) {
-                storeFile = file(customStorePath)
-                storePassword = releaseProps.getProperty("storePassword")
-                    ?: System.getenv("RELEASE_KEYSTORE_PASSWORD")
-                keyAlias = releaseProps.getProperty("keyAlias")
-                    ?: System.getenv("RELEASE_KEY_ALIAS")
-                keyPassword = releaseProps.getProperty("keyPassword")
-                    ?: System.getenv("RELEASE_KEY_PASSWORD")
-            } else {
-                // Uses the repository's preserved debug.keystore so v1.3/v1.4/v1.5 builds upgrade cleanly
-                storeFile = file("debug.keystore")
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-            }
-        }
     }
 
     buildTypes {
@@ -57,10 +26,17 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ""
+        }
+        create("preview") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            resValue("string", "app_name", "TZClock Preview")
+            resValue("string", "widget_wide_4x2_label", "TZClock Preview (4x2)")
+            matchingFallbacks += listOf("debug")
         }
     }
 
@@ -69,12 +45,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 
     buildFeatures {
-        compose = true
+        resValues = true
+        viewBinding = true
         buildConfig = true
     }
 
@@ -87,15 +61,61 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation(platform("androidx.compose:compose-bom:2024.10.01"))
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20260814")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:core-ktx:1.6.1")
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
+
+/** Resource variants keep real TextClocks and supported RemoteViews font/auto-size behavior. */
+abstract class GenerateClockLayouts : org.gradle.api.DefaultTask() {
+    @get:org.gradle.api.tasks.InputFile
+    @get:org.gradle.api.tasks.PathSensitive(org.gradle.api.tasks.PathSensitivity.RELATIVE)
+    abstract val template: org.gradle.api.file.RegularFileProperty
+    @get:org.gradle.api.tasks.OutputDirectory
+    abstract val outputDir: org.gradle.api.file.DirectoryProperty
+    @org.gradle.api.tasks.TaskAction
+    fun generate() {
+        val directory=outputDir.get().asFile.resolve("layout").apply { mkdirs() }
+        val source=template.get().asFile.readText()
+        val fonts=mapOf("jetbrains" to "@font/jetbrains_mono_bold", "manrope" to "@font/manrope_medium", "sans" to "sans-serif-medium", "serif" to "serif")
+        val sizes=mapOf("small" to 40,"normal" to 52,"large" to 64,"extralarge" to 200)
+        for((font,family) in fonts) for((size,sp) in sizes) {
+            var xml=source.replaceFirst("android:fontFamily=\"@font/jetbrains_mono_bold\"","android:fontFamily=\"$family\"").replace("52sp","${sp}sp")
+            if(size=="extralarge") xml=xml.replace("android:padding=\"12dp\"","android:padding=\"2dp\"")
+            directory.resolve("widget_clock_${font}_${size}.xml").writeText(xml)
+            val compact=xml.replace("android:padding=\"12dp\"","android:padding=\"4dp\"")
+                .replace("android:layout_marginBottom=\"24dp\"","android:layout_marginBottom=\"16dp\"")
+                .replace("24sp","16sp").replace("38dp","26dp").replace("40dp","26dp")
+                .replace("android:layout_height=\"18dp\"","android:layout_height=\"12dp\"")
+                .replace("android:layout_height=\"22dp\"","android:layout_height=\"16dp\"")
+                .replace("13dp","9dp").replace("15sp","12sp")
+                .replace("android:layout_marginTop=\"6dp\"","android:layout_marginTop=\"2dp\"")
+                .replace("android:layout_marginBottom=\"6dp\"","android:layout_marginBottom=\"2dp\"")
+            directory.resolve("widget_clock_${font}_${size}_compact.xml").writeText(compact)
+
+        }
+    }
+}
+androidComponents.onVariants { variant ->
+    val generator=tasks.register<GenerateClockLayouts>("generate${variant.name.replaceFirstChar { it.uppercase() }}ClockLayouts") {
+        template.set(layout.projectDirectory.file("src/main/res/layout/widget_wide_4x2.xml"))
+        // Keep generated layouts under the project for view-binding path validation, even when APK outputs are relocated.
+        outputDir.set(layout.projectDirectory.dir("build/generated/clockLayouts/${variant.name}/res"))
+    }
+    variant.sources.res?.addGeneratedSourceDirectory(generator,GenerateClockLayouts::outputDir)
 }

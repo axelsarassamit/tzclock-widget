@@ -1,7 +1,7 @@
 # Built outputs
 *.iml
 .gradle/
-/local.properties
+**/local.properties
 /.idea/
 .DS_Store
 /build/
@@ -34,3 +34,12 @@ dev-dist/
 
 # OS junk
 Thumbs.db
+
+# TypeScript incremental build output
+*.tsbuildinfo
+
+# Local investigation and render sources
+/work/
+
+# Kotlin compiler session state
+.kotlin/
