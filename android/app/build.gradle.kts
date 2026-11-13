@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -27,28 +25,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    signingConfigs {
-        create("release") {
-            val customStorePath = releaseProps.getProperty("storeFile")
-                ?: System.getenv("TZCLOCK_KEYSTORE_PATH")
-            if (!customStorePath.isNullOrBlank() && file(customStorePath).exists()) {
-                storeFile = file(customStorePath)
-                storePassword = releaseProps.getProperty("storePassword")
-                    ?: System.getenv("RELEASE_KEYSTORE_PASSWORD")
-                keyAlias = releaseProps.getProperty("keyAlias")
-                    ?: System.getenv("RELEASE_KEY_ALIAS")
-                keyPassword = releaseProps.getProperty("keyPassword")
-                    ?: System.getenv("RELEASE_KEY_PASSWORD")
-            } else {
-                // Uses the repository's preserved debug.keystore so v1.3/v1.4/v1.5 builds upgrade cleanly
-                storeFile = file("debug.keystore")
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-            }
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -57,7 +33,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ""
