@@ -118,7 +118,9 @@ jobs:
           set -euo pipefail
           test -s "$APK_NAME"
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --verbose --print-certs "$APK_NAME" | tee "$RUNNER_TEMP/apk-certificate.txt"
-          grep -q 'Signer #1 certificate SHA-256 digest: 9be40bfd28a890ac161d74297baa58b17387b12a507b18b855afd8975d3a7d2c' "$RUNNER_TEMP/apk-certificate.txt"
+          grep -qx 'Number of signers: 1' "$RUNNER_TEMP/apk-certificate.txt"
+          CERTIFICATES=$(awk -F': ' '/certificate SHA-256 digest:/ {print $NF}' "$RUNNER_TEMP/apk-certificate.txt" | sort -u)
+          test "$CERTIFICATES" = '9be40bfd28a890ac161d74297baa58b17387b12a507b18b855afd8975d3a7d2c'
           "$ANDROID_HOME/build-tools/37.0.0/aapt" dump badging "$APK_NAME" | tee "$RUNNER_TEMP/apk-badging.txt"
           grep -q "package: name='dev.axels.tzclock' versionCode='12' versionName='1.7.1'" "$RUNNER_TEMP/apk-badging.txt"
           echo "Verified original-key signed APK package and version."
