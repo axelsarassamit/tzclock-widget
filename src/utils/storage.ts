@@ -1,5 +1,6 @@
 import { WidgetInstance } from '../types/widget'
-import { DEFAULT_STYLE_ID } from '../data/widgetStyles'
+import { DEFAULT_STYLE_ID, WIDGET_STYLES } from '../data/widgetStyles'
+import { BUNDLED_DEFAULT_PHOTO } from '../data/photoAlbums'
 
 const STORAGE_KEY = 'tzclock_widgets_v1'
 
@@ -18,7 +19,28 @@ export function createDefaultWidget(id = '1'): WidgetInstance {
     style: DEFAULT_STYLE_ID,
     slots: [...DEFAULT_SLOTS],
     isInitialized: true,
+    use24Hour: true,
+    showDate: true,
+    dateFormat: 'weekdayDate',
+    tempUnit: 'C',
+    simulatedCondition: 'auto',
   }
+}
+
+function sanitizeWidgets(parsed: WidgetInstance[]): WidgetInstance[] {
+  return parsed.map((w) => {
+    const validStyle = WIDGET_STYLES[w.style] ? w.style : 'photo'
+    const photoUrl =
+      w.photoUrl && w.photoUrl.includes('images.unsplash.com')
+        ? BUNDLED_DEFAULT_PHOTO
+        : w.photoUrl
+    return {
+      ...w,
+      style: validStyle,
+      use24Hour: w.use24Hour !== false,
+      photoUrl,
+    }
+  })
 }
 
 export function loadWidgets(): WidgetInstance[] {
@@ -27,7 +49,7 @@ export function loadWidgets(): WidgetInstance[] {
     if (raw) {
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed
+        return sanitizeWidgets(parsed)
       }
     }
   } catch (err) {

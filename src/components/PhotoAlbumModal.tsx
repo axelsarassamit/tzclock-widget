@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { PhotoAlbum, PhotoItem } from '../types/widget'
+import { BUNDLED_FALLBACK_PHOTO } from '../data/photoAlbums'
 import {
   X,
   Plus,
@@ -118,10 +119,7 @@ export const PhotoAlbumModal: React.FC<PhotoAlbumModalProps> = ({
     e.preventDefault()
     if (!newAlbumTitle.trim()) return
 
-    // Sample default photo if url is empty
-    const cover =
-      albumSourceUrl.trim() ||
-      'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1200&q=80'
+    const cover = albumSourceUrl.trim() || BUNDLED_FALLBACK_PHOTO
 
     const newAlbum: PhotoAlbum = {
       id: `custom-album-${Date.now()}`,

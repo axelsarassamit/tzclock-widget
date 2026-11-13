@@ -1,6 +1,7 @@
 import React from 'react'
 import { WidgetStyleId } from '../types/widget'
 import { ALL_STYLES } from '../data/widgetStyles'
+import { BUNDLED_DEFAULT_PHOTO } from '../data/photoAlbums'
 import { X, Check } from 'lucide-react'
 
 interface ThemePickerModalProps {
@@ -63,7 +64,7 @@ export const ThemePickerModal: React.FC<ThemePickerModalProps> = ({
                     className="w-14 h-9 rounded-lg flex items-center justify-center border shadow-inner shrink-0 relative overflow-hidden"
                     style={{
                       background: style.isPhoto
-                        ? 'url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=200&q=70") center/cover'
+                        ? `url("${BUNDLED_DEFAULT_PHOTO}") center/cover`
                         : style.background,
                       border: style.border,
                       borderRadius: style.id === 'mono' ? '6px' : '9px',

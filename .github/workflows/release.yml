@@ -1,4 +1,4 @@
-name: Publish GitHub APK Release
+name: Build & Publish Native Android APK Release
 
 on:
   push:
@@ -7,64 +7,94 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: 'Release Tag (e.g. v1.5.0)'
+        description: 'Release Tag (e.g. v1.5.1)'
         required: true
-        default: 'v1.5.0'
+        default: 'v1.5.1'
 
 permissions:
   contents: write
-  packages: read
 
 jobs:
-  build-release:
-    name: Build & Publish APK Release
-    runs-on: ubuntu-latest
+  android-release:
+    name: Build, Test, Sign & Publish Android APK
+    runs-on: ubuntu-24.04
 
     steps:
-      - name: Checkout Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
         with:
-          node-version: 22
+          java-version: '17'
+          distribution: 'temurin'
 
-      - name: Install Dependencies
-        run: npm install
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Build Web Application Assets
-        run: npm run build
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Build APK Release Artifacts
-        run: python3 scripts/build_apk.py
-
-      - name: Verify Release Artifacts
+      - name: Decode Signing Keystore
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          ls -lh TZClock-v1.5.0-release.apk
-          ls -lh TZClock-v1.5.0-release.zip
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
+            {
+              echo "storeFile=../release.keystore"
+              echo "storePassword=${RELEASE_KEYSTORE_PASSWORD}"
+              echo "keyAlias=${RELEASE_KEY_ALIAS}"
+              echo "keyPassword=${RELEASE_KEY_PASSWORD}"
+            } > android/keystore.properties
+            echo "Using repository release keystore from GitHub Secrets."
+          elif [ -f android/app/debug.keystore ]; then
+            echo "Using repository debug.keystore (preserves upgradeability over prior debug-signed builds)."
+          else
+            echo "::error::No signing keystore available. Add RELEASE_KEYSTORE_BASE64 secret or debug.keystore."
+            exit 1
+          fi
 
-      - name: Create GitHub Release & Upload Assets
+      - name: Run Android Unit Tests, Lint & Build Signed Release APK
+        working-directory: android
+        run: gradle testDebugUnitTest lintDebug assembleRelease
+
+      - name: Verify Signed Release APK Package & Signature
+        shell: bash
+        run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Expected APK not found at $APK_PATH"
+            exit 1
+          fi
+
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK_PATH"
+          "$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_PATH" | head -n 5
+
+          cp "$APK_PATH" "TZClock-v1.5.1-release.apk"
+          ls -lh "TZClock-v1.5.1-release.apk"
+
+      - name: Upload APK Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TZClock-v1.5.1-release-apk
+          path: TZClock-v1.5.1-release.apk
+
+      - name: Publish APK to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          name: TZ Clock v1.5.0 — Rotating Photos & Live Weather
-          tag_name: ${{ github.event.inputs.version_tag || github.ref_name || 'v1.5.0' }}
+          tag_name: ${{ github.event.inputs.version_tag || github.ref_name || 'v1.5.1' }}
+          name: TZ Clock v1.5.1 — Native 4×2 Widget & Phone PWA
           draft: false
           prerelease: false
-          body: |
-            ## 🌟 TZ Clock v1.5.0 (versionCode 8) Release
-
-            ### ✨ What's New in Version 1.5.0:
-            - 📸 **Google Photos Album Clock Theme & Automatic Slideshow**: Auto-rotating background photos inside 4x2 clock widgets with customizable glassmorphism, dimming, and blur.
-            - ☀️ **Live Visual Weather Theme & Location Temperature**: Animated weather FX (sunny rays, rain, snowfall, thunderstorm) and location temperature badges (°C / °F) on main & secondary city slots via Open-Meteo REST API.
-            - 📅 **Day & Date Display Options**: Configurable weekday & calendar date format headers (`THURSDAY · 12 NOV`, `12 NOV 2026`).
-            - 🔄 **In-App Update Center**: Check updates, view changelogs, and perform in-place upgrades.
-            - 🛡️ **In-Place Certificate Upgradeability**: Signed release binary (`versionCode 8`) compatible with v1.3.x / v1.4.x upgrades.
-
-            ### 📦 Release Assets:
-            - `TZClock-v1.5.0-release.apk` (4.8 MB) — Standard release package
-            - `TZClock-v1.5.0-release.zip` (4.8 MB) — Complete source & web distribution archive
-          files: |
-            TZClock-v1.5.0-release.apk
-            TZClock-v1.5.0-release.zip
+          files: TZClock-v1.5.1-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

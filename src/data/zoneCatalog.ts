@@ -123,6 +123,28 @@ export function getOffsetLabel(zoneId: string, date: Date = new Date()): string 
 }
 
 /**
+ * Format time in 24-hour ("HH:mm") or 12-hour ("hh:mm a")
+ */
+export function formatTime(date: Date, zoneId: string | null, use24Hour = true): string {
+  if (use24Hour) {
+    return formatTime24(date, zoneId)
+  }
+  const options: Intl.DateTimeFormatOptions = {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }
+  if (zoneId) {
+    options.timeZone = zoneId
+  }
+  try {
+    return new Intl.DateTimeFormat('en-US', options).format(date)
+  } catch {
+    return date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true })
+  }
+}
+
+/**
  * Format 24-hour time "HH:mm"
  */
 export function formatTime24(date: Date, zoneId: string | null): string {

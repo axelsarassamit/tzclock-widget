@@ -48,6 +48,7 @@ export interface WidgetInstance {
    */
   slots: [string | null, string | null, string | null, string | null, string | null]
   isInitialized: boolean
+  use24Hour?: boolean
   dateFormat?: WidgetDateFormat
   showDate?: boolean
 
@@ -62,7 +63,7 @@ export interface WidgetInstance {
   // Weather theme features
   showWeather?: boolean
   tempUnit?: TempUnit
-  simulatedCondition?: WeatherCondition | 'auto' // 'auto' fetches or calculates live weather
+  simulatedCondition?: WeatherCondition | 'auto' // 'auto' fetches live weather
 }
 
 export interface PhotoItem {
