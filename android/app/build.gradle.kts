@@ -1,16 +1,7 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
-}
-
-val releasePropsFile = rootProject.file("keystore.properties")
-val releaseProps = Properties().apply {
-    if (releasePropsFile.exists()) {
-        releasePropsFile.inputStream().use { load(it) }
-    }
 }
 
 android {
@@ -27,28 +18,6 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    signingConfigs {
-        create("release") {
-            val customStorePath = releaseProps.getProperty("storeFile")
-                ?: System.getenv("TZCLOCK_KEYSTORE_PATH")
-            if (!customStorePath.isNullOrBlank() && file(customStorePath).exists()) {
-                storeFile = file(customStorePath)
-                storePassword = releaseProps.getProperty("storePassword")
-                    ?: System.getenv("RELEASE_KEYSTORE_PASSWORD")
-                keyAlias = releaseProps.getProperty("keyAlias")
-                    ?: System.getenv("RELEASE_KEY_ALIAS")
-                keyPassword = releaseProps.getProperty("keyPassword")
-                    ?: System.getenv("RELEASE_KEY_PASSWORD")
-            } else {
-                // Uses the repository's preserved debug.keystore so v1.3/v1.4/v1.5 builds upgrade cleanly
-                storeFile = file("debug.keystore")
-                storePassword = "android"
-                keyAlias = "androiddebugkey"
-                keyPassword = "android"
-            }
-        }
-    }
-
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -57,7 +26,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("release")
         }
         debug {
             applicationIdSuffix = ""
@@ -75,6 +43,7 @@ android {
 
     buildFeatures {
         compose = true
+        viewBinding = true
         buildConfig = true
     }
 
@@ -87,6 +56,11 @@ android {
 
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    implementation("androidx.preference:preference-ktx:1.2.1")
+    implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation(platform("androidx.compose:compose-bom:2024.10.01"))
     implementation("androidx.compose.ui:ui")

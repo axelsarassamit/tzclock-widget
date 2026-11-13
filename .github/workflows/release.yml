@@ -1,6 +1,10 @@
 name: Build & Publish Native Android APK Release
 
 on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - '.github/workflows/release.yml'
   push:
     tags:
       - 'v*'
@@ -15,8 +19,40 @@ permissions:
   contents: write
 
 jobs:
+  android-validation:
+    name: Validate Android debug build on PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Verify recovered native Android resources
+        run: |
+          test -f android/app/src/main/AndroidManifest.xml
+          test -f android/app/src/main/res/values/strings.xml
+          test -f android/app/src/main/res/values/themes.xml
+          test -f android/app/src/main/res/layout/widget_wide_4x2.xml
+      - name: Compile and test debug APK without release credentials
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
+      - name: Confirm debug APK was generated
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          test -s android/app/build/outputs/apk/release/app-release-unsigned.apk
+
   android-release:
     name: Build, Test, Sign & Publish Android APK
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
 
     steps:
@@ -29,72 +65,63 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Decode Signing Keystore
+      - name: Build release APK without signing
+        working-directory: android
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleRelease
+
+      - name: Sign with original v1.4.2 permanent key
         shell: bash
         env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          TZCLOCK_KEYSTORE_B64: ${{ secrets.TZCLOCK_KEYSTORE_B64 }}
+          TZCLOCK_KEYSTORE_PASSWORD: ${{ secrets.TZCLOCK_KEYSTORE_PASSWORD }}
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > android/release.keystore
-            {
-              echo "storeFile=../release.keystore"
-              echo "storePassword=${RELEASE_KEYSTORE_PASSWORD}"
-              echo "keyAlias=${RELEASE_KEY_ALIAS}"
-              echo "keyPassword=${RELEASE_KEY_PASSWORD}"
-            } > android/keystore.properties
-            echo "Using repository release keystore from GitHub Secrets."
-          elif [ -f android/app/debug.keystore ]; then
-            echo "Using repository debug.keystore (preserves upgradeability over prior debug-signed builds)."
-          else
-            echo "::error::No signing keystore available. Add RELEASE_KEYSTORE_BASE64 secret or debug.keystore."
+          set -euo pipefail
+          if [[ -z "$TZCLOCK_KEYSTORE_B64" || -z "$TZCLOCK_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Original permanent signing secrets are missing. Refusing to publish an incompatible APK."
             exit 1
           fi
+          umask 077
+          printf '%s' "$TZCLOCK_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/tzclock-signing.jks"
+          APK_UNSIGNED="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$APK_UNSIGNED"
+          APK_NAME="TZClock-v1.5.1-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
+            --ks "$RUNNER_TEMP/tzclock-signing.jks" \
+            --ks-key-alias tzclock \
+            --ks-pass env:TZCLOCK_KEYSTORE_PASSWORD \
+            --key-pass env:TZCLOCK_KEYSTORE_PASSWORD \
+            --out "$APK_NAME" "$APK_UNSIGNED"
+          echo "APK_NAME=$APK_NAME" >> "$GITHUB_ENV"
 
-      - name: Run Android Unit Tests, Lint & Build Signed Release APK
-        working-directory: android
-        run: gradle testDebugUnitTest lintDebug assembleRelease
-
-      - name: Verify Signed Release APK Package & Signature
+      - name: Verify signed APK identity and version
         shell: bash
         run: |
-          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
-          if [ ! -f "$APK_PATH" ]; then
-            echo "::error::Expected APK not found at $APK_PATH"
-            exit 1
-          fi
+          set -euo pipefail
+          test -s "$APK_NAME"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK_NAME"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK_NAME" | tee "$RUNNER_TEMP/apk-badging.txt"
+          grep -q "package: name='dev.axels.tzclock' versionCode='9' versionName='1.5.1'" "$RUNNER_TEMP/apk-badging.txt"
+          echo "Verified original-key signed APK package and version."
 
-          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$APK_PATH"
-          "$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_PATH" | head -n 5
-
-          cp "$APK_PATH" "TZClock-v1.5.1-release.apk"
-          ls -lh "TZClock-v1.5.1-release.apk"
-
-      - name: Upload APK Workflow Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: TZClock-v1.5.1-release-apk
-          path: TZClock-v1.5.1-release.apk
-
-      - name: Publish APK to GitHub Release
+      - name: Publish verified APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.version_tag || github.ref_name || 'v1.5.1' }}
-          name: TZ Clock v1.5.1 — Native 4×2 Widget & Phone PWA
-          draft: false
-          prerelease: false
-          files: TZClock-v1.5.1-release.apk
+          tag_name: v1.5.1
+          name: TZ Clock v1.5.1 — Native Android
+          draft: true
+          prerelease: true
+          files: ${{ env.APK_NAME }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
