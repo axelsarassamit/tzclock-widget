@@ -44,9 +44,11 @@ jobs:
           test -f android/app/src/main/res/layout/widget_wide_4x2.xml
       - name: Compile and test debug APK without release credentials
         working-directory: android
-        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
       - name: Confirm debug APK was generated
-        run: test -s android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          test -s android/app/build/outputs/apk/release/app-release-unsigned.apk
 
   android-release:
     name: Build, Test, Sign & Publish Android APK
