@@ -105,7 +105,7 @@ jobs:
           for url in \
             'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom' \
             'https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.5.1/gradle-9.5.1.pom'; do
-            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 60 --output /dev/null --write-out 'Repository response: %{http_code}\n' "$url"
+            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 60 --output /dev/null --write-out 'Repository response: %{http_code}\n' "$url" || echo "::warning::Repository connectivity probe failed; continuing to the build retry."
           done
           ./gradlew --no-daemon --refresh-dependencies --max-workers=2 --info testDebugUnitTest lintDebug assembleRelease
 
