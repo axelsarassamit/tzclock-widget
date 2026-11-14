@@ -311,7 +311,7 @@ class WidgetConfigActivity : AppCompatActivity() {
     }
 
     private fun buildAppearance() {
-        val fontLabels=arrayOf("JetBrains Mono (original)","Manrope","System sans","Serif")
+        val fontLabels=arrayOf("Monospace","Light sans","Sans medium","Serif")
         val fontValue=value(fontLabels[ClockAppearance.fonts.indexOf(ClockAppearance.font(options.mainClockFont))])
         row("Main time font",fontValue,{
             choose("Main time font",fontLabels,ClockAppearance.fonts.indexOf(ClockAppearance.font(options.mainClockFont))) { index ->

@@ -92,15 +92,17 @@ abstract class GenerateClockLayouts : org.gradle.api.DefaultTask() {
     fun generate() {
         val directory=outputDir.get().asFile.resolve("layout").apply { mkdirs() }
         val source=template.get().asFile.readText()
-        val fonts=mapOf("jetbrains" to "@font/jetbrains_mono_bold", "manrope" to "@font/manrope_medium", "sans" to "sans-serif-medium", "serif" to "serif")
+        val fonts=mapOf("jetbrains" to "monospace", "manrope" to "sans-serif-light", "sans" to "sans-serif-medium", "serif" to "serif")
         val sizes=mapOf("small" to 40,"normal" to 52,"large" to 64,"extralarge" to 200)
         for((font,family) in fonts) for((size,sp) in sizes) {
-            var xml=source.replaceFirst("android:fontFamily=\"@font/jetbrains_mono_bold\"","android:fontFamily=\"$family\"").replace("52sp","${sp}sp")
+            var xml=source.replaceFirst("android:fontFamily=\"monospace\"","android:fontFamily=\"$family\"").replace("52sp","${sp}sp")
             if(size=="extralarge") xml=xml.replace("android:padding=\"12dp\"","android:padding=\"2dp\"")
             directory.resolve("widget_clock_${font}_${size}.xml").writeText(xml)
             val compact=xml.replace("android:padding=\"12dp\"","android:padding=\"4dp\"")
                 .replace("android:layout_marginBottom=\"24dp\"","android:layout_marginBottom=\"16dp\"")
-                .replace("24sp","16sp").replace("38dp","26dp").replace("40dp","26dp")
+                .replace("24sp","16sp").replace("38dp","26dp")
+                .replace("android:layout_marginTop=\"14dp\"","android:layout_marginTop=\"10dp\"")
+                .replace("android:layout_height=\"12dp\" android:layout_gravity=\"top|end\"","android:layout_height=\"10dp\" android:layout_gravity=\"top|end\"")
                 .replace("android:layout_height=\"18dp\"","android:layout_height=\"12dp\"")
                 .replace("android:layout_height=\"22dp\"","android:layout_height=\"16dp\"")
                 .replace("13dp","9dp").replace("15sp","12sp")

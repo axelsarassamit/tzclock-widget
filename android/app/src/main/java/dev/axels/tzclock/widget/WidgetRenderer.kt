@@ -54,12 +54,11 @@ object WidgetRenderer {
         else RemoteViews(context.packageName,layout)
         views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
         val weatherEnabled = options.weather || style == WidgetStyle.WEATHER
-        val fullWeather = weatherEnabled && ClockAppearance.weather(options.mainWeatherDisplay)=="condition"
-        val weatherView = if(fullWeather) R.id.weatherTextFull else R.id.weatherText
-        val dateView = if(fullWeather) R.id.mainDayFull else R.id.mainDay
-        views.setViewVisibility(R.id.captionCompact,if(fullWeather) View.GONE else View.VISIBLE)
-        views.setViewVisibility(R.id.captionFull,if(fullWeather) View.VISIBLE else View.GONE)
-        views.setViewPadding(R.id.mainTime,0,0,0,if(fullWeather) ((if(compact) 10 else 16)*context.resources.displayMetrics.density).toInt() else 0)
+        val weatherView=R.id.weatherText
+        val dateView=R.id.mainDay
+        val location=if(mainPlace.latitude!=null) "Local" else ZoneCatalog.shortLabel(mainZone.id)
+        views.setTextViewText(R.id.locationLabel,location)
+        views.setInt(R.id.locationLabel,"setTextColor",style.textMuted)
         views.setViewVisibility(R.id.photoBackground,View.GONE)
         var cloudPhotoMissing = false
         if (style == WidgetStyle.PHOTO) {
@@ -92,8 +91,7 @@ object WidgetRenderer {
             "Thunderstorm" -> "⛈"; "Fog" -> "🌫"; "Partly cloudy" -> "⛅"; else -> "☁"
         } } ?: ""
         val badge = ClockAppearance.badge(options.mainWeatherDisplay,icon,weather?.temperature(options.unit),weather?.let { FeatureRules.condition(it.code,it.day) })
-        val city = " · "+(if(slot(0)==null) mainPlace.label else ZoneCatalog.shortLabel(mainZone.id)).uppercase()
-        views.setTextViewText(weatherView,"· $badge$city")
+        views.setTextViewText(weatherView,"· $badge")
         views.setInt(weatherView,"setTextColor",style.accent)
         views.setContentDescription(weatherView, "${mainPlace.label}: " +
             (weather?.let { "${it.temperature(options.unit)}, ${FeatureRules.condition(it.code,it.day)}" } ?: "Weather unavailable"))
@@ -103,6 +101,7 @@ object WidgetRenderer {
             views.setContentDescription(weatherView,SharedAlbumRepository(context).status(options.googleAlbumUrl))
         }
         val datePattern = FeatureRules.datePattern(options.dateFormat, options.showDate)
+        views.setViewVisibility(dateView,if(datePattern.isBlank()) View.GONE else View.VISIBLE)
         views.setCharSequence(dateView, "setFormat12Hour", datePattern)
         views.setCharSequence(dateView, "setFormat24Hour", datePattern)
         val clockPattern = if (options.use24Hour) "HH:mm" else "h:mm a"
