@@ -5,7 +5,7 @@ TZClock is a native Android 4x2 world clock widget with a main clock and four op
 ## Set up a widget
 
 1. Open TZClock and tap **Add widget**, then confirm in your launcher. You can also use the home screen widget picker. The separate test build is labelled **TZClock Preview (4x2)**.
-2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time. Main time font offers Monospace, Light sans, Sans medium and Serif; size offers Small, Default, Large and Extra large. Extra large uses approximately 2dp outer padding and fills the available clock area. Time automatically shrinks to fit.
+2. Tap the widget to select its theme and main timezone, edit or clear each secondary city, and choose 12-hour or 24-hour time. Main time font offers Monospace, Light sans, Sans medium and Serif; size offers Small, Default, Large and Extra large. Extra large removes outer padding and tightens caption/divider spacing to maximize the clock area. Time automatically shrinks to fit.
 3. Choose a date format, optional city weather, and Celsius or Fahrenheit. Main weather display offers icon/temperature, full condition text such as `🌧 33°C (Rainy)`, temperature only, or hidden.
 4. For the Photo theme, paste a Google Photos shared-album link. New and removed photos are checked automatically. Optional bundled artwork is also available. Adjust dimming, blur, and rotation.
 5. Tap Save. Cancel discards staged settings.
@@ -57,4 +57,4 @@ npm run dev
 See [the parity audit](docs/native-v1.6.0-audit.md) for source provenance, integration decisions, and validation limits. Third-party font notices remain under `third_party_fonts/`.
 
 
-Widget fonts use Android's built-in families so the launcher and settings preview match. Bundled JetBrains and Manrope remain available for companion-app typography but are not advertised as widget fonts because the restricted widget host blocks app font resources. The location label is separate at the top right; date and weather share one horizontal caption with a single line each.
+Widget fonts use Android's built-in families so the launcher and settings preview match. Bundled JetBrains and Manrope remain available for companion-app typography but are not advertised as widget fonts because the restricted widget host blocks app font resources. The widget omits the location label; date and weather share one horizontal caption with a single line each. Location source details remain in the companion app.

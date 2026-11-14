@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Retain retired IDs so cached draft widget roots cannot match the new template. -->
+    <item name="locationLabel" type="id" />
     <item name="widget_remote_root" type="id" />
+    <item name="widget_remote_root_v172" type="id" />
 </resources>

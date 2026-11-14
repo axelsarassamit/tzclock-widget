@@ -50,15 +50,12 @@ object WidgetRenderer {
         // An explicit root identity makes RemoteViews reject stale-layout reapplication.
         // Some launchers otherwise reuse TextClocks and retain their old XML-only typeface.
         val views = if(android.os.Build.VERSION.SDK_INT>=31)
-            RemoteViews(context.packageName,layout,R.id.widget_remote_root)
+            RemoteViews(context.packageName,layout,R.id.widget_remote_root_v172)
         else RemoteViews(context.packageName,layout)
         views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
         val weatherEnabled = options.weather || style == WidgetStyle.WEATHER
         val weatherView=R.id.weatherText
         val dateView=R.id.mainDay
-        val location=if(mainPlace.latitude!=null) "Local" else ZoneCatalog.shortLabel(mainZone.id)
-        views.setTextViewText(R.id.locationLabel,location)
-        views.setInt(R.id.locationLabel,"setTextColor",style.textMuted)
         views.setViewVisibility(R.id.photoBackground,View.GONE)
         var cloudPhotoMissing = false
         if (style == WidgetStyle.PHOTO) {

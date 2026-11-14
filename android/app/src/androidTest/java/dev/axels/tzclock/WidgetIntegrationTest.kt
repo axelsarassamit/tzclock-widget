@@ -130,7 +130,7 @@ class WidgetIntegrationTest {
                         val clock=view.findViewById<TextClock>(R.id.mainTime)
                         assertTrue("Main time must fit $font/$size",clock.paint.measureText(clock.text.toString())<=clock.width+1)
                         assertEquals(ClockAppearance.sizeSp(size)*activity.resources.displayMetrics.scaledDensity,clock.autoSizeMaxTextSize.toFloat(),1f)
-                        assertEquals((if(size=="extraLarge") 2 else if(widgetHeight<150) 4 else 12)*density,view.findViewById<View>(R.id.widgetRoot).paddingStart.toFloat(),1f)
+                        assertEquals((if(size=="extraLarge") 0 else if(widgetHeight<150) 4 else 12)*density,view.findViewById<View>(R.id.widgetRoot).paddingStart.toFloat(),1f)
                         faces.add(clock.typeface)
                         assertTrue("Main clock must fit vertically",clock.layout.height<=clock.height-clock.compoundPaddingTop-clock.compoundPaddingBottom+1)
                         val badge=view.findViewById<TextView>(R.id.weatherText)
@@ -143,11 +143,6 @@ class WidgetIntegrationTest {
                         assertEquals(1,badge.layout.lineCount)
                         assertEquals(1,date.layout.lineCount)
                         assertFalse("Location must not be appended to weather",badge.text.toString().contains("Kiritimati",true))
-                        val location=view.findViewById<TextView>(R.id.locationLabel)
-                        assertEquals("Kiritimati",location.text.toString())
-                        assertEquals("Location stays at the top",0,location.top)
-                        assertTrue("Location must not overlap the clock",location.bottom<=clock.top)
-                        assertEquals("Location is right aligned",(location.parent as View).width,location.right)
                     }
                     assertEquals("Each font should use its own typeface",4,faces.size)
                     prefs.setOptions(id,WidgetOptions(mainWeatherDisplay="hidden"))
@@ -258,6 +253,41 @@ class WidgetIntegrationTest {
                     val preview=views.apply(activity,FrameLayout(activity)).findViewById<TextClock>(R.id.mainTime)
                     val widget=views.apply(restricted,FrameLayout(restricted)).findViewById<TextClock>(R.id.mainTime)
                     assertEquals("Preview and launcher must load the same font: $font",preview.typeface,widget.typeface)
+                }
+            }
+        }
+    }
+
+    @Test fun extraLargeUsesTheReclaimedClockArea() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val density=activity.resources.displayMetrics.density
+                for(heightDp in listOf(110,140,180)) {
+                    val sizes=mutableMapOf<String,Float>()
+                    for(size in listOf("normal","extraLarge")) {
+                        val options=WidgetOptions(mainClockSize=size,mainWeatherDisplay="condition")
+                        val view=WidgetRenderer.createViews(context,991009,
+                            WidgetPreviewConfig(WidgetStyle.MIDNIGHT,options,listOf("Pacific/Kiritimati",null,null,null,null),heightDp)).apply(activity,FrameLayout(activity))
+                        val width=(320*density).toInt();val height=(heightDp*density).toInt()
+                        view.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(height,View.MeasureSpec.EXACTLY))
+                        view.layout(0,0,width,height)
+                        val clock=view.findViewById<TextClock>(R.id.mainTime)
+                        sizes[size]=clock.textSize
+                        fun containsLocation(v: View): Boolean = (v is TextView && v.text.toString().contains("Kiritimati",true)) ||
+                            (v is android.view.ViewGroup && (0 until v.childCount).any {containsLocation(v.getChildAt(it))})
+                        assertFalse("Location must not appear on the widget",containsLocation(view))
+                        if(size=="extraLarge") {
+                            assertEquals(0,view.findViewById<View>(R.id.widgetRoot).paddingStart)
+                            assertEquals(0,clock.top)
+                            val divider=view.findViewById<View>(R.id.dividerMain).layoutParams as android.view.ViewGroup.MarginLayoutParams
+                            assertEquals(0,divider.topMargin);assertEquals(0,divider.bottomMargin)
+                            val bitmap=android.graphics.Bitmap.createBitmap(width,height,android.graphics.Bitmap.Config.ARGB_8888)
+                            view.draw(android.graphics.Canvas(bitmap))
+                            java.io.File(context.filesDir,"extra-large-$heightDp.png").outputStream().use {bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG,100,it)}
+                            bitmap.recycle()
+                        }
+                    }
+                    assertTrue("Extra large must visibly exceed default at $heightDp dp",sizes.getValue("extraLarge")>sizes.getValue("normal")*1.15f)
                 }
             }
         }
