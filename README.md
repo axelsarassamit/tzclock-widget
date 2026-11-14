@@ -1,4 +1,4 @@
-# TZClock v1.7.2 native Android
+# TZClock v1.7.3 native Android
 
 TZClock is a native Android 4x2 world clock widget with a main clock and four optional city clocks. Android 8 or later is required. The application ID remains `dev.axels.tzclock`.
 
@@ -12,7 +12,9 @@ TZClock is a native Android 4x2 world clock widget with a main clock and four op
 
 Photo rotation uses WorkManager with intervals from 15 minutes to one day. Android may delay background updates during battery saving. Clocks and dates use native TextClock views and continue independently. Weather scenes use continuous native vector animation based on the original AI Studio artwork on all supported Android versions. Motion runs in the launcher without per-frame widget updates. Calendar-day offset badges refresh with widget content and may lag a city midnight until Android permits a refresh.
 
-Weather is supplied by [Open-Meteo](https://open-meteo.com/). Automatic main time can use optional phone location permission; open the app or settings to refresh the location. Background refresh uses the last saved location for up to 24 hours, then falls back to the timezone city. Pinned main and secondary timezones always use their representative city. Coordinates are sent to Open-Meteo for the forecast. Known city coordinates come from the AI Studio source. Unsupported zones show unavailable. Successfully fetched temperatures remain usable for up to two hours; expired or missing values are never replaced with simulated weather. City temperatures sit beside the city labels, matching the AI Studio layout.
+Weather prefers current station observations from [NOAA Aviation Weather Center](https://aviationweather.gov/data/api/). It selects the closest complete report within 50 km, no older than 90 minutes. The app shows the station, distance and observation age; the widget keeps its single-line caption. A station observation describes conditions at that station and may differ from conditions at your exact position. When NOAA is unavailable, a still-fresh cached observation is retained before using a timestamp-validated [Open-Meteo forecast](https://open-meteo.com/), clearly identified in the app. Unknown or expired weather never becomes simulated Clear weather. Routine refreshes reuse a 15-minute cache and respect server retry deadlines.
+
+Automatic main time can use optional phone location permission; open the app or settings to refresh the location. Background refresh uses the saved location for up to 24 hours, then falls back to the timezone city. Pinned main and secondary timezones use their representative city. NOAA receives a bounded area around that point; Open-Meteo receives coordinates only for fallback. Unsupported zones show unavailable. City temperatures sit beside the city labels, matching the AI Studio layout.
 
 Open Update Center in the companion app to check published stable GitHub releases, read release notes, and open the repository release page. Download and installation remain user actions. Android enforces update signatures.
 

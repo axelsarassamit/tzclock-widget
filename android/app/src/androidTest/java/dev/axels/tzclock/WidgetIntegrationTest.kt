@@ -134,7 +134,7 @@ class WidgetIntegrationTest {
                         faces.add(clock.typeface)
                         assertTrue("Main clock must fit vertically",clock.layout.height<=clock.height-clock.compoundPaddingTop-clock.compoundPaddingBottom+1)
                         val badge=view.findViewById<TextView>(R.id.weatherText)
-                        assertTrue(badge.text.contains("33\u00b0C (Rainy)"))
+                        assertTrue(badge.text.contains("33\u00b0C (Light rain)"))
                         assertEquals("Condition must stay visible with a long date",0,badge.layout.getEllipsisCount(0))
                         assertTrue("Full condition must fit",badge.paint.measureText(badge.text.toString())<=badge.width+1)
                         val date=view.findViewById<TextClock>(R.id.mainDay)

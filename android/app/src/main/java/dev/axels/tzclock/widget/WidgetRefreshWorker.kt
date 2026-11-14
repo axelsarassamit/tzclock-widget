@@ -44,10 +44,10 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
             WorkManager.getInstance(context).enqueueUniquePeriodicWork("widget-content", ExistingPeriodicWorkPolicy.KEEP,
                 PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES).build())
         }
-        fun now(context: Context) {
+        fun now(context: Context,forceWeather: Boolean=false) {
             schedule(context)
             WorkManager.getInstance(context).enqueueUniqueWork("widget-refresh", ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("forceAlbum" to true,"forceWeather" to true)).build())
+                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("forceAlbum" to true,"forceWeather" to forceWeather)).build())
         }
     }
 }
