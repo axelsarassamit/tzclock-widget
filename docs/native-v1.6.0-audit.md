@@ -111,3 +111,11 @@ The new shipped-APK check fails on that broken signed APK and succeeds on the co
 A foreground fused-only request produced no fix when network location was unavailable. Location acquisition now races enabled fused/network providers with GPS when fine permission is granted, accepts the first fix, cancels the others, and completes once within the same bounded timeout. Coarse-only permission never activates GPS. Independent review found no callback/cancellation race.
 
 The optimized app then acquired injected Bangkok GPS coordinates on the owned Android 15 emulator and fetched real Open-Meteo data into its separate location cache. The launcher pin dialog reported 4 by 2 cells. No phone location permission was silently granted.
+
+## v1.7.2 font refresh correction
+
+The user reported that selected fonts changed in the settings preview but not the launcher widget. Direct reapplication of a new font layout to an old TextClock reproduced retention of the XML-only typeface. A new regression failed on v1.7.1 for that stale-layout update.
+
+On Android 12 and later the renderer now supplies a public explicit RemoteViews root ID. Android then validates the layout identity during reapplication and rejects reuse of the old font layout, allowing the host to inflate the selected one. Existing click targets remain on the inner widgetRoot. The new test cycles all four fonts and verifies changed typefaces, rejected stale-layout updates and successful same-layout reuse. Android 8 through 11 retain their previous layout-ID handling. Independent review found no regression.
+
+v1.7.1 has already been published and is not altered. This correction targets a stable v1.7.2 update, versionCode 13, retaining the same application ID, signing key and preferences.
