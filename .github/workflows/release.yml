@@ -95,7 +95,19 @@ jobs:
 
       - name: Build release APK without signing
         working-directory: android
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ./gradlew --no-daemon --max-workers=2 testDebugUnitTest lintDebug assembleRelease; then
+            exit 0
+          fi
+          echo "::warning::Release build failed. Checking repository connectivity and retrying once with refreshed dependency metadata."
+          for url in \
+            'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom' \
+            'https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/9.5.1/gradle-9.5.1.pom'; do
+            curl --fail --location --retry 3 --retry-all-errors --connect-timeout 15 --max-time 60 --output /dev/null --write-out 'Repository response: %{http_code}\n' "$url"
+          done
+          ./gradlew --no-daemon --refresh-dependencies --max-workers=2 --info testDebugUnitTest lintDebug assembleRelease
 
       - name: Verify optimized WorkManager database constructor
         shell: bash
