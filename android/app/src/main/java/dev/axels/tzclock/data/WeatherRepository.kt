@@ -1,53 +1,75 @@
 package dev.axels.tzclock.data
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlin.math.roundToInt
+import java.util.Locale
 
-data class Weather(val celsius: Double, val code: Int, val day: Boolean, val fetched: Long) {
-
-    fun temperature(unit: String) = "${(if (unit == "F") celsius * 9 / 5 + 32 else celsius).roundToInt()}°$unit"
-}
-class WeatherRepository(private val context: Context) {
-    private val cache = context.getSharedPreferences("weather_cache", Context.MODE_PRIVATE)
-
+class WeatherRepository(private val context: Context,
+    private val fetchText: (String)->String=WeatherHttp::getText,
+    private val clock: ()->Long=System::currentTimeMillis,
+    cacheName: String="weather_cache") {
+    private val cache=context.getSharedPreferences(cacheName,Context.MODE_PRIVATE)
     fun cached(zone: String): Weather? = runCatching {
-        val json = JSONObject(cache.getString(zone, null) ?: return null)
-        Weather(json.getDouble("temp"), json.getInt("code"), json.getBoolean("day"), json.getLong("fetched"))
-            .takeIf { System.currentTimeMillis() - it.fetched in 0..7_200_000 }
+        WeatherCache.decode(JSONObject(cache.getString(zone,null) ?: return null),clock())
     }.getOrNull()
-
-    fun refresh(zone: String,force: Boolean=false) = refresh(WeatherPlace(zone,zone),force)
+    fun refresh(zone: String,force: Boolean=false)=refresh(WeatherPlace(zone,zone),force)
     fun refresh(place: WeatherPlace,force: Boolean=false) {
-        if(!force && cached(place.key)?.let {System.currentTimeMillis()-it.fetched<900_000}==true) return
-        val coordinates=if(place.latitude!=null && place.longitude!=null) place.latitude to place.longitude else {
+        synchronized(locks[place.key.hashCode() and 31]) { refreshLocked(place,force) }
+    }
+    private fun refreshLocked(place: WeatherPlace,force: Boolean) {
+        val now=clock();val existing=cached(place.key)
+        // Legacy forecast data must not suppress the first NOAA lookup after upgrade.
+        if(!force && existing!=null && existing.provider!="legacy" && now-existing.fetched in 0..899_999)return
+        val coordinates=if(place.latitude!=null && place.longitude!=null)place.latitude to place.longitude else {
             val cities=JSONObject(context.assets.open("weather-cities.json").bufferedReader().use {it.readText()})
             val city=cities.optJSONArray(place.key) ?: return
             city.getDouble(0) to city.getDouble(1)
         }
-        require(coordinates.first.isFinite() && coordinates.second.isFinite() && coordinates.first in -90.0..90.0 && coordinates.second in -180.0..180.0)
-        val url="https://api.open-meteo.com/v1/forecast?latitude=${coordinates.first}&longitude=${coordinates.second}&current=temperature_2m,weather_code,is_day"
-        val current=getJson(url).getJSONObject("current")
-        val temp=current.getDouble("temperature_2m");require(temp.isFinite() && temp in -100.0..70.0)
-        cache.edit().putString(place.key,JSONObject().put("temp",temp).put("code",current.getInt("weather_code")).put("day",current.getInt("is_day")==1).put("fetched",System.currentTimeMillis()).toString()).apply()
-    }
-
-    companion object {
-        fun getJson(url: String): JSONObject {
-            val connection = URL(url).openConnection() as HttpURLConnection
-            connection.connectTimeout = 10_000; connection.readTimeout = 10_000
-            connection.setRequestProperty("Accept", "application/json")
-            connection.setRequestProperty("User-Agent", "TZClock-Android")
-            try {
-                check(connection.responseCode == 200) { "HTTP ${connection.responseCode}" }
-                return connection.inputStream.bufferedReader().use { reader ->
-                    val text = reader.readText()
-                    require(text.length < 2_000_000)
-                    JSONObject(text)
-                }
-            } finally { connection.disconnect() }
+        val (latitude,longitude)=coordinates
+        require(latitude.isFinite() && longitude.isFinite() && latitude in -90.0..90.0 && longitude in -180.0..180.0)
+        var reason="No fresh nearby station"
+        val retryAt=cache.getLong("noaa_retry_after",0)
+        val coolingDown=retryAt>now
+        val observation=if(coolingDown) {
+            reason="NOAA temporarily rate limited";null
+        } else try {
+            val combined=JSONArray()
+            for(box in NoaaObservations.bounds(latitude,longitude)) {
+                val bbox=String.format(Locale.ROOT,"%.5f,%.5f,%.5f,%.5f",box.south,box.west,box.north,box.east)
+                val body=fetchText("https://aviationweather.gov/api/data/metar?bbox=$bbox&format=json&hours=2")
+                val rows=if(body.isBlank())JSONArray() else JSONArray(body)
+                if(rows.length()>=400)throw IllegalStateException("Incomplete observation area")
+                for(i in 0 until rows.length())combined.put(rows.get(i))
+            }
+            NoaaObservations.select(combined,latitude,longitude,clock())
+        } catch(error: Exception) {
+            if(error is WeatherHttpFailure && error.status==429) {
+                val seconds=(error.retryAfterSeconds ?: 600).coerceAtLeast(60)
+                val deadline=runCatching {Math.addExact(clock(),Math.multiplyExact(seconds,1000L))}.getOrDefault(Long.MAX_VALUE)
+                cache.edit().putLong("noaa_retry_after",deadline).apply()
+                reason="NOAA temporarily rate limited"
+            } else reason="NOAA observation unavailable"
+            null
         }
+        if(observation!=null) {
+            val checked=clock()
+            save(place.key,Weather(observation.celsius,observation.code,SolarDaylight.isDay(latitude,longitude,checked),checked,
+                "noaa",observation.observedAt,observation.stationId,observation.stationName,observation.distanceKm,observation.description))
+            return
+        }
+        // A temporary endpoint outage must not replace a still-fresh observation with a forecast.
+        if(existing?.provider=="noaa" && clock()-existing.validAt in -300_000L..NoaaObservations.MAX_AGE) {
+            save(place.key,existing.copy(day=SolarDaylight.isDay(latitude,longitude,clock()),fetched=clock(),fallbackReason=reason));return
+        }
+        val point=String.format(Locale.ROOT,"latitude=%.5f&longitude=%.5f",latitude,longitude)
+        val forecast=ForecastParser.parse(JSONObject(fetchText("https://api.open-meteo.com/v1/forecast?$point&current=temperature_2m,weather_code,is_day&timeformat=unixtime")),clock())
+            ?: throw IllegalStateException("No current weather available")
+        save(place.key,Weather(forecast.celsius,forecast.code,forecast.day,clock(),"open-meteo",forecast.validAt,fallbackReason=reason))
+    }
+    private fun save(key: String,weather: Weather) {cache.edit().putString(key,WeatherCache.encode(weather).toString()).apply()}
+    companion object {
+        private val locks=Array(32){Any()}
+        fun getJson(url: String)=JSONObject(WeatherHttp.getText(url))
     }
 }

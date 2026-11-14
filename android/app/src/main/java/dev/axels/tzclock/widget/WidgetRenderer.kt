@@ -87,11 +87,11 @@ object WidgetRenderer {
             "Sunny" -> "☀"; "Clear night" -> "☾"; "Rain" -> "🌧"; "Snow" -> "❄"
             "Thunderstorm" -> "⛈"; "Fog" -> "🌫"; "Partly cloudy" -> "⛅"; else -> "☁"
         } } ?: ""
-        val badge = ClockAppearance.badge(options.mainWeatherDisplay,icon,weather?.temperature(options.unit),weather?.let { FeatureRules.condition(it.code,it.day) })
+        val badge = ClockAppearance.badge(options.mainWeatherDisplay,icon,weather?.temperature(options.unit),weather?.conditionText())
         views.setTextViewText(weatherView,"· $badge")
         views.setInt(weatherView,"setTextColor",style.accent)
         views.setContentDescription(weatherView, "${mainPlace.label}: " +
-            (weather?.let { "${it.temperature(options.unit)}, ${FeatureRules.condition(it.code,it.day)}" } ?: "Weather unavailable"))
+            (weather?.let { "${it.temperature(options.unit)}, ${it.conditionText()}" } ?: "Weather unavailable"))
         if (cloudPhotoMissing) {
             views.setViewVisibility(weatherView,View.VISIBLE)
             views.setTextViewText(weatherView,"Google Photos: syncing")

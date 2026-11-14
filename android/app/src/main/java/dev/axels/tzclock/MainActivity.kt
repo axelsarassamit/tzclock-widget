@@ -111,10 +111,11 @@ class MainActivity : AppCompatActivity() {
             val prefs=WidgetPrefs(this@MainActivity)
             val zone=id?.let {prefs.resolvedZoneOrNull(it,0)} ?: ZoneId.systemDefault().id
             val place=LocationWeather.mainPlace(this@MainActivity,zone,id==null || prefs.getSlot(id,0)==null)
-            binding.weatherSource.text="Weather: ${place.label}"
+            val mainWeather=WeatherRepository(this@MainActivity).cached(place.key)
+            binding.weatherSource.text=mainWeather?.sourceSummary() ?: "Weather: ${place.label} · awaiting fresh data"
             val photoOptions=id?.let {prefs.options(it)}
             val photoTick=if(id!=null && prefs.getStyle(id)==WidgetStyle.PHOTO && photoOptions?.rotate==true) System.currentTimeMillis()/(FeatureRules.rotationMinutes(photoOptions.rotationMinutes)*60_000) else 0
-            val key=listOf(photoTick,id,preview,id?.let {prefs.getStyle(it)},id?.let {prefs.options(it)},id?.let {(0..4).map {slot->prefs.getSlot(it,slot)}},WeatherRepository(this@MainActivity).cached(place.key),place.key).toString()
+            val key=listOf(photoTick,id,preview,id?.let {prefs.getStyle(it)},id?.let {prefs.options(it)},id?.let {(0..4).map {slot->prefs.getSlot(it,slot)}},mainWeather,place.key).toString()
             if(key!=renderedKey) {
                 val views=withContext(Dispatchers.IO) {WidgetRenderer.createViews(applicationContext,id ?: 0,preview)}
                 binding.mainPreview.layoutParams=binding.mainPreview.layoutParams.apply {height=((if(id==null)190 else WidgetRenderer.widgetHeight(this@MainActivity,id).coerceIn(110,190))*resources.displayMetrics.density).toInt()}
@@ -176,6 +177,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshAllWidgets() {
-        dev.axels.tzclock.widget.WidgetRefreshWorker.now(this)
+        dev.axels.tzclock.widget.WidgetRefreshWorker.now(this,forceWeather=true)
     }
 }

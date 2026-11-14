@@ -63,6 +63,7 @@ class WidgetConfigActivity : AppCompatActivity() {
     private var options = WidgetOptions()
         set(value) { field=value; refreshPreview() }
     private lateinit var locationValue: TextView
+    private lateinit var weatherSourceValue: TextView
     private val locationPermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { updateLocationWeather() }
     private lateinit var albumValue: TextView
     companion object { const val EXTRA_GOOGLE_ALBUM_URL="dev.axels.tzclock.GOOGLE_ALBUM_URL" }
@@ -348,12 +349,14 @@ class WidgetConfigActivity : AppCompatActivity() {
         toggle("Show date (off shows weekday)", options.showDate) { options = options.copy(showDate = it) }
         toggle("Show city weather and temperature", options.weather) { options = options.copy(weather = it) }
         toggle("Use Fahrenheit", options.unit == "F") { options = options.copy(unit = if (it) "F" else "C") }
+        weatherSourceValue=value("Weather source: checking cached data").apply {textSize=11f;maxLines=4;ellipsize=null;setPadding(0,dp(4),0,dp(12))}
+        rows.addView(weatherSourceValue)
         locationValue=value(if(LocationWeather.granted(this)) "Update phone location" else "Enable phone location")
         row("Automatic/local weather",locationValue,{
             if(LocationWeather.granted(this)) updateLocationWeather()
             else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
         })
-        rows.addView(value("Automatic uses your phone location when enabled. Selected timezones use their city. Open-Meteo receives coordinates for local weather.").apply {textSize=11f;maxLines=5})
+        rows.addView(value("Automatic uses your phone location when enabled. Selected timezones use their city. NOAA receives an area around the location; Open-Meteo receives coordinates only for forecast fallback.").apply {textSize=11f;maxLines=5})
         albumValue=value(albumSummary())
         row("Google Photos shared album",albumValue,{ editGoogleAlbum() },{
             options=options.copy(googleAlbumUrl="");albumValue.text=albumSummary()
@@ -425,6 +428,11 @@ class WidgetConfigActivity : AppCompatActivity() {
             delay(100)
             val preview=WidgetPreviewConfig(stagedStyle,options,stagedZones.toList(),WidgetRenderer.widgetHeight(this@WidgetConfigActivity,widgetId))
             val views=withContext(Dispatchers.IO) { WidgetRenderer.createViews(applicationContext,widgetId,preview) }
+            if(::weatherSourceValue.isInitialized) {
+                val zone=stagedZones[0] ?: ZoneId.systemDefault().id
+                val place=LocationWeather.mainPlace(this@WidgetConfigActivity,zone,stagedZones[0]==null)
+                weatherSourceValue.text=WeatherRepository(applicationContext).cached(place.key)?.sourceSummary() ?: "Weather source: waiting for current data"
+            }
             previewHost.removeAllViews()
             previewHost.addView(views.apply(applicationContext,previewHost),FrameLayout.LayoutParams(-1,-1))
         }
