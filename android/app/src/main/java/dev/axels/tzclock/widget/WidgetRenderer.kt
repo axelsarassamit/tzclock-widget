@@ -46,7 +46,12 @@ object WidgetRenderer {
         val mainPlace=LocationWeather.mainPlace(context,mainZone.id,slot(0)==null)
         val weather = repository.cached(mainPlace.key)
         val compact=(preview?.heightDp ?: widgetHeight(context,widgetId))<150
-        val views = RemoteViews(context.packageName, ClockLayouts.resource(options.mainClockFont,options.mainClockSize,compact))
+        val layout=ClockLayouts.resource(options.mainClockFont,options.mainClockSize,compact)
+        // An explicit root identity makes RemoteViews reject stale-layout reapplication.
+        // Some launchers otherwise reuse TextClocks and retain their old XML-only typeface.
+        val views = if(android.os.Build.VERSION.SDK_INT>=31)
+            RemoteViews(context.packageName,layout,R.id.widget_remote_root)
+        else RemoteViews(context.packageName,layout)
         views.setInt(R.id.widgetRoot, "setBackgroundResource", style.bgRes)
         val weatherEnabled = options.weather || style == WidgetStyle.WEATHER
         val fullWeather = weatherEnabled && ClockAppearance.weather(options.mainWeatherDisplay)=="condition"

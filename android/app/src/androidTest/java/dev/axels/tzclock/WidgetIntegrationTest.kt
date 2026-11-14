@@ -211,4 +211,29 @@ class WidgetIntegrationTest {
             cache.edit().apply {if(previous==null)remove("Pacific/Kiritimati") else putString("Pacific/Kiritimati",previous)}.commit()
         }
     }
+    @Test fun changingFontRejectsReapplyingTheOldClockLayout() {
+        org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT>=31)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val parent=FrameLayout(activity)
+                fun views(font: String)=WidgetRenderer.createViews(context,991007,
+                    WidgetPreviewConfig(WidgetStyle.MIDNIGHT,WidgetOptions(mainClockFont=font),listOf("Etc/GMT+3",null,null,null,null),110))
+                var current=views("jetbrains").apply(activity,parent)
+                var previous=current.findViewById<TextClock>(R.id.mainTime).typeface
+                for(font in listOf("serif","manrope","sans","jetbrains")) {
+                    val next=views(font)
+                    var rejected=false
+                    try {next.reapply(activity,current)} catch(expected: RuntimeException) {rejected=true}
+                    assertTrue("A launcher must reinflate the font layout instead of retaining the old typeface: $font",rejected)
+                    current=next.apply(activity,parent)
+                    val actual=current.findViewById<TextClock>(R.id.mainTime).typeface
+                    assertNotEquals(previous,actual)
+                    next.reapply(activity,current)
+                    assertEquals(actual,current.findViewById<TextClock>(R.id.mainTime).typeface)
+                    previous=actual
+                }
+            }
+        }
+    }
+
 }
