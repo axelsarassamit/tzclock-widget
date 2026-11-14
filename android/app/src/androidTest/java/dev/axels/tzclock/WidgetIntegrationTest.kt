@@ -133,10 +133,21 @@ class WidgetIntegrationTest {
                         assertEquals((if(size=="extraLarge") 2 else if(widgetHeight<150) 4 else 12)*density,view.findViewById<View>(R.id.widgetRoot).paddingStart.toFloat(),1f)
                         faces.add(clock.typeface)
                         assertTrue("Main clock must fit vertically",clock.layout.height<=clock.height-clock.compoundPaddingTop-clock.compoundPaddingBottom+1)
-                        val badge=view.findViewById<TextView>(R.id.weatherTextFull)
+                        val badge=view.findViewById<TextView>(R.id.weatherText)
                         assertTrue(badge.text.contains("33\u00b0C (Rainy)"))
                         assertEquals("Condition must stay visible with a long date",0,badge.layout.getEllipsisCount(0))
                         assertTrue("Full condition must fit",badge.paint.measureText(badge.text.toString())<=badge.width+1)
+                        val date=view.findViewById<TextClock>(R.id.mainDay)
+                        assertEquals("Date and weather stay in a single horizontal caption",LinearLayout.HORIZONTAL,(badge.parent as LinearLayout).orientation)
+                        assertSame(date.parent,badge.parent)
+                        assertEquals(1,badge.layout.lineCount)
+                        assertEquals(1,date.layout.lineCount)
+                        assertFalse("Location must not be appended to weather",badge.text.toString().contains("Kiritimati",true))
+                        val location=view.findViewById<TextView>(R.id.locationLabel)
+                        assertEquals("Kiritimati",location.text.toString())
+                        assertEquals("Location stays at the top",0,location.top)
+                        assertTrue("Location must not overlap the clock",location.bottom<=clock.top)
+                        assertEquals("Location is right aligned",(location.parent as View).width,location.right)
                     }
                     assertEquals("Each font should use its own typeface",4,faces.size)
                     prefs.setOptions(id,WidgetOptions(mainWeatherDisplay="hidden"))
@@ -231,6 +242,22 @@ class WidgetIntegrationTest {
                     next.reapply(activity,current)
                     assertEquals(actual,current.findViewById<TextClock>(R.id.mainTime).typeface)
                     previous=actual
+                }
+            }
+        }
+    }
+
+    @Test fun widgetFontsMatchInRestrictedLauncherContext() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val restricted=activity.createPackageContext(context.packageName,android.content.Context.CONTEXT_RESTRICTED)
+                assertTrue(restricted.isRestricted)
+                for(font in ClockAppearance.fonts) {
+                    val views=WidgetRenderer.createViews(context,991008,
+                        WidgetPreviewConfig(WidgetStyle.MIDNIGHT,WidgetOptions(mainClockFont=font),listOf("Etc/GMT+3",null,null,null,null),110))
+                    val preview=views.apply(activity,FrameLayout(activity)).findViewById<TextClock>(R.id.mainTime)
+                    val widget=views.apply(restricted,FrameLayout(restricted)).findViewById<TextClock>(R.id.mainTime)
+                    assertEquals("Preview and launcher must load the same font: $font",preview.typeface,widget.typeface)
                 }
             }
         }

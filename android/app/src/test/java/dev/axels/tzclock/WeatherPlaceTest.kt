@@ -7,6 +7,8 @@ class WeatherPlaceTest {
     private val coordinates=WeatherCoordinates(13.7563,100.5018,1000)
     @Test fun automaticUsesLocationAndManualKeepsTimezoneCity() {
         val local=WeatherPlaces.main("Asia/Bangkok",true,coordinates,2000)
+        assertEquals("Local",local.label)
+        assertEquals("Local",WeatherPlaces.main("Asia/Bangkok",true,coordinates,1000+1_800_001).label)
         assertTrue(local.key.startsWith("location:"));assertEquals(13.7563,local.latitude!!,0.00001)
         val manual=WeatherPlaces.main("Asia/Bangkok",false,coordinates,2000)
         assertEquals("Asia/Bangkok",manual.key);assertNull(manual.latitude)

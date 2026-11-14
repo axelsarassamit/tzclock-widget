@@ -119,3 +119,9 @@ The user reported that selected fonts changed in the settings preview but not th
 On Android 12 and later the renderer now supplies a public explicit RemoteViews root ID. Android then validates the layout identity during reapplication and rejects reuse of the old font layout, allowing the host to inflate the selected one. Existing click targets remain on the inner widgetRoot. The new test cycles all four fonts and verifies changed typefaces, rejected stale-layout updates and successful same-layout reuse. Android 8 through 11 retain their previous layout-ID handling. Independent review found no regression.
 
 v1.7.1 has already been published and is not altered. This correction targets a stable v1.7.2 update, versionCode 13, retaining the same application ID, signing key and preferences.
+
+## Restricted-host fonts and single-line caption
+
+The first v1.7.2 draft fixed stale layout reuse but user testing showed that bundled fonts such as JetBrains still did not render. A separate restricted-context test reproduced a different Typeface for JetBrains in the launcher versus the preview. Android TextView intentionally skips loading app font resources in restricted contexts. The user chose supported built-in fonts. The four choices now use Monospace, Light sans, Sans medium and Serif consistently in both hosts; existing preference keys remain compatible.
+
+At the user's request, the location label moves to the top-right corner. GPS location is labeled Local, without technical age wording. Date and weather share a single horizontal caption; condition text remains inline, without appending the location. Both captions auto-fit one line. The separate two-row condition caption and its extra clock padding are removed.
