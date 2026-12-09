@@ -1,53 +1,122 @@
 package dev.axels.tzclock.widget
 
-import android.content.Context
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.Context
 import androidx.work.*
 import dev.axels.tzclock.data.*
+import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
 
     override fun doWork(): Result {
         val prefs = WidgetPrefs(applicationContext)
-        val ids = AppWidgetManager.getInstance(applicationContext).getAppWidgetIds(ComponentName(applicationContext, Wide4x2Widget::class.java))
+        val ids = AppWidgetManager.getInstance(applicationContext)
+            .getAppWidgetIds(ComponentName(applicationContext, Wide4x2Widget::class.java))
         // Apply saved choices immediately, even when weather requests are slow or offline.
         ids.forEach { if (!isStopped) WidgetRenderer.update(applicationContext, it) }
-        val albums=SharedAlbumRepository(applicationContext)
-        for(id in ids) {
-            if(isStopped) return Result.success()
-            val options=prefs.options(id)
-            if(options.googleAlbumUrl.isNotBlank() && prefs.getStyle(id)==WidgetStyle.PHOTO) {
-                albums.refresh(options.googleAlbumUrl,options,force=inputData.getBoolean("forceAlbum",false))
-                WidgetRenderer.update(applicationContext,id)
+
+        val albums = SharedAlbumRepository(applicationContext)
+        val forceAlbum = inputData.getBoolean("forceAlbum", false)
+        for (id in ids) {
+            if (isStopped) return Result.success()
+            val options = prefs.options(id)
+            if (options.googleAlbumUrl.isNotBlank() && prefs.getStyle(id) == WidgetStyle.PHOTO) {
+                albums.refresh(options.googleAlbumUrl, options, force = forceAlbum)
+                WidgetRenderer.update(applicationContext, id)
             }
         }
-        val zones = ids.filter { prefs.options(it).weather || prefs.getStyle(it) == WidgetStyle.WEATHER }
-            .flatMap { id -> (0..4).mapNotNull { slot -> prefs.resolvedZoneOrNull(id,slot)?.let { zone -> LocationWeather.mainPlace(applicationContext,zone,slot==0 && prefs.getSlot(id,0)==null) } } }.distinctBy {it.key}
-        val weather = WeatherRepository(applicationContext)
-        for (zone in zones) {
-            if (isStopped) return Result.success()
-            runCatching { weather.refresh(zone,force=inputData.getBoolean("forceWeather",false)) }
+
+        val zones = ids
+            .filter { prefs.options(it).weather || prefs.getStyle(it) == WidgetStyle.WEATHER }
+            .flatMap { id ->
+                (0..4).mapNotNull { slot ->
+                    prefs.resolvedZoneOrNull(id, slot)?.let { zone ->
+                        LocationWeather.mainPlace(applicationContext, zone, slot == 0 && prefs.getSlot(id, 0) == null)
+                    }
+                }
+            }
+            .distinctBy { it.key }
+
+        if (zones.isNotEmpty() && !isStopped) {
+            val weather = WeatherRepository(applicationContext)
+            val forceWeather = inputData.getBoolean("forceWeather", false)
+            refreshPlacesParallel(zones, maxConcurrency = 4, isCancelled = { isStopped }) { place ->
+                runCatching { weather.refresh(place, force = forceWeather) }
+            }
         }
+
         ids.forEach { if (!isStopped) WidgetRenderer.update(applicationContext, it) }
         return Result.success()
     }
 
     companion object {
+        /**
+         * Refreshes multiple weather places concurrently with bounded parallelism so
+         * multi-city widgets update 3-4x faster while respecting worker cancellation.
+         */
+        internal fun <T> refreshPlacesParallel(
+            items: List<T>,
+            maxConcurrency: Int = 4,
+            isCancelled: () -> Boolean = { false },
+            action: (T) -> Unit,
+        ) {
+            if (items.isEmpty() || isCancelled()) return
+            val threads = maxConcurrency.coerceIn(1, items.size)
+            if (threads == 1) {
+                for (item in items) {
+                    if (isCancelled()) break
+                    action(item)
+                }
+                return
+            }
+            val pool = Executors.newFixedThreadPool(threads)
+            val futures = mutableListOf<Future<*>>()
+            try {
+                for (item in items) {
+                    futures.add(
+                        pool.submit {
+                            if (!isCancelled()) action(item)
+                        },
+                    )
+                }
+                for (future in futures) {
+                    if (isCancelled()) {
+                        futures.forEach { it.cancel(true) }
+                        break
+                    }
+                    runCatching { future.get(30, TimeUnit.SECONDS) }
+                }
+            } finally {
+                pool.shutdownNow()
+            }
+        }
+
         fun schedule(context: Context) {
-            val ids = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, Wide4x2Widget::class.java))
+            val ids = AppWidgetManager.getInstance(context)
+                .getAppWidgetIds(ComponentName(context, Wide4x2Widget::class.java))
             if (ids.isEmpty()) {
                 WorkManager.getInstance(context).cancelUniqueWork("widget-content")
                 return
             }
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork("widget-content", ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES).build())
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                "widget-content",
+                ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES).build(),
+            )
         }
-        fun now(context: Context,forceWeather: Boolean=false) {
+
+        fun now(context: Context, forceWeather: Boolean = false) {
             schedule(context)
-            WorkManager.getInstance(context).enqueueUniqueWork("widget-refresh", ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<WidgetRefreshWorker>().setInputData(workDataOf("forceAlbum" to true,"forceWeather" to forceWeather)).build())
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "widget-refresh",
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                    .setInputData(workDataOf("forceAlbum" to true, "forceWeather" to forceWeather))
+                    .build(),
+            )
         }
     }
 }

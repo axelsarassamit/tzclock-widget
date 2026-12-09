@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="600dp" android:height="300dp" android:viewportWidth="600" android:viewportHeight="300">
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="189" android:startY="-88" android:endX="411" android:endY="388">
+                <item android:offset="0" android:color="#131A2B" />
+                <item android:offset="0.52" android:color="#232C44" />
+                <item android:offset="1" android:color="#343F5C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="cloud0" android:translateX="-66.56" android:translateY="-24" android:scaleX="1.309090909090909" android:scaleY="1.309090909090909">
+        <path android:pathData="M46 76h126c17.7 0 32-13.4 32-30 0-15.4-12.3-28.1-28-29.8C171.2 6.8 158.6 0 144 0c-16.8 0-31.3 9.7-37.9 23.8C101.4 20.8 95.8 19 89.8 19c-14.2 0-26 10.3-28.4 23.8C44.4 44.3 31 57.5 31 73.5c0 .9 0 1.7.1 2.5H46z" android:fillColor="#94A3B8" android:fillAlpha="0.42" />
+    </group>
+    <group android:name="cloud1" android:translateX="369.6" android:translateY="-16" android:scaleX="1.1636363636363636" android:scaleY="1.1636363636363636">
+        <path android:pathData="M46 76h126c17.7 0 32-13.4 32-30 0-15.4-12.3-28.1-28-29.8C171.2 6.8 158.6 0 144 0c-16.8 0-31.3 9.7-37.9 23.8C101.4 20.8 95.8 19 89.8 19c-14.2 0-26 10.3-28.4 23.8C44.4 44.3 31 57.5 31 73.5c0 .9 0 1.7.1 2.5H46z" android:fillColor="#CBD5E1" android:fillAlpha="0.3" />
+    </group>
+    <group android:name="drop0" android:translateX="14.666666666666668" android:translateY="-20">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop1" android:translateX="28.099999999999994" android:translateY="47">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop2" android:translateX="41.533333333333324" android:translateY="114">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop3" android:translateX="33.36666666666665" android:translateY="181">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop4" android:translateX="46.8" android:translateY="248">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop5" android:translateX="60.23333333333332" android:translateY="315">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop6" android:translateX="108.73333333333332" android:translateY="42">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop7" android:translateX="122.16666666666667" android:translateY="109">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop8" android:translateX="135.6" android:translateY="176">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop9" android:translateX="127.43333333333334" android:translateY="243">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop10" android:translateX="140.86666666666665" android:translateY="310">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop11" android:translateX="210.96666666666664" android:translateY="37">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop12" android:translateX="202.79999999999998" android:translateY="104">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop13" android:translateX="216.2333333333333" android:translateY="171">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop14" android:translateX="229.66666666666666" android:translateY="238">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop15" android:translateX="221.5" android:translateY="305">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop16" android:translateX="291.6" android:translateY="32">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop17" android:translateX="305.0333333333333" android:translateY="99">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop18" android:translateX="296.8666666666667" android:translateY="166">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop19" android:translateX="310.3" android:translateY="233">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop20" android:translateX="323.7333333333333" android:translateY="300">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop21" android:translateX="372.2333333333333" android:translateY="27">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop22" android:translateX="385.6666666666667" android:translateY="94">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop23" android:translateX="399.1" android:translateY="161">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop24" android:translateX="390.9333333333333" android:translateY="228">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop25" android:translateX="404.36666666666673" android:translateY="295">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop26" android:translateX="474.46666666666664" android:translateY="22">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop27" android:translateX="466.29999999999995" android:translateY="89">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop28" android:translateX="479.7333333333334" android:translateY="156">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop29" android:translateX="493.1666666666667" android:translateY="223">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop30" android:translateX="485.0" android:translateY="290">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop31" android:translateX="555.0999999999999" android:translateY="17">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="drop32" android:translateX="568.5333333333334" android:translateY="84">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,18 L-7,18 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="drop33" android:translateX="560.3666666666667" android:translateY="151">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,26 L-7,26 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="drop34" android:translateX="573.8" android:translateY="218">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,34 L-7,34 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="drop35" android:translateX="587.2333333333335" android:translateY="285">
+        <path android:pathData="M0,0 L1.5,0 L-5.5,42 L-7,42 Z" android:fillColor="#BAE6FD" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z" android:name="flash" android:fillColor="#4DC7D2FE" android:fillAlpha="0" />
+    <group android:name="boltPosition" android:translateX="496" android:translateY="8" android:scaleX="0.8" android:scaleY="0.8">
+        <path android:pathData="M42,0 L18,54 H36 L24,116 L62,48 H42 Z" android:name="bolt" android:fillColor="#FEF3C7" android:fillAlpha="0" />
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#24000000" />
+                <item android:offset="0.5" android:color="#33000000" />
+                <item android:offset="1" android:color="#75000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

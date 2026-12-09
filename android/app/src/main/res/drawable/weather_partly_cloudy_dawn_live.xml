@@ -1,0 +1,134 @@
+<?xml version='1.0' encoding='utf-8'?>
+<animated-selector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/weather_idle" android:state_window_focused="false" android:drawable="@drawable/weather_partly_cloudy_dawn_vector" />
+    <item android:id="@+id/weather_focused" android:state_window_focused="true" android:drawable="@drawable/weather_partly_cloudy_dawn_vector" />
+    <transition android:fromId="@id/weather_idle" android:toId="@id/weather_focused" android:reversible="false">
+        <animated-vector android:drawable="@drawable/weather_partly_cloudy_dawn_vector">
+            <target android:name="starDot0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.12" android:valueTo="0.55" android:valueType="floatType" android:duration="1100" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="star0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1100" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                        <objectAnimator android:propertyName="scaleY" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1100" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="starDot1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.12" android:valueTo="0.55" android:valueType="floatType" android:duration="1450" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="370" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="star1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1450" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="370" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                        <objectAnimator android:propertyName="scaleY" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1450" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="370" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="starDot2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.12" android:valueTo="0.55" android:valueType="floatType" android:duration="1800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="740" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="star2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="740" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                        <objectAnimator android:propertyName="scaleY" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="740" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="starDot3">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.12" android:valueTo="0.55" android:valueType="floatType" android:duration="2150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1109" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="star3">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="2150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1109" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                        <objectAnimator android:propertyName="scaleY" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="2150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1109" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="starDot4">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.12" android:valueTo="0.55" android:valueType="floatType" android:duration="2500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1480" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="star4">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="2500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1480" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                        <objectAnimator android:propertyName="scaleY" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="2500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1480" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="starDot5">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.12" android:valueTo="0.55" android:valueType="floatType" android:duration="1100" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1850" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="star5">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="scaleX" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1100" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1850" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                        <objectAnimator android:propertyName="scaleY" android:valueFrom="0.85" android:valueTo="1.2" android:valueType="floatType" android:duration="1100" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="1850" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="sunCore">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="fillAlpha" android:valueFrom="0.65" android:valueTo="1.0" android:valueType="floatType" android:duration="1400" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="sunRays">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="rotation" android:valueFrom="0" android:valueTo="360" android:valueType="floatType" android:duration="40000" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="cloud0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="-51.84" android:valueTo="-0.7999999999999972" android:valueType="floatType" android:duration="9500" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="cloud1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="415.8" android:valueTo="372.24" android:valueType="floatType" android:duration="12000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="cloud2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="168.16" android:valueTo="208.2" android:valueType="floatType" android:duration="14000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+        </animated-vector>
+    </transition>
+</animated-selector>

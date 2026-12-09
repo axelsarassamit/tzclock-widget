@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="600dp" android:height="300dp" android:viewportWidth="600" android:viewportHeight="300">
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="189" android:startY="-88" android:endX="411" android:endY="388">
+                <item android:offset="0" android:color="#081020" />
+                <item android:offset="0.52" android:color="#13213B" />
+                <item android:offset="1" android:color="#213557" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M380,44 a140,140 0 1,0 280,0 a140,140 0 1,0 -280,0" android:name="moonWash">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="520" android:centerY="44" android:gradientRadius="140">
+                <item android:offset="0" android:color="#2EBAE6FD" />
+                <item android:offset="1" android:color="#00081020" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="cloud0" android:translateX="-30.72" android:translateY="-24" android:scaleX="1.1636363636363636" android:scaleY="1.1636363636363636">
+        <path android:pathData="M46 76h126c17.7 0 32-13.4 32-30 0-15.4-12.3-28.1-28-29.8C171.2 6.8 158.6 0 144 0c-16.8 0-31.3 9.7-37.9 23.8C101.4 20.8 95.8 19 89.8 19c-14.2 0-26 10.3-28.4 23.8C44.4 44.3 31 57.5 31 73.5c0 .9 0 1.7.1 2.5H46z" android:fillColor="#94A3B8" android:fillAlpha="0.2" />
+    </group>
+    <group android:name="flake0" android:translateX="0.0" android:translateY="0">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake1" android:translateX="30.599999999999998" android:translateY="83">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake2" android:translateX="61.199999999999996" android:translateY="166">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake3" android:translateX="91.80000000000001" android:translateY="249">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake4" android:translateX="86.4" android:translateY="32">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake5" android:translateX="117.0" android:translateY="115">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake6" android:translateX="147.60000000000002" android:translateY="198">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake7" android:translateX="178.2" android:translateY="281">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake8" android:translateX="172.8" android:translateY="64">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake9" android:translateX="203.39999999999998" android:translateY="147">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake10" android:translateX="234.0" android:translateY="230">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake11" android:translateX="264.6" android:translateY="13">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake12" android:translateX="259.20000000000005" android:translateY="96">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake13" android:translateX="289.8" android:translateY="179">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake14" android:translateX="320.4" android:translateY="262">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake15" android:translateX="351.0" android:translateY="45">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake16" android:translateX="345.6" android:translateY="128">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake17" android:translateX="376.20000000000005" android:translateY="211">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake18" android:translateX="406.79999999999995" android:translateY="294">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake19" android:translateX="437.40000000000003" android:translateY="77">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake20" android:translateX="432.0" android:translateY="160">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake21" android:translateX="462.6" android:translateY="243">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake22" android:translateX="493.20000000000005" android:translateY="26">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake23" android:translateX="523.8" android:translateY="109">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake24" android:translateX="518.4000000000001" android:translateY="192">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake25" android:translateX="549.0" android:translateY="275">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <group android:name="flake26" android:translateX="579.6" android:translateY="58">
+        <path android:pathData="M-3.3,0 a3.3,3.3 0 1,0 6.6,0 a3.3,3.3 0 1,0 -6.6,0" android:fillColor="#FFFFFF" android:fillAlpha="0.73" />
+    </group>
+    <group android:name="flake27" android:translateX="22.200000000000017" android:translateY="141">
+        <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
+    </group>
+    <group android:name="flake28" android:translateX="16.799999999999983" android:translateY="224">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake29" android:translateX="47.400000000000034" android:translateY="7">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#24000000" />
+                <item android:offset="0.5" android:color="#33000000" />
+                <item android:offset="1" android:color="#75000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

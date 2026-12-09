@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<animated-selector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/weather_idle" android:state_window_focused="false" android:drawable="@drawable/weather_cloudy_night_vector" />
+    <item android:id="@+id/weather_focused" android:state_window_focused="true" android:drawable="@drawable/weather_cloudy_night_vector" />
+    <transition android:fromId="@id/weather_idle" android:toId="@id/weather_focused" android:reversible="false">
+        <animated-vector android:drawable="@drawable/weather_cloudy_night_vector">
+            <target android:name="cloud0">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="-62.72" android:valueTo="-6.399999999999999" android:valueType="floatType" android:duration="11000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="cloud1">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="384.0" android:valueTo="331.2" android:valueType="floatType" android:duration="13000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="cloud2">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="123.12" android:valueTo="172.4" android:valueType="floatType" android:duration="15000" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+        </animated-vector>
+    </transition>
+</animated-selector>

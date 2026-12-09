@@ -1,0 +1,117 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="600dp" android:height="300dp" android:viewportWidth="600" android:viewportHeight="300">
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#182449" />
+                <item android:offset="0.42" android:color="#5C446E" />
+                <item android:offset="0.76" android:color="#D97B6C" />
+                <item android:offset="1" android:color="#F6BE8F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="star0" android:translateX="12.0" android:translateY="12.0" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot0" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star1" android:translateX="56.400000000000006" android:translateY="48.900000000000006" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot1" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star2" android:translateX="100.80000000000001" android:translateY="85.80000000000001" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot2" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star3" android:translateX="145.2" android:translateY="75.89999999999999" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot3" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star4" android:translateX="189.60000000000002" android:translateY="112.80000000000001" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot4" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star5" android:translateX="141.0" android:translateY="47.699999999999996" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot5" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star6" android:translateX="185.39999999999998" android:translateY="37.79999999999998" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot6" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star7" android:translateX="229.79999999999998" android:translateY="74.69999999999999" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot7" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star8" android:translateX="274.20000000000005" android:translateY="111.60000000000001" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot8" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <group android:name="star9" android:translateX="318.59999999999997" android:translateY="101.69999999999999" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot9" android:fillColor="#FFFFFF" android:fillAlpha="0.12" />
+    </group>
+    <path android:pathData="M0,310 a320,320 0 1,0 640,0 a320,320 0 1,0 -640,0" android:name="horizonGlow">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="320" android:centerY="310" android:gradientRadius="320">
+                <item android:offset="0" android:color="#55FDBA74" />
+                <item android:offset="0.55" android:color="#24F472B6" />
+                <item android:offset="1" android:color="#00F472B6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M337,224 a175,175 0 1,0 350,0 a175,175 0 1,0 -350,0" android:name="sunBloom">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="512" android:centerY="224" android:gradientRadius="175">
+                <item android:offset="0" android:color="#85FFE4B5" />
+                <item android:offset="0.42" android:color="#48FDA4AF" />
+                <item android:offset="1" android:color="#00FDBA74" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M482,224 a30,30 0 1,0 60,0 a30,30 0 1,0 -60,0" android:name="sunCore">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="512" android:centerY="224" android:gradientRadius="30">
+                <item android:offset="0" android:color="#F5FFF7ED" />
+                <item android:offset="0.55" android:color="#CCFDE68A" />
+                <item android:offset="1" android:color="#00FB923C" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="sunRays" android:pivotX="512" android:pivotY="224">
+        <group android:name="ray0" android:pivotX="512" android:pivotY="224" android:rotation="0">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray1" android:pivotX="512" android:pivotY="224" android:rotation="30">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray2" android:pivotX="512" android:pivotY="224" android:rotation="60">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray3" android:pivotX="512" android:pivotY="224" android:rotation="90">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray4" android:pivotX="512" android:pivotY="224" android:rotation="120">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray5" android:pivotX="512" android:pivotY="224" android:rotation="150">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray6" android:pivotX="512" android:pivotY="224" android:rotation="180">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray7" android:pivotX="512" android:pivotY="224" android:rotation="210">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray8" android:pivotX="512" android:pivotY="224" android:rotation="240">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray9" android:pivotX="512" android:pivotY="224" android:rotation="270">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray10" android:pivotX="512" android:pivotY="224" android:rotation="300">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+        <group android:name="ray11" android:pivotX="512" android:pivotY="224" android:rotation="330">
+            <path android:pathData="M508,104 H516 V180 H508 Z" android:fillColor="#FED7AA" android:fillAlpha="0.22" />
+        </group>
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#2E000000" />
+                <item android:offset="0.5" android:color="#3E000000" />
+                <item android:offset="1" android:color="#82000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

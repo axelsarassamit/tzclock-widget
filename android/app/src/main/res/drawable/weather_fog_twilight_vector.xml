@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="600dp" android:height="300dp" android:viewportWidth="600" android:viewportHeight="300">
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#222236" />
+                <item android:offset="0.52" android:color="#4F4258" />
+                <item android:offset="1" android:color="#85656E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="fog0" android:translateX="300" android:translateY="42" android:scaleX="1.1" android:scaleY="0.12">
+        <path android:pathData="M-370,0 a370,370 0 1,0 740,0 a370,370 0 1,0 -740,0" android:name="fogPaint0" android:fillAlpha="0.35">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="370">
+                    <item android:offset="0" android:color="#80FBCFE8" />
+                    <item android:offset="0.55" android:color="#80FBCFE8" />
+                    <item android:offset="1" android:color="#00CBD5E1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+    <group android:name="fog1" android:translateX="300" android:translateY="120" android:scaleX="1.1" android:scaleY="0.105">
+        <path android:pathData="M-370,0 a370,370 0 1,0 740,0 a370,370 0 1,0 -740,0" android:name="fogPaint1" android:fillAlpha="0.35">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="370">
+                    <item android:offset="0" android:color="#78FED7AA" />
+                    <item android:offset="0.55" android:color="#78FED7AA" />
+                    <item android:offset="1" android:color="#00CBD5E1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+    <group android:name="fog2" android:translateX="300" android:translateY="260" android:scaleX="1.1" android:scaleY="0.085">
+        <path android:pathData="M-370,0 a370,370 0 1,0 740,0 a370,370 0 1,0 -740,0" android:name="fogPaint2" android:fillAlpha="0.35">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="0" android:centerY="0" android:gradientRadius="370">
+                    <item android:offset="0" android:color="#70E2E8F0" />
+                    <item android:offset="0.55" android:color="#70E2E8F0" />
+                    <item android:offset="1" android:color="#00CBD5E1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#24000000" />
+                <item android:offset="0.5" android:color="#33000000" />
+                <item android:offset="1" android:color="#75000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
