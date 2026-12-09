@@ -3,7 +3,6 @@ package dev.axels.tzclock
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -11,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import dev.axels.tzclock.data.FeatureRules
+import dev.axels.tzclock.data.WeatherHttpFailure
 import dev.axels.tzclock.data.WeatherRepository
 import dev.axels.tzclock.ui.UiChrome
 import kotlinx.coroutines.Dispatchers
@@ -60,12 +60,12 @@ class UpdateCenterActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
         }
         val open = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = "Open release"
+            text = "Open releases page"
             isAllCaps = false
-            visibility = View.GONE
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
                 topMargin = dp(8)
             }
+            setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }
         }
         content.addView(status)
         content.addView(check)
@@ -79,7 +79,8 @@ class UpdateCenterActivity : AppCompatActivity() {
 
         check.setOnClickListener {
             check.isEnabled = false
-            open.visibility = View.GONE
+            open.text = "Open releases page"
+            open.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }
             status.text = "Checking…"
             lifecycleScope.launch {
                 val result = withContext(Dispatchers.IO) {
@@ -99,16 +100,27 @@ class UpdateCenterActivity : AppCompatActivity() {
                     status.text = (if (newer) "Update available: $tag" else "No newer stable version. Latest: $tag") +
                         "\nChecked: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date())}\n\n" +
                         release.optString("body").take(20000)
-                    open.visibility = View.VISIBLE
+                    open.text = "Open release $tag"
                     open.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                 }, { error ->
-                    status.text = if (error.message == "HTTP 404") {
-                        "No published stable release is available."
-                    } else {
-                        "Could not check GitHub. You may be offline or rate limited. Try again later."
-                    }
+                    status.text = errorMessage(error)
                 })
             }
+        }
+    }
+
+    companion object {
+        private const val RELEASES_URL = "https://github.com/axelsarassamit/tzclock-widget/releases"
+
+        internal fun errorMessage(error: Throwable): String = when {
+            error is WeatherHttpFailure && error.status == 404 ->
+                "No published public release is available (HTTP 404). The repository may be private or have no stable release yet."
+            error is WeatherHttpFailure && (error.status == 403 || error.status == 429) ->
+                "GitHub rate limit reached (HTTP ${error.status}). Try again later or open the releases page."
+            error is WeatherHttpFailure ->
+                "GitHub returned HTTP ${error.status}. Try again later or open the releases page."
+            else ->
+                "Could not reach GitHub. Check your internet connection and try again."
         }
     }
 }

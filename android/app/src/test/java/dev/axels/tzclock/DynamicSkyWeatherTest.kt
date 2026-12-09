@@ -101,4 +101,24 @@ class DynamicSkyWeatherTest {
         assertEquals(items.toSet(), completed.toSet())
         assertTrue("Expected parallel execution (peak >= 2), got ${peakActive.get()}", peakActive.get() >= 2)
     }
+
+    @Test fun updateCenterErrorMessagesDistinguishHttpStatusCodes() {
+        val msg404 = UpdateCenterActivity.errorMessage(WeatherHttpFailure(404))
+        assertTrue(msg404.contains("HTTP 404"))
+        assertTrue(msg404.contains("private", ignoreCase = true))
+
+        val msg403 = UpdateCenterActivity.errorMessage(WeatherHttpFailure(403))
+        assertTrue(msg403.contains("HTTP 403"))
+        assertTrue(msg403.contains("rate limit", ignoreCase = true))
+
+        val msg429 = UpdateCenterActivity.errorMessage(WeatherHttpFailure(429))
+        assertTrue(msg429.contains("HTTP 429"))
+        assertTrue(msg429.contains("rate limit", ignoreCase = true))
+
+        val msg502 = UpdateCenterActivity.errorMessage(WeatherHttpFailure(502))
+        assertTrue(msg502.contains("HTTP 502"))
+
+        val msgOffline = UpdateCenterActivity.errorMessage(java.io.IOException("offline"))
+        assertTrue(msgOffline.contains("internet connection", ignoreCase = true))
+    }
 }
