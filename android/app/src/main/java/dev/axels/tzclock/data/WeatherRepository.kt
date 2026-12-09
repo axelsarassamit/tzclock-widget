@@ -27,7 +27,8 @@ class WeatherRepository(
         val now = clock()
         val existing = cached(place.key)
         // Legacy forecast data must not suppress the first NOAA lookup after upgrade.
-        if (!force && existing != null && existing.provider != "legacy" && now - existing.fetched in 0..899_999) return
+        // 9-minute reuse ensures 15-minute WorkManager ticks with slight early jitter still refresh.
+        if (!force && existing != null && existing.provider != "legacy" && now - existing.fetched in 0..540_000) return
         val coordinates = WeatherCities.resolveCoordinates(context, place) ?: return
         val (latitude, longitude) = coordinates
         require(latitude.isFinite() && longitude.isFinite() && latitude in -90.0..90.0 && longitude in -180.0..180.0)
@@ -60,15 +61,19 @@ class WeatherRepository(
         }
         if (observation != null) {
             val checked = clock()
-            save(
-                place.key,
-                Weather(
-                    observation.celsius, observation.code, SolarDaylight.isDay(latitude, longitude, checked), checked,
-                    "noaa", observation.observedAt, observation.stationId, observation.stationName,
-                    observation.distanceKm, observation.description,
-                ),
-            )
-            return
+            val distantAndAged = observation.distanceKm > 25.0 && checked - observation.observedAt > 45 * 60_000L
+            if (!distantAndAged) {
+                save(
+                    place.key,
+                    Weather(
+                        observation.celsius, observation.code, SolarDaylight.isDay(latitude, longitude, checked), checked,
+                        "noaa", observation.observedAt, observation.stationId, observation.stationName,
+                        observation.distanceKm, observation.description,
+                    ),
+                )
+                return
+            }
+            reason = "Nearest NOAA station too distant and aged"
         }
         // A temporary endpoint outage must not replace a still-fresh observation with a forecast.
         if (existing?.provider == "noaa" && clock() - existing.validAt in -300_000L..NoaaObservations.MAX_AGE) {
@@ -80,7 +85,9 @@ class WeatherRepository(
         }
         val point = String.format(Locale.ROOT, "latitude=%.5f&longitude=%.5f", latitude, longitude)
         val forecast = ForecastParser.parse(
-            JSONObject(fetchText("https://api.open-meteo.com/v1/forecast?$point&current=temperature_2m,weather_code,is_day&timeformat=unixtime")),
+            JSONObject(
+                fetchText("https://api.open-meteo.com/v1/forecast?$point&current=temperature_2m,weather_code,is_day&models=best_match&timeformat=unixtime"),
+            ),
             clock(),
         ) ?: throw IllegalStateException("No current weather available")
         save(place.key, Weather(forecast.celsius, forecast.code, forecast.day, clock(), "open-meteo", forecast.validAt, fallbackReason = reason))

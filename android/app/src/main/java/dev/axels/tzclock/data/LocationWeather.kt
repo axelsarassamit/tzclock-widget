@@ -37,6 +37,34 @@ object LocationWeather {
         return if (place.latitude == null) place.copy(label = ZoneCatalog.shortLabel(zone) + " (timezone)") else place
     }
 
+    /**
+     * Passively refreshes stored coordinates from the freshest OS-cached location
+     * without waking GPS or starting background location tracking.
+     */
+    @SuppressLint("MissingPermission")
+    fun refreshLastKnown(context: Context) {
+        runCatching {
+            val app = context.applicationContext
+            if (!granted(app)) return
+            val locationManager = manager(app)
+            if (!LocationManagerCompat.isLocationEnabled(locationManager)) return
+            val available = locationManager.getProviders(true)
+            val fine = ContextCompat.checkSelfPermission(app, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            val providers = (listOf("fused", LocationManager.NETWORK_PROVIDER) + if (fine) listOf(LocationManager.GPS_PROVIDER) else emptyList())
+                .filter { it in available }
+            val freshest = providers
+                .mapNotNull { runCatching { locationManager.getLastKnownLocation(it) }.getOrNull() }
+                .maxByOrNull { it.time } ?: return
+            val now = System.currentTimeMillis()
+            if (now - freshest.time !in 0..86_400_000L) return
+            val currentCaptured = app.getSharedPreferences("location_weather", Context.MODE_PRIVATE)
+                .getLong("captured", 0L)
+            if (freshest.time > currentCaptured) {
+                store(app, freshest)
+            }
+        }
+    }
+
     private fun store(context: Context, location: Location) {
         if (!location.latitude.isFinite() || !location.longitude.isFinite()) return
         context.getSharedPreferences("location_weather", Context.MODE_PRIVATE).edit()

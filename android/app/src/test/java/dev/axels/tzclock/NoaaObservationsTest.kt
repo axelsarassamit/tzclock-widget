@@ -54,4 +54,20 @@ class NoaaObservationsTest {
         val rows=JSONArray();repeat(400){rows.put(row())}
         assertNull(NoaaObservations.select(rows,0.0,0.0,now))
     }
+    @Test fun fresherStationBeatsOlderCloserStationBeyondThreshold() {
+        // Station A is 11 km away (0.1 deg lon) but 85 min old (17 km penalty -> score 28)
+        // Station B is 16.7 km away (0.15 deg lon) and 5 min old (1 km penalty -> score 17.7)
+        val oldCloser = row(id = "OLD1", lon = 0.1, age = 85 * 60_000L)
+        val freshNearby = row(id = "FRSH", lon = 0.15, age = 5 * 60_000L)
+        val selected = NoaaObservations.select(JSONArray().put(oldCloser).put(freshNearby), 0.0, 0.0, now)!!
+        assertEquals("FRSH", selected.stationId)
+    }
+    @Test fun rawMetarCloudGroupsPopulateConditionWhenCloudsArrayEmpty() {
+        val few = row(id = "FEWS", cloud = null).put("rawOb", "METAR FEWS 090800Z FEW025 30/22 Q1012")
+        val bkn = row(id = "BKNS", cloud = null).put("rawOb", "METAR BKNS 090800Z BKN015 28/24 Q1010")
+        val ovc = row(id = "OVCS", cloud = null).put("rawOb", "METAR OVCS 090800Z FEW010 OVC020 26/24 Q1009")
+        assertEquals(1, NoaaObservations.select(JSONArray().put(few), 0.0, 0.0, now)!!.code)
+        assertEquals("Mostly cloudy", NoaaObservations.select(JSONArray().put(bkn), 0.0, 0.0, now)!!.description)
+        assertEquals("Overcast", NoaaObservations.select(JSONArray().put(ovc), 0.0, 0.0, now)!!.description)
+    }
 }
