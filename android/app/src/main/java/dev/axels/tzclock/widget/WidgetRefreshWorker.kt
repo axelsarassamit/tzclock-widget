@@ -8,6 +8,7 @@ import dev.axels.tzclock.data.*
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
 
@@ -29,6 +30,9 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
             }
         }
 
+        // Passively adopt the freshest OS-cached phone location without waking GPS.
+        LocationWeather.refreshLastKnown(applicationContext)
+
         val zones = ids
             .filter { prefs.options(it).weather || prefs.getStyle(it) == WidgetStyle.WEATHER }
             .flatMap { id ->
@@ -40,15 +44,23 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
             }
             .distinctBy { it.key }
 
+        val anyWeatherFailed = AtomicBoolean(false)
         if (zones.isNotEmpty() && !isStopped) {
             val weather = WeatherRepository(applicationContext)
             val forceWeather = inputData.getBoolean("forceWeather", false)
             refreshPlacesParallel(zones, maxConcurrency = 4, isCancelled = { isStopped }) { place ->
-                runCatching { weather.refresh(place, force = forceWeather) }
+                val result = runCatching { weather.refresh(place, force = forceWeather) }
+                if (result.isFailure) {
+                    anyWeatherFailed.set(true)
+                }
             }
         }
 
         ids.forEach { if (!isStopped) WidgetRenderer.update(applicationContext, it) }
+
+        if (anyWeatherFailed.get() && !isStopped) {
+            scheduleOnlineRetry(applicationContext)
+        }
         return Result.success()
     }
 
@@ -99,12 +111,29 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
                 .getAppWidgetIds(ComponentName(context, Wide4x2Widget::class.java))
             if (ids.isEmpty()) {
                 WorkManager.getInstance(context).cancelUniqueWork("widget-content")
+                WorkManager.getInstance(context).cancelUniqueWork("widget-weather-online")
                 return
             }
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 "widget-content",
-                ExistingPeriodicWorkPolicy.KEEP,
-                PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES).build(),
+                ExistingPeriodicWorkPolicy.UPDATE,
+                PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+                    .build(),
+            )
+        }
+
+        private fun scheduleOnlineRetry(context: Context) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "widget-weather-online",
+                ExistingWorkPolicy.KEEP,
+                OneTimeWorkRequestBuilder<WidgetRefreshWorker>()
+                    .setConstraints(constraints)
+                    .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+                    .build(),
             )
         }
 
