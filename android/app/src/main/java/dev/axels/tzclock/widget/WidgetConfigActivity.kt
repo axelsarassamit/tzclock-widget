@@ -22,6 +22,7 @@ import android.Manifest
 import androidx.activity.result.contract.ActivityResultContracts
 import dev.axels.tzclock.data.LocationWeather
 import dev.axels.tzclock.data.WeatherRepository
+import dev.axels.tzclock.data.WeatherSettings
 import dev.axels.tzclock.data.ClockAppearance
 import dev.axels.tzclock.data.WidgetOptions
 import dev.axels.tzclock.data.PhotoAlbums
@@ -64,6 +65,10 @@ class WidgetConfigActivity : AppCompatActivity() {
         set(value) { field=value; refreshPreview() }
     private lateinit var locationValue: TextView
     private lateinit var weatherSourceValue: TextView
+    private lateinit var weatherProviderValue: TextView
+    private lateinit var weatherApiKeyValue: TextView
+    private var stagedWeatherProvider: String = "auto"
+    private var stagedWeatherApiKey: String = ""
     private val locationPermission=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { updateLocationWeather() }
     private lateinit var albumValue: TextView
     companion object { const val EXTRA_GOOGLE_ALBUM_URL="dev.axels.tzclock.GOOGLE_ALBUM_URL" }
@@ -88,9 +93,13 @@ class WidgetConfigActivity : AppCompatActivity() {
         for (i in 0..4) stagedZones[i] = prefs.getSlot(widgetId, i)
         stagedStyle = prefs.getStyle(widgetId)
         options = prefs.options(widgetId)
+        stagedWeatherProvider = WeatherSettings.provider(this)
+        stagedWeatherApiKey = WeatherSettings.weatherApiKey(this)
         savedInstanceState?.let { state ->
             for (slot in 0..4) stagedZones[slot] = state.getString("zone$slot")
             stagedStyle = WidgetStyle.byId(state.getString("style"))
+            stagedWeatherProvider = WeatherSettings.normalizeProvider(state.getString("weatherProvider"))
+            stagedWeatherApiKey = state.getString("weatherApiKey", stagedWeatherApiKey)
             options = WidgetOptions(state.getString("date", "weekdayDate"), state.getBoolean("showDate", true),
                 state.getBoolean("weather"), state.getString("unit", "C"),
                 state.getStringArrayList("photos") ?: emptyList(), state.getBoolean("rotate", true),
@@ -293,6 +302,8 @@ class WidgetConfigActivity : AppCompatActivity() {
         outState.putLong("interval", options.rotationMinutes); outState.putInt("dim", options.dim); outState.putBoolean("blur", options.blur); outState.putBoolean("24h", options.use24Hour)
         outState.putString("googleAlbum",options.googleAlbumUrl);outState.putBoolean("albumWifi",options.albumWifiOnly)
         outState.putString("mainWeather",options.mainWeatherDisplay);outState.putString("mainFont",options.mainClockFont);outState.putString("mainSize",options.mainClockSize)
+        outState.putString("weatherProvider", stagedWeatherProvider)
+        outState.putString("weatherApiKey", stagedWeatherApiKey)
     }
 
     private fun toggle(label: String, checked: Boolean, changed: (Boolean) -> Unit) {
@@ -351,12 +362,29 @@ class WidgetConfigActivity : AppCompatActivity() {
         toggle("Use Fahrenheit", options.unit == "F") { options = options.copy(unit = if (it) "F" else "C") }
         weatherSourceValue=value("Weather source: checking cached data").apply {textSize=11f;maxLines=4;ellipsize=null;setPadding(0,dp(4),0,dp(12))}
         rows.addView(weatherSourceValue)
+        weatherProviderValue = value(WeatherSettings.labelFor(stagedWeatherProvider))
+        row("Weather provider", weatherProviderValue, {
+            val currentIdx = WeatherSettings.providerIds.indexOf(stagedWeatherProvider).coerceAtLeast(0)
+            choose("Weather provider", WeatherSettings.providerLabels, currentIdx) { index ->
+                stagedWeatherProvider = WeatherSettings.providerIds[index]
+                weatherProviderValue.text = WeatherSettings.providerLabels[index]
+            }
+        })
+        weatherApiKeyValue = value(weatherApiKeySummary())
+        row("WeatherAPI.com key (optional)", weatherApiKeyValue, { editWeatherApiKey() }, {
+            stagedWeatherApiKey = ""
+            if (stagedWeatherProvider == "weatherapi") {
+                stagedWeatherProvider = "auto"
+                weatherProviderValue.text = WeatherSettings.labelFor(stagedWeatherProvider)
+            }
+            weatherApiKeyValue.text = weatherApiKeySummary()
+        })
         locationValue=value(if(LocationWeather.granted(this)) "Update phone location" else "Enable phone location")
         row("Automatic/local weather",locationValue,{
             if(LocationWeather.granted(this)) updateLocationWeather()
             else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION))
         })
-        rows.addView(value("Automatic uses your phone location when enabled. Selected timezones use their city. NOAA receives an area around the location; Open-Meteo receives coordinates only for forecast fallback.").apply {textSize=11f;maxLines=5})
+        rows.addView(value("Auto (Hyper-local) queries your exact phone GPS via Open-Meteo best_match / MET Norway (Yr.no), preferring nearby NOAA stations within 10 km, or WeatherAPI.com if an optional key is provided.").apply {textSize=11f;maxLines=5})
         albumValue=value(albumSummary())
         row("Google Photos shared album",albumValue,{ editGoogleAlbum() },{
             options=options.copy(googleAlbumUrl="");albumValue.text=albumSummary()
@@ -394,6 +422,41 @@ class WidgetConfigActivity : AppCompatActivity() {
                 override fun onStopTrackingTouch(bar: SeekBar?) {}
             })
         })
+    }
+
+    private fun weatherApiKeySummary(): String =
+        if (stagedWeatherApiKey.isBlank()) "Optional · 100k free calls/mo at weatherapi.com"
+        else "Configured (••••${stagedWeatherApiKey.takeLast(4)})"
+
+    private fun editWeatherApiKey() {
+        val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val input = EditText(this).apply {
+            hint = "Paste WeatherAPI.com key"
+            setText(stagedWeatherApiKey)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine(true)
+        }
+        form.addView(input)
+        form.addView(
+            value("Free personal keys at weatherapi.com blend nearby stations and radar at your exact GPS coordinates.").apply {
+                textSize = 12f
+                maxLines = 4
+                setPadding(0, dp(12), 0, dp(8))
+            },
+        )
+        AlertDialog.Builder(this)
+            .setTitle("WeatherAPI.com API key")
+            .setView(form)
+            .setPositiveButton("Save key") { _, _ ->
+                stagedWeatherApiKey = input.text.toString().trim()
+                if (stagedWeatherApiKey.isNotEmpty() && stagedWeatherProvider == "auto") {
+                    stagedWeatherProvider = "weatherapi"
+                    weatherProviderValue.text = WeatherSettings.labelFor(stagedWeatherProvider)
+                }
+                weatherApiKeyValue.text = weatherApiKeySummary()
+            }
+            .setNegativeButton(R.string.config_cancel_short, null)
+            .show()
     }
 
     private fun albumSummary(): String {
@@ -458,10 +521,12 @@ class WidgetConfigActivity : AppCompatActivity() {
         prefs.setOptions(widgetId, options)
         prefs.setStyle(widgetId, stagedStyle)
         for (slot in 0..4) prefs.setSlot(widgetId, slot, stagedZones[slot])
+        WeatherSettings.setProvider(this, stagedWeatherProvider)
+        WeatherSettings.setWeatherApiKey(this, stagedWeatherApiKey)
         findViewById<MaterialButton>(R.id.configSave).isEnabled = false
         lifecycleScope.launch {
             withContext(Dispatchers.IO) { WidgetRenderer.update(applicationContext, widgetId) }
-            WidgetRefreshWorker.now(applicationContext)
+            WidgetRefreshWorker.now(applicationContext, forceWeather = true)
             setResult(RESULT_OK, android.content.Intent().putExtra(
                 AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId
             ))

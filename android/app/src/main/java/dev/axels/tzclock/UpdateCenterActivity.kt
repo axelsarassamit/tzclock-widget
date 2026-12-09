@@ -125,7 +125,7 @@ class UpdateCenterActivity : AppCompatActivity() {
         content.addView(checkButton)
         content.addView(openButton)
         content.addView(TextView(this).apply {
-            text = "Updates download directly from verified GitHub releases and are verified by Android against the original publisher signature to preserve your widgets and settings.\n\nWeather observations: NOAA Aviation Weather Center\nForecast fallback: Open-Meteo.com"
+            text = "Updates download directly from verified GitHub releases and are verified by Android against the original publisher signature to preserve your widgets and settings.\n\nWeather: NOAA Aviation Weather Center · Open-Meteo.com · MET Norway (Yr.no) · WeatherAPI.com (optional)"
             textSize = 11f
             setTextColor(getColor(R.color.text_muted))
             setPadding(0, dp(20), 0, 0)
