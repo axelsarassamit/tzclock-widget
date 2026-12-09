@@ -2,6 +2,10 @@
 
 All notable changes to TZClock are documented here, with full per-release notes in [docs/releases/](docs/releases/).
 
+## [v1.8.2](docs/releases/v1.8.2.md) — 2026-12-09
+- **Hyper-Local Exact-GPS Weather**: Default **Auto (Hyper-local)** mode prioritizes exact GPS coordinates via Open-Meteo `best_match` and MET Norway / Yr.no (`Locationforecast 2.0`), using NOAA airport stations only when ≤ 10 km away and ≤ 30 min old.
+- **Selectable Providers & Optional WeatherAPI.com Key**: Added **Weather provider** selector and optional **WeatherAPI.com** API key support in widget settings.
+
 ## [v1.8.1](docs/releases/v1.8.1.md) — 2026-12-09
 - **One-Tap In-App Updates**: Automatic update check on open, HTTPS APK download with progress, SHA-256 & package verification, and direct Android installer handoff via `FileProvider`.
 - **More Accurate Weather**: Freshness-weighted NOAA station ranking, raw METAR cloud-group parsing, and automatic Open-Meteo `best_match` fallback when the nearest station is >25 km away and >45 minutes old.
