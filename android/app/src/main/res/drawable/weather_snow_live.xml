@@ -431,6 +431,36 @@
                     </set>
                 </aapt:attr>
             </target>
+            <target android:name="flake28">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="5600" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="224" />
+                                <keyframe android:fraction="0.26875" android:value="310" />
+                                <keyframe android:fraction="0.26885" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="224" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="6.799999999999983" android:valueTo="30.799999999999983" android:valueType="floatType" android:duration="2800" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
+            <target android:name="flake29">
+                <aapt:attr name="android:animation">
+                    <set android:ordering="together">
+                        <objectAnimator android:duration="6300" android:repeatCount="-1" android:repeatMode="restart" android:startOffset="0" android:interpolator="@android:interpolator/linear">
+                            <propertyValuesHolder android:propertyName="translateY" android:valueType="floatType">
+                                <keyframe android:fraction="0" android:value="7" />
+                                <keyframe android:fraction="0.946875" android:value="310" />
+                                <keyframe android:fraction="0.946975" android:value="-10" />
+                                <keyframe android:fraction="1" android:value="7" />
+                            </propertyValuesHolder>
+                        </objectAnimator>
+                        <objectAnimator android:propertyName="translateX" android:valueFrom="37.400000000000034" android:valueTo="61.400000000000034" android:valueType="floatType" android:duration="3150" android:repeatCount="-1" android:repeatMode="reverse" android:startOffset="0" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                    </set>
+                </aapt:attr>
+            </target>
         </animated-vector>
     </transition>
 </animated-selector>

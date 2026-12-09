@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vector xmlns:aapt="http://schemas.android.com/aapt" xmlns:android="http://schemas.android.com/apk/res/android" android:width="600dp" android:height="300dp" android:viewportWidth="600" android:viewportHeight="300">
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="189" android:startY="-88" android:endX="411" android:endY="388">
+                <item android:offset="0" android:color="#070C18" />
+                <item android:offset="0.52" android:color="#121C30" />
+                <item android:offset="1" android:color="#1E2C45" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M390,48 a130,130 0 1,0 260,0 a130,130 0 1,0 -260,0" android:name="moonWash">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="520" android:centerY="48" android:gradientRadius="130">
+                <item android:offset="0" android:color="#24BAE6FD" />
+                <item android:offset="1" android:color="#00121C30" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:name="cloud0" android:translateX="-62.72" android:translateY="-16" android:scaleX="1.1636363636363636" android:scaleY="1.1636363636363636">
+        <path android:pathData="M46 76h126c17.7 0 32-13.4 32-30 0-15.4-12.3-28.1-28-29.8C171.2 6.8 158.6 0 144 0c-16.8 0-31.3 9.7-37.9 23.8C101.4 20.8 95.8 19 89.8 19c-14.2 0-26 10.3-28.4 23.8C44.4 44.3 31 57.5 31 73.5c0 .9 0 1.7.1 2.5H46z" android:fillColor="#94A3B8" android:fillAlpha="0.24" />
+    </group>
+    <group android:name="cloud1" android:translateX="384.0" android:translateY="16" android:scaleX="1.0909090909090908" android:scaleY="1.0909090909090908">
+        <path android:pathData="M46 76h126c17.7 0 32-13.4 32-30 0-15.4-12.3-28.1-28-29.8C171.2 6.8 158.6 0 144 0c-16.8 0-31.3 9.7-37.9 23.8C101.4 20.8 95.8 19 89.8 19c-14.2 0-26 10.3-28.4 23.8C44.4 44.3 31 57.5 31 73.5c0 .9 0 1.7.1 2.5H46z" android:fillColor="#64748B" android:fillAlpha="0.26" />
+    </group>
+    <group android:name="cloud2" android:translateX="123.12" android:translateY="56" android:scaleX="1.018181818181818" android:scaleY="1.018181818181818">
+        <path android:pathData="M46 76h126c17.7 0 32-13.4 32-30 0-15.4-12.3-28.1-28-29.8C171.2 6.8 158.6 0 144 0c-16.8 0-31.3 9.7-37.9 23.8C101.4 20.8 95.8 19 89.8 19c-14.2 0-26 10.3-28.4 23.8C44.4 44.3 31 57.5 31 73.5c0 .9 0 1.7.1 2.5H46z" android:fillColor="#CBD5E1" android:fillAlpha="0.16" />
+    </group>
+    <path android:pathData="M0,0 H600 V300 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
+                <item android:offset="0" android:color="#24000000" />
+                <item android:offset="0.5" android:color="#33000000" />
+                <item android:offset="1" android:color="#75000000" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

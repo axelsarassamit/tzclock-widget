@@ -283,16 +283,16 @@ class WidgetConfigActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    override fun onSaveInstanceState(state: Bundle) {
-        super.onSaveInstanceState(state)
-        for (slot in 0..4) state.putString("zone$slot", stagedZones[slot])
-        state.putString("style", stagedStyle.id)
-        state.putString("date", options.dateFormat); state.putBoolean("showDate", options.showDate)
-        state.putBoolean("weather", options.weather); state.putString("unit", options.unit)
-        state.putStringArrayList("photos", ArrayList(options.photos)); state.putBoolean("rotate", options.rotate)
-        state.putLong("interval", options.rotationMinutes); state.putInt("dim", options.dim); state.putBoolean("blur", options.blur); state.putBoolean("24h", options.use24Hour)
-        state.putString("googleAlbum",options.googleAlbumUrl);state.putBoolean("albumWifi",options.albumWifiOnly)
-        state.putString("mainWeather",options.mainWeatherDisplay);state.putString("mainFont",options.mainClockFont);state.putString("mainSize",options.mainClockSize)
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        for (slot in 0..4) outState.putString("zone$slot", stagedZones[slot])
+        outState.putString("style", stagedStyle.id)
+        outState.putString("date", options.dateFormat); outState.putBoolean("showDate", options.showDate)
+        outState.putBoolean("weather", options.weather); outState.putString("unit", options.unit)
+        outState.putStringArrayList("photos", ArrayList(options.photos)); outState.putBoolean("rotate", options.rotate)
+        outState.putLong("interval", options.rotationMinutes); outState.putInt("dim", options.dim); outState.putBoolean("blur", options.blur); outState.putBoolean("24h", options.use24Hour)
+        outState.putString("googleAlbum",options.googleAlbumUrl);outState.putBoolean("albumWifi",options.albumWifiOnly)
+        outState.putString("mainWeather",options.mainWeatherDisplay);outState.putString("mainFont",options.mainClockFont);outState.putString("mainSize",options.mainClockSize)
     }
 
     private fun toggle(label: String, checked: Boolean, changed: (Boolean) -> Unit) {
@@ -431,7 +431,10 @@ class WidgetConfigActivity : AppCompatActivity() {
             if(::weatherSourceValue.isInitialized) {
                 val zone=stagedZones[0] ?: ZoneId.systemDefault().id
                 val place=LocationWeather.mainPlace(this@WidgetConfigActivity,zone,stagedZones[0]==null)
-                weatherSourceValue.text=WeatherRepository(applicationContext).cached(place.key)?.sourceSummary() ?: "Weather source: waiting for current data"
+                val cached=WeatherRepository(applicationContext).cached(place.key)
+                val phase=WidgetRenderer.resolveSkyPhase(this@WidgetConfigActivity,place,cached)
+                val sky=phase?.let { "${it.label} sky · " }.orEmpty()
+                weatherSourceValue.text=sky+(cached?.sourceSummary() ?: "Weather source: waiting for current data")
             }
             previewHost.removeAllViews()
             previewHost.addView(views.apply(applicationContext,previewHost),FrameLayout.LayoutParams(-1,-1))

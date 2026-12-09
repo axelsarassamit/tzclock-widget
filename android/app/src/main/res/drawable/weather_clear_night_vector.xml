@@ -17,9 +17,9 @@
             </gradient>
         </aapt:attr>
     </path>
-    <path android:pathData="M518,36 a42,42 0 1,0 84,0 a42,42 0 1,0 -84,0" android:name="moonGlow">
+    <path android:pathData="M516,36 a44,44 0 1,0 88,0 a44,44 0 1,0 -88,0" android:name="moonGlow">
         <aapt:attr name="android:fillColor">
-            <gradient android:type="radial" android:centerX="560" android:centerY="36" android:gradientRadius="42">
+            <gradient android:type="radial" android:centerX="560" android:centerY="36" android:gradientRadius="44">
                 <item android:offset="0" android:color="#44BAE6FD" />
                 <item android:offset="1" android:color="#00BAE6FD" />
             </gradient>
@@ -100,12 +100,18 @@
     <group android:name="star23" android:translateX="85.19999999999993" android:translateY="125.09999999999997" android:scaleX="0.85" android:scaleY="0.85">
         <path android:pathData="M-1.65,0 a1.65,1.65 0 1,0 3.3,0 a1.65,1.65 0 1,0 -3.3,0" android:name="starDot23" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
     </group>
+    <group android:name="star24" android:translateX="129.59999999999997" android:translateY="115.19999999999993" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-0.75,0 a0.75,0.75 0 1,0 1.5,0 a0.75,0.75 0 1,0 -1.5,0" android:name="starDot24" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
+    <group android:name="star25" android:translateX="81.0" android:translateY="152.09999999999997" android:scaleX="0.85" android:scaleY="0.85">
+        <path android:pathData="M-1.2,0 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" android:name="starDot25" android:fillColor="#FFFFFF" android:fillAlpha="0.25" />
+    </group>
     <path android:pathData="M0,0 H600 V300 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
-                <item android:offset="0" android:color="#26000000" />
+                <item android:offset="0" android:color="#24000000" />
                 <item android:offset="0.5" android:color="#33000000" />
-                <item android:offset="1" android:color="#73000000" />
+                <item android:offset="1" android:color="#75000000" />
             </gradient>
         </aapt:attr>
     </path>

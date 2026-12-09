@@ -1,36 +1,92 @@
 package dev.axels.tzclock
 
-import android.os.Bundle
 import android.content.Intent
 import android.net.Uri
-import android.widget.*
+import android.os.Bundle
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
 import dev.axels.tzclock.data.FeatureRules
 import dev.axels.tzclock.data.WeatherRepository
-import kotlinx.coroutines.*
+import dev.axels.tzclock.ui.UiChrome
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class UpdateCenterActivity : AppCompatActivity() {
 
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32, 32, 32, 32) }
-        setContentView(ScrollView(this).apply { addView(content) })
-        content.addView(TextView(this).apply { text = "Update Center"; textSize = 26f })
-        content.addView(TextView(this).apply { text = "TZClock ${BuildConfig.VERSION_NAME} · build ${BuildConfig.VERSION_CODE}\ndev.axels.tzclock" })
-        val status = TextView(this).apply { text = "Check published releases on GitHub."; setPadding(0, 24, 0, 24) }
-        val check = Button(this).apply { text = "Check GitHub" }
-        val open = Button(this).apply { text = "Open release"; visibility = android.view.View.GONE }
-        content.addView(status); content.addView(check); content.addView(open)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val density = resources.displayMetrics.density
+        fun dp(v: Int) = (v * density).toInt()
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(24))
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            setBackgroundColor(getColor(R.color.screen_bg))
+            addView(content)
+        }
+        setContentView(scroll)
+        UiChrome.applyInsets(scroll)
+
         content.addView(TextView(this).apply {
-            text = "Only published stable releases are checked. Install updates signed by the original publisher to preserve your widgets and settings. Android verifies upgrade signatures.\n\nWeather data: Open-Meteo.com"
+            text = "Update Center"
+            textSize = 25f
+            setTextColor(getColor(R.color.text_primary))
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
         })
+        content.addView(TextView(this).apply {
+            text = "TZClock ${BuildConfig.VERSION_NAME} · build ${BuildConfig.VERSION_CODE}\n${BuildConfig.APPLICATION_ID}"
+            textSize = 12f
+            setTextColor(getColor(R.color.accent))
+            setPadding(0, dp(6), 0, dp(16))
+        })
+        val status = TextView(this).apply {
+            text = "Check published stable releases on GitHub."
+            textSize = 13f
+            setTextColor(getColor(R.color.text_muted))
+            setPadding(0, dp(8), 0, dp(16))
+        }
+        val check = MaterialButton(this).apply {
+            text = "Check GitHub"
+            isAllCaps = false
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
+        }
+        val open = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = "Open release"
+            isAllCaps = false
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)).apply {
+                topMargin = dp(8)
+            }
+        }
+        content.addView(status)
+        content.addView(check)
+        content.addView(open)
+        content.addView(TextView(this).apply {
+            text = "Only published stable releases are checked. Install updates signed by the original publisher to preserve your widgets and settings. Android verifies upgrade signatures.\n\nWeather observations: NOAA Aviation Weather Center\nForecast fallback: Open-Meteo.com"
+            textSize = 11f
+            setTextColor(getColor(R.color.text_muted))
+            setPadding(0, dp(20), 0, 0)
+        })
+
         check.setOnClickListener {
-            check.isEnabled = false; open.visibility = android.view.View.GONE; status.text = "Checking…"
+            check.isEnabled = false
+            open.visibility = View.GONE
+            status.text = "Checking…"
             lifecycleScope.launch {
-                val result = withContext(Dispatchers.IO) { runCatching {
-                    WeatherRepository.getJson("https://api.github.com/repos/axelsarassamit/tzclock-widget/releases/latest")
-                } }
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        WeatherRepository.getJson("https://api.github.com/repos/axelsarassamit/tzclock-widget/releases/latest")
+                    }
+                }
                 check.isEnabled = true
                 result.fold({ release ->
                     val tag = release.getString("tag_name")
@@ -41,11 +97,16 @@ class UpdateCenterActivity : AppCompatActivity() {
                     }
                     val newer = FeatureRules.newer(tag, BuildConfig.VERSION_NAME)
                     status.text = (if (newer) "Update available: $tag" else "No newer stable version. Latest: $tag") +
-                        "\nChecked: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date())}\n\n" + release.optString("body").take(20000)
-                    open.visibility = android.view.View.VISIBLE
+                        "\nChecked: ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date())}\n\n" +
+                        release.optString("body").take(20000)
+                    open.visibility = View.VISIBLE
                     open.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
                 }, { error ->
-                    status.text = if (error.message == "HTTP 404") "No published stable release is available." else "Could not check GitHub. You may be offline or rate limited. Try again later."
+                    status.text = if (error.message == "HTTP 404") {
+                        "No published stable release is available."
+                    } else {
+                        "Could not check GitHub. You may be offline or rate limited. Try again later."
+                    }
                 })
             }
         }

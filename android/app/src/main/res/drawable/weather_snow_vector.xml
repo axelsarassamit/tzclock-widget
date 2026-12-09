@@ -96,12 +96,18 @@
     <group android:name="flake27" android:translateX="22.200000000000017" android:translateY="141">
         <path android:pathData="M-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" android:fillColor="#FFFFFF" android:fillAlpha="0.8700000000000001" />
     </group>
+    <group android:name="flake28" android:translateX="16.799999999999983" android:translateY="224">
+        <path android:pathData="M-1.5,0 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" android:fillColor="#FFFFFF" android:fillAlpha="0.45" />
+    </group>
+    <group android:name="flake29" android:translateX="47.400000000000034" android:translateY="7">
+        <path android:pathData="M-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" android:fillColor="#FFFFFF" android:fillAlpha="0.5900000000000001" />
+    </group>
     <path android:pathData="M0,0 H600 V300 H0 Z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="300">
-                <item android:offset="0" android:color="#26000000" />
+                <item android:offset="0" android:color="#24000000" />
                 <item android:offset="0.5" android:color="#33000000" />
-                <item android:offset="1" android:color="#73000000" />
+                <item android:offset="1" android:color="#75000000" />
             </gradient>
         </aapt:attr>
     </path>
