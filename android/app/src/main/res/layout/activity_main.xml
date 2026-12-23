@@ -51,6 +51,15 @@
             </LinearLayout>
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/updateBanner"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:textAllCaps="false"
+            android:visibility="gone" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -133,7 +142,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Optional: NOAA receives an area around your location. Open-Meteo receives coordinates for forecast fallback. Selected timezones use their city."
+            android:text="Optional: exact GPS is used for Open-Meteo best_match / MET Norway (or optional WeatherAPI.com) and nearby NOAA stations. Selected timezones use their city."
             android:textSize="10sp"
             android:textColor="@color/text_muted" />
 

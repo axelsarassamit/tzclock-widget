@@ -28,8 +28,8 @@ data class Weather(
                 val distance = distanceKm?.let { if (it < 1) "<1 km away" else "${it.roundToInt()} km away" }.orEmpty()
                 "NOAA observation · $name ($stationId) · $distance · $age" + (if (fallbackReason != null) " · cached" else "")
             }
-            "open-meteo" -> "Open-Meteo best_match · exact GPS · $age" + (fallbackReason?.let { " · $it" } ?: "")
-            "met-no" -> "MET Norway (Yr.no) · exact GPS · $age" + (fallbackReason?.let { " · $it" } ?: "")
+            "open-meteo" -> "Open-Meteo best_match forecast · exact GPS · $age" + (fallbackReason?.let { " · $it" } ?: "")
+            "met-no" -> "MET Norway (Yr.no) forecast · exact GPS · $age" + (fallbackReason?.let { " · $it" } ?: "")
             "weatherapi" -> "WeatherAPI · ${stationName ?: "exact GPS"} · $age" + (fallbackReason?.let { " · $it" } ?: "")
             else -> "Previous forecast cache · refreshing source"
         }
@@ -63,7 +63,8 @@ object WeatherCache {
         fun optional(key: String) = if (json.isNull(key)) null else json.optString(key).takeIf { it.isNotBlank() && it != "null" }
         val station = optional("station")
         val distance = if (json.isNull("distance")) null else json.getDouble("distance")
-        if (provider != "legacy") require(now - valid in -300_000L..NoaaObservations.MAX_AGE)
+        val minDelta = if (provider == "met-no") -3_600_000L else -300_000L
+        if (provider != "legacy") require(now - valid in minDelta..NoaaObservations.MAX_AGE)
         if (provider == "noaa") {
             require(station?.matches(Regex("[A-Z0-9]{4}")) == true)
             require(distance != null && distance.isFinite() && distance in 0.0..NoaaObservations.MAX_DISTANCE_KM)

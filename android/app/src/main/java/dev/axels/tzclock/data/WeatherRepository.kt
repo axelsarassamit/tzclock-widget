@@ -24,49 +24,113 @@ class WeatherRepository(
         synchronized(locks[place.key.hashCode() and 31]) { refreshLocked(place, force) }
     }
 
-    private fun refreshLocked(place: WeatherPlace, force: Boolean) {
+    /**
+     * Refreshes weather and returns true if fresh live data was fetched (or a still-valid
+     * cache entry was reused), or false if live endpoints failed and only stale fallback was kept.
+     */
+    internal fun refreshWithLiveStatus(place: WeatherPlace, force: Boolean = false): Boolean {
+        return synchronized(locks[place.key.hashCode() and 31]) { refreshLocked(place, force) }
+    }
+
+    private fun refreshLocked(place: WeatherPlace, force: Boolean): Boolean {
         val now = clock()
         val existing = cached(place.key)
         // 9-minute reuse ensures 15-minute WorkManager ticks with slight early jitter still refresh.
-        if (!force && existing != null && existing.provider != "legacy" && now - existing.fetched in 0..540_000) return
-        val coordinates = WeatherCities.resolveCoordinates(context, place) ?: return
+        if (!force && existing != null && existing.provider != "legacy" && now - existing.fetched in 0..540_000) {
+            return true
+        }
+        val coordinates = WeatherCities.resolveCoordinates(context, place) ?: return true
         val (latitude, longitude) = coordinates
         require(latitude.isFinite() && longitude.isFinite() && latitude in -90.0..90.0 && longitude in -180.0..180.0)
 
         val selectedProvider = WeatherSettings.provider(context)
         val apiKey = WeatherSettings.weatherApiKey(context)
 
+        var usedFallbackCacheOnly = false
         val result: Weather? = when (selectedProvider) {
             "open-meteo" -> {
-                tryOpenMeteo(latitude, longitude, null)
+                tryOpenMeteo(latitude, longitude, null)?.first
                     ?: tryMetNorway(latitude, longitude, "Open-Meteo unavailable")
             }
             "met-no" -> {
                 tryMetNorway(latitude, longitude, null)
-                    ?: tryOpenMeteo(latitude, longitude, "MET Norway unavailable")
+                    ?: tryOpenMeteo(latitude, longitude, "MET Norway unavailable")?.first
             }
             "weatherapi" -> {
                 tryWeatherApi(latitude, longitude, apiKey)
-                    ?: tryOpenMeteo(latitude, longitude, if (apiKey.isBlank()) "WeatherAPI key missing" else "WeatherAPI unavailable")
+                    ?: tryOpenMeteo(latitude, longitude, if (apiKey.isBlank()) "WeatherAPI key missing" else "WeatherAPI unavailable")?.first
                     ?: tryMetNorway(latitude, longitude, "Fallback to MET Norway")
             }
             "noaa" -> {
-                val (noaa, reason) = tryNoaa(latitude, longitude, maxDistanceKm = NoaaObservations.MAX_DISTANCE_KM, maxAgeMs = NoaaObservations.MAX_AGE, rejectDistantAged = true)
-                noaa
-                    ?: retainFreshNoaa(existing, latitude, longitude, reason ?: "NOAA unavailable")
-                    ?: tryOpenMeteo(latitude, longitude, reason)
-                    ?: tryMetNorway(latitude, longitude, reason)
+                val noaaAttempt = tryNoaa(latitude, longitude, rejectDistantAged = true)
+                val nearbyNoaa = noaaAttempt.observation?.takeIf {
+                    it.distanceKm <= NoaaObservations.MAX_DISTANCE_KM &&
+                        clock() - it.observedAt <= NoaaObservations.MAX_AGE
+                }
+                if (nearbyNoaa != null) {
+                    noaaToWeather(nearbyNoaa, latitude, longitude)
+                } else {
+                    val retained = retainFreshNoaa(existing, latitude, longitude, noaaAttempt.reason ?: "NOAA unavailable")
+                    if (retained != null) {
+                        usedFallbackCacheOnly = true
+                        retained
+                    } else {
+                        tryOpenMeteo(latitude, longitude, noaaAttempt.reason)?.first
+                            ?: tryMetNorway(latitude, longitude, noaaAttempt.reason)
+                    }
+                }
             }
             else -> { // "auto" (Hyper-local)
                 val apiWeather = if (apiKey.isNotBlank()) tryWeatherApi(latitude, longitude, apiKey) else null
                 if (apiWeather != null) {
                     apiWeather
                 } else {
-                    val (nearbyNoaa, _) = tryNoaa(latitude, longitude, maxDistanceKm = 10.0, maxAgeMs = 30 * 60_000L, rejectDistantAged = false)
-                    nearbyNoaa
-                        ?: tryOpenMeteo(latitude, longitude, null)
-                        ?: tryMetNorway(latitude, longitude, "Open-Meteo unavailable")
-                        ?: retainFreshNoaa(existing, latitude, longitude, "Hyper-local endpoints unavailable")
+                    val noaaAttempt = tryNoaa(latitude, longitude, rejectDistantAged = false)
+                    val checked = clock()
+                    val closeNoaa = noaaAttempt.observation?.takeIf {
+                        it.distanceKm <= 10.0 && checked - it.observedAt <= 30 * 60_000L
+                    }
+                    if (closeNoaa != null) {
+                        noaaToWeather(closeNoaa, latitude, longitude)
+                    } else {
+                        val retainedCloseNoaa = if (
+                            existing?.provider == "noaa" &&
+                            existing.distanceKm != null && existing.distanceKm <= 10.0 &&
+                            (noaaAttempt.reason?.contains("rate limited") == true || noaaAttempt.reason?.contains("unavailable") == true)
+                        ) {
+                            retainFreshNoaa(existing, latitude, longitude, noaaAttempt.reason)
+                        } else {
+                            null
+                        }
+                        if (retainedCloseNoaa != null) {
+                            usedFallbackCacheOnly = true
+                            retainedCloseNoaa
+                        } else {
+                            val openMeteo = tryOpenMeteo(latitude, longitude, noaaAttempt.reason)
+                            if (openMeteo != null) {
+                                val (omWeather, precipMm) = openMeteo
+                                // Cross-check light model drizzle/showers against a nearby dry NOAA airport observation (<= 25 km, <= 30 min).
+                                val dryObserved = noaaAttempt.observation?.takeIf {
+                                    it.distanceKm <= 25.0 &&
+                                        checked - it.observedAt <= 30 * 60_000L &&
+                                        it.code in 0..3 &&
+                                        omWeather.code in setOf(51, 53, 55, 61, 80, 81, 82) &&
+                                        (precipMm == null || precipMm <= 0.2)
+                                }
+                                if (dryObserved != null) {
+                                    omWeather.copy(code = dryObserved.code, conditionLabel = dryObserved.description)
+                                } else {
+                                    omWeather
+                                }
+                            } else {
+                                tryMetNorway(latitude, longitude, "Open-Meteo unavailable") ?: run {
+                                    val retained = retainFreshNoaa(existing, latitude, longitude, "Hyper-local endpoints unavailable")
+                                    if (retained != null) usedFallbackCacheOnly = true
+                                    retained
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -75,6 +139,25 @@ class WeatherRepository(
             throw IllegalStateException("No current weather available")
         }
         save(place.key, result)
+        return !usedFallbackCacheOnly
+    }
+
+    private data class NoaaAttempt(val observation: StationObservation?, val reason: String?)
+
+    private fun noaaToWeather(observation: StationObservation, latitude: Double, longitude: Double): Weather {
+        val checked = clock()
+        return Weather(
+            observation.celsius,
+            observation.code,
+            SolarDaylight.isDay(latitude, longitude, checked),
+            checked,
+            "noaa",
+            observation.observedAt,
+            observation.stationId,
+            observation.stationName,
+            observation.distanceKm,
+            observation.description,
+        )
     }
 
     private fun isCoolingDown(key: String, now: Long): Boolean = cache.getLong(key, 0L) > now
@@ -96,13 +179,11 @@ class WeatherRepository(
     private fun tryNoaa(
         latitude: Double,
         longitude: Double,
-        maxDistanceKm: Double,
-        maxAgeMs: Long,
         rejectDistantAged: Boolean,
-    ): Pair<Weather?, String?> {
+    ): NoaaAttempt {
         val now = clock()
         if (isCoolingDown("noaa_retry_after", now)) {
-            return null to "NOAA temporarily rate limited"
+            return NoaaAttempt(null, "NOAA temporarily rate limited")
         }
         var reason = "No fresh nearby station"
         val observation = try {
@@ -123,39 +204,25 @@ class WeatherRepository(
                 reason = "NOAA observation unavailable"
             }
             null
-        } ?: return null to reason
+        } ?: return NoaaAttempt(null, reason)
 
         val checked = clock()
         val age = checked - observation.observedAt
-        if (observation.distanceKm > maxDistanceKm || age > maxAgeMs) {
-            return null to "No NOAA station within ${maxDistanceKm.toInt()} km"
-        }
         if (rejectDistantAged && observation.distanceKm > 25.0 && age > 45 * 60_000L) {
-            return null to "Nearest NOAA station too distant and aged"
+            return NoaaAttempt(null, "Nearest NOAA station too distant and aged")
         }
-        return Weather(
-            observation.celsius,
-            observation.code,
-            SolarDaylight.isDay(latitude, longitude, checked),
-            checked,
-            "noaa",
-            observation.observedAt,
-            observation.stationId,
-            observation.stationName,
-            observation.distanceKm,
-            observation.description,
-        ) to null
+        return NoaaAttempt(observation, if (observation.distanceKm > 10.0 || age > 30 * 60_000L) "No NOAA station within 10 km" else null)
     }
 
-    private fun tryOpenMeteo(latitude: Double, longitude: Double, fallbackReason: String?): Weather? {
+    private fun tryOpenMeteo(latitude: Double, longitude: Double, fallbackReason: String?): Pair<Weather, Double?>? {
         val now = clock()
         if (isCoolingDown("openmeteo_retry_after", now)) return null
         return try {
             val point = String.format(Locale.ROOT, "latitude=%.5f&longitude=%.5f", latitude, longitude)
-            val body = fetchText("https://api.open-meteo.com/v1/forecast?$point&current=temperature_2m,weather_code,is_day&models=best_match&timeformat=unixtime")
+            val body = fetchText("https://api.open-meteo.com/v1/forecast?$point&current=temperature_2m,weather_code,is_day,precipitation,rain,showers,cloud_cover&models=best_match&timeformat=unixtime")
             val forecast = ForecastParser.parse(JSONObject(body), clock()) ?: return null
             val checked = clock()
-            Weather(forecast.celsius, forecast.code, forecast.day, checked, "open-meteo", forecast.validAt, fallbackReason = fallbackReason)
+            Weather(forecast.celsius, forecast.code, forecast.day, checked, "open-meteo", forecast.validAt, fallbackReason = fallbackReason) to forecast.precipitationMm
         } catch (error: Exception) {
             if (error is WeatherHttpFailure && error.status == 429) {
                 setCooldown("openmeteo_retry_after", error.retryAfterSeconds)

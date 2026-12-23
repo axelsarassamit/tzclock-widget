@@ -1,4 +1,4 @@
-# TZClock v1.8.2 native Android
+# TZClock v1.9.0 native Android
 
 TZClock is a native Android 4x2 world clock widget with a main clock and four optional city clocks. Android 8 or later is required. The application ID remains `dev.axels.tzclock`.
 

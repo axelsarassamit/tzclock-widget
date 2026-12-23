@@ -2,6 +2,11 @@
 
 All notable changes to TZClock are documented here, with full per-release notes in [docs/releases/](docs/releases/).
 
+## [v1.9.0](docs/releases/v1.9.0.md) — 2026-12-23
+- **Fixed Rain Bias**: Filtered zero/trace-precipitation model drizzle/showers (`<= 0.1 mm`) via `cloud_cover` on Open-Meteo and MET Norway, and cross-checked light model rain against nearby dry NOAA airport observations (`<= 25 km`).
+- **Fixed MET Norway Cache Bug**: Accepted valid future hourly MET Norway slots up to +60 min in `WeatherCache.decode()`.
+- **Fixed Automatic Background & App Updates**: Fixed WorkManager periodic timer resets (`KEEP` after version-upgrade `UPDATE`), fixed offline stale-fallback retry scheduling, added live preview observation, and added automatic GitHub update checks with a one-tap install banner on `MainActivity`.
+
 ## [v1.8.2](docs/releases/v1.8.2.md) — 2026-12-09
 - **Hyper-Local Exact-GPS Weather**: Default **Auto (Hyper-local)** mode prioritizes exact GPS coordinates via Open-Meteo `best_match` and MET Norway / Yr.no (`Locationforecast 2.0`), using NOAA airport stations only when ≤ 10 km away and ≤ 30 min old.
 - **Selectable Providers & Optional WeatherAPI.com Key**: Added **Weather provider** selector and optional **WeatherAPI.com** API key support in widget settings.
