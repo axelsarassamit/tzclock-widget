@@ -73,6 +73,20 @@ class MainActivity : AppCompatActivity() {
         binding.updateCenter.setOnClickListener {
             startActivity(Intent(this, UpdateCenterActivity::class.java))
         }
+        binding.updateBanner.setOnClickListener {
+            startActivity(
+                Intent(this, UpdateCenterActivity::class.java)
+                    .putExtra(UpdateCenterActivity.EXTRA_AUTO_INSTALL, true),
+            )
+        }
+        androidx.work.WorkManager.getInstance(this)
+            .getWorkInfosForUniqueWorkLiveData("widget-refresh")
+            .observe(this) { infos ->
+                if (infos.any { it.state == androidx.work.WorkInfo.State.SUCCEEDED }) {
+                    renderedKey = null
+                    renderPreview()
+                }
+            }
         WidgetRefreshWorker.schedule(this)
         binding.refreshAll.setOnClickListener {
             refreshAllWidgets()
@@ -99,6 +113,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         routePendingAlbum()
         renderedKey = null
+        checkAppUpdateAutomatically()
         refreshLocationWeather(false)
         previewJob?.cancel()
         previewJob = lifecycleScope.launch {
@@ -106,6 +121,24 @@ class MainActivity : AppCompatActivity() {
                 renderPreview()
                 delay(30_000)
             }
+        }
+    }
+
+    private fun checkAppUpdateAutomatically() {
+        fun showUpdate(info: ReleaseInfo?) {
+            if (info != null) {
+                binding.updateBanner.text = "Update available: ${info.tag} · Tap to install"
+                binding.updateBanner.visibility = View.VISIBLE
+                binding.updateCenter.text = "Update Center (${info.tag} ready)"
+            } else {
+                binding.updateBanner.visibility = View.GONE
+                binding.updateCenter.text = "Update Center"
+            }
+        }
+        showUpdate(ReleaseUpdater.cachedAvailableUpdate(this))
+        lifecycleScope.launch {
+            val fresh = withContext(Dispatchers.IO) { ReleaseUpdater.checkIfDue(applicationContext) }
+            showUpdate(fresh)
         }
     }
 

@@ -23,10 +23,13 @@ data class ReleaseInfo(
 )
 
 object ReleaseUpdater {
+    const val LATEST_RELEASE_API = "https://api.github.com/repos/axelsarassamit/tzclock-widget/releases/latest"
     private const val RELEASE_TAG_PREFIX = "https://github.com/axelsarassamit/tzclock-widget/releases/tag/"
     private const val RELEASE_DOWNLOAD_PREFIX = "https://github.com/axelsarassamit/tzclock-widget/releases/download/"
     private const val MAX_APK_BYTES = 60_000_000L
     private const val MAX_REDIRECTS = 6
+    private const val PREFS_FILE = "app_updates"
+    private const val DEFAULT_CHECK_INTERVAL_MS = 6 * 3_600_000L
     private val SHA256_REGEX = Regex("^[0-9a-f]{64}$")
 
     fun parseRelease(json: JSONObject): ReleaseInfo? {
@@ -77,6 +80,40 @@ object ReleaseUpdater {
         )
     }
 
+    /** Returns the cached latest release if newer than [BuildConfig.VERSION_NAME]. */
+    fun cachedAvailableUpdate(context: Context): ReleaseInfo? {
+        val prefs = context.applicationContext.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
+        val raw = prefs.getString("latest_json", null) ?: return null
+        val info = runCatching { parseRelease(JSONObject(raw)) }.getOrNull() ?: return null
+        return info.takeIf { FeatureRules.newer(it.tag, BuildConfig.VERSION_NAME) && it.apkUrl != null }
+    }
+
+    /**
+     * Checks GitHub for a newer release at most once per [minIntervalMs] unless [force] is true.
+     * Never throws; returns the newer [ReleaseInfo] if one exists, or null.
+     */
+    fun checkIfDue(
+        context: Context,
+        force: Boolean = false,
+        minIntervalMs: Long = DEFAULT_CHECK_INTERVAL_MS,
+        fetchJson: (String) -> JSONObject = WeatherRepository::getJson,
+        now: Long = System.currentTimeMillis(),
+    ): ReleaseInfo? {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
+        val lastChecked = prefs.getLong("last_checked", 0L)
+        if (!force && now - lastChecked in 0 until minIntervalMs) {
+            return cachedAvailableUpdate(app)
+        }
+        val json = runCatching { fetchJson(LATEST_RELEASE_API) }.getOrNull() ?: return cachedAvailableUpdate(app)
+        val info = parseRelease(json) ?: return null
+        prefs.edit()
+            .putLong("last_checked", now)
+            .putString("latest_json", json.toString())
+            .apply()
+        return info.takeIf { FeatureRules.newer(it.tag, BuildConfig.VERSION_NAME) && it.apkUrl != null }
+    }
+
     fun isAllowedDownloadHost(host: String?): Boolean {
         val h = host?.trim()?.lowercase(Locale.ROOT) ?: return false
         if (h.isEmpty()) return false
@@ -109,7 +146,7 @@ object ReleaseUpdater {
         var currentUrl = initialUrl
         var success = false
         try {
-            var connection: HttpURLConnection? = null
+            var connection: HttpURLConnection
             var hops = 0
             while (true) {
                 val uri = URI(currentUrl)
@@ -126,7 +163,6 @@ object ReleaseUpdater {
                         "TZClock/${BuildConfig.VERSION_NAME} (+https://github.com/axelsarassamit/tzclock-widget)",
                     )
                 }
-                connection = conn
                 val status = conn.responseCode
                 if (status in 300..399) {
                     val location = conn.getHeaderField("Location")
@@ -141,12 +177,12 @@ object ReleaseUpdater {
                     conn.disconnect()
                     throw WeatherHttpFailure(status)
                 }
+                connection = conn
                 break
             }
 
-            val conn = connection ?: throw IOException("Failed to open APK connection")
             try {
-                val contentLength = conn.contentLengthLong.takeIf { it > 0L } ?: release.apkSizeBytes
+                val contentLength = connection.contentLengthLong.takeIf { it > 0L } ?: release.apkSizeBytes
                 if (contentLength > MAX_APK_BYTES) {
                     throw IOException("APK exceeds maximum allowed size")
                 }
@@ -156,7 +192,7 @@ object ReleaseUpdater {
                 val header = ByteArray(4)
                 var headerRead = 0
 
-                conn.inputStream.use { input ->
+                connection.inputStream.use { input ->
                     FileOutputStream(tmpFile).use { output ->
                         val buffer = ByteArray(16_384)
                         while (true) {
@@ -204,7 +240,7 @@ object ReleaseUpdater {
                 success = true
                 return finalFile
             } finally {
-                conn.disconnect()
+                connection.disconnect()
             }
         } finally {
             if (!success && tmpFile.exists()) {

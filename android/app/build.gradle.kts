@@ -12,8 +12,8 @@ android {
         applicationId = "dev.axels.tzclock"
         minSdk = 26
         targetSdk = 37
-        versionCode = 17
-        versionName = "1.8.2"
+        versionCode = 18
+        versionName = "1.9.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

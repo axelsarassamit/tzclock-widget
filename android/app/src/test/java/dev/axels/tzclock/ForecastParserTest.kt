@@ -21,4 +21,17 @@ class ForecastParserTest {
         assertNotNull(ForecastParser.parse(data(now+240_000),now))
         assertNull(ForecastParser.parse(data(now+360_000),now))
     }
+    @Test fun zeroPrecipitationModelDrizzleFallsBackToCloudCover() {
+        val dryDrizzle = data(now).apply {
+            getJSONObject("current").put("precipitation", 0.0).put("cloud_cover", 22.0)
+        }
+        val parsedDry = ForecastParser.parse(dryDrizzle, now)!!
+        assertEquals(1, parsedDry.code)
+
+        val wetDrizzle = data(now).apply {
+            getJSONObject("current").put("precipitation", 0.8).put("cloud_cover", 85.0)
+        }
+        val parsedWet = ForecastParser.parse(wetDrizzle, now)!!
+        assertEquals(51, parsedWet.code)
+    }
 }

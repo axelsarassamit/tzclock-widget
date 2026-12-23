@@ -40,22 +40,22 @@ object MetNorwayParser {
 
         val entry = bestEntry ?: return null
         val data = entry.getJSONObject("data")
-        val temp = data.getJSONObject("instant").getJSONObject("details").getDouble("air_temperature")
+        val details = data.getJSONObject("instant").getJSONObject("details")
+        val temp = details.getDouble("air_temperature")
         require(temp.isFinite() && temp in -100.0..70.0)
+        val cloudFraction = details.optDouble("cloud_area_fraction", Double.NaN).takeIf { it.isFinite() && it in 0.0..100.0 }
 
-        val symbol = data.optJSONObject("next_1_hours")
-            ?.optJSONObject("summary")
-            ?.optString("symbol_code", "")
-            ?.takeIf { it.isNotBlank() }
-            ?: data.optJSONObject("next_6_hours")
-                ?.optJSONObject("summary")
-                ?.optString("symbol_code", "")
-                ?.takeIf { it.isNotBlank() }
-            ?: return null
+        val next1h = data.optJSONObject("next_1_hours")
+        val next6h = data.optJSONObject("next_6_hours")
+        val block = next1h?.takeIf { !it.optJSONObject("summary")?.optString("symbol_code", "").isNullOrBlank() } ?: next6h
+        val symbol = block?.optJSONObject("summary")?.optString("symbol_code", "")?.takeIf { it.isNotBlank() } ?: return null
+        val precipAmount = block.optJSONObject("details")?.optDouble("precipitation_amount", Double.NaN)
+            ?.takeIf { it.isFinite() && it >= 0.0 }
 
-        val code = mapSymbolToWmo(symbol) ?: return null
+        val rawCode = mapSymbolToWmo(symbol) ?: return null
+        val code = ForecastParser.effectiveWmoCode(rawCode, precipAmount, cloudFraction)
         val isDay = SolarDaylight.isDay(latitude, longitude, now)
-        ForecastReading(temp, code, isDay, bestTime)
+        ForecastReading(temp, code, isDay, bestTime, precipAmount)
     }.getOrNull()
 
     fun mapSymbolToWmo(symbolCode: String): Int? {

@@ -131,13 +131,13 @@ class UpdateCenterActivity : AppCompatActivity() {
             setPadding(0, dp(20), 0, 0)
         })
 
-        checkButton.setOnClickListener { checkForUpdates() }
+        checkButton.setOnClickListener { checkForUpdates(autoInstall = false) }
         installButton.setOnClickListener {
             val release = currentRelease ?: return@setOnClickListener
             downloadAndInstall(release)
         }
 
-        checkForUpdates()
+        checkForUpdates(autoInstall = intent.getBooleanExtra(EXTRA_AUTO_INSTALL, false))
     }
 
     private fun setActionButtonsEnabled(enabled: Boolean) {
@@ -146,7 +146,7 @@ class UpdateCenterActivity : AppCompatActivity() {
         openButton.isEnabled = enabled
     }
 
-    private fun checkForUpdates() {
+    private fun checkForUpdates(autoInstall: Boolean = false) {
         setActionButtonsEnabled(false)
         installButton.visibility = View.GONE
         progressBar.visibility = View.GONE
@@ -177,6 +177,9 @@ class UpdateCenterActivity : AppCompatActivity() {
                 if (newer && release.apkUrl != null) {
                     installButton.text = "Install update ${release.tag}"
                     installButton.visibility = View.VISIBLE
+                    if (autoInstall) {
+                        downloadAndInstall(release)
+                    }
                 } else {
                     installButton.visibility = View.GONE
                 }
@@ -278,6 +281,7 @@ class UpdateCenterActivity : AppCompatActivity() {
     }
 
     companion object {
+        const val EXTRA_AUTO_INSTALL = "dev.axels.tzclock.AUTO_INSTALL"
         private const val LATEST_RELEASE_API =
             "https://api.github.com/repos/axelsarassamit/tzclock-widget/releases/latest"
         private const val RELEASES_URL =

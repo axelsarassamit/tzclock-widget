@@ -98,4 +98,39 @@ class HyperlocalWeatherTest {
         assertTrue(wapi.sourceSummary(now).contains("WeatherAPI"))
         assertTrue(wapi.sourceSummary(now).contains("Sukhumvit"))
     }
+
+    @Test fun metNorwayZeroPrecipitationDowngradesLightRainAndCacheAcceptsFutureSlot() {
+        val json = JSONObject().put(
+            "properties",
+            JSONObject().put(
+                "timeseries",
+                JSONArray().put(
+                    JSONObject()
+                        .put("time", "2026-12-09T06:30:00Z")
+                        .put(
+                            "data",
+                            JSONObject()
+                                .put(
+                                    "instant",
+                                    JSONObject().put(
+                                        "details",
+                                        JSONObject().put("air_temperature", 29.0).put("cloud_area_fraction", 12.0),
+                                    ),
+                                )
+                                .put(
+                                    "next_1_hours",
+                                    JSONObject()
+                                        .put("summary", JSONObject().put("symbol_code", "lightrainshowers_day"))
+                                        .put("details", JSONObject().put("precipitation_amount", 0.0)),
+                                ),
+                        ),
+                ),
+            ),
+        )
+        val reading = MetNorwayParser.parse(json, 13.75, 100.5, now)!!
+        assertEquals(0, reading.code)
+        val cachedFuture = Weather(reading.celsius, reading.code, reading.day, now, "met-no", reading.validAt)
+        assertEquals(cachedFuture, WeatherCache.decode(WeatherCache.encode(cachedFuture), now))
+        assertTrue(cachedFuture.sourceSummary(now).contains("forecast"))
+    }
 }

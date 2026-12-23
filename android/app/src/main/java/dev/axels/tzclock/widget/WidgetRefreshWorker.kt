@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import androidx.work.*
+import dev.axels.tzclock.BuildConfig
 import dev.axels.tzclock.data.*
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -49,8 +50,8 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
             val weather = WeatherRepository(applicationContext)
             val forceWeather = inputData.getBoolean("forceWeather", false)
             refreshPlacesParallel(zones, maxConcurrency = 4, isCancelled = { isStopped }) { place ->
-                val result = runCatching { weather.refresh(place, force = forceWeather) }
-                if (result.isFailure) {
+                val result = runCatching { weather.refreshWithLiveStatus(place, force = forceWeather) }
+                if (result.isFailure || result.getOrDefault(false) == false) {
                     anyWeatherFailed.set(true)
                 }
             }
@@ -58,8 +59,14 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
 
         ids.forEach { if (!isStopped) WidgetRenderer.update(applicationContext, it) }
 
-        if (anyWeatherFailed.get() && !isStopped) {
-            scheduleOnlineRetry(applicationContext)
+        if (!isStopped) {
+            if (anyWeatherFailed.get()) {
+                scheduleOnlineRetry(applicationContext)
+            } else {
+                WorkManager.getInstance(applicationContext).cancelUniqueWork("widget-weather-online")
+            }
+            // Quietly check GitHub at most once every 12h so MainActivity surfaces updates automatically.
+            ReleaseUpdater.checkIfDue(applicationContext, minIntervalMs = 12 * 3_600_000L)
         }
         return Result.success()
     }
@@ -107,16 +114,27 @@ class WidgetRefreshWorker(context: Context, params: WorkerParameters) : Worker(c
         }
 
         fun schedule(context: Context) {
-            val ids = AppWidgetManager.getInstance(context)
-                .getAppWidgetIds(ComponentName(context, Wide4x2Widget::class.java))
+            val app = context.applicationContext
+            val ids = AppWidgetManager.getInstance(app)
+                .getAppWidgetIds(ComponentName(app, Wide4x2Widget::class.java))
             if (ids.isEmpty()) {
-                WorkManager.getInstance(context).cancelUniqueWork("widget-content")
-                WorkManager.getInstance(context).cancelUniqueWork("widget-weather-online")
+                WorkManager.getInstance(app).cancelUniqueWork("widget-content")
+                WorkManager.getInstance(app).cancelUniqueWork("widget-weather-online")
                 return
             }
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            // Use KEEP so frequent app opens or now() calls never reset the 15-minute periodic timer;
+            // only UPDATE once when the app version changes to apply updated backoff/constraints.
+            val state = app.getSharedPreferences("widget_worker_state", Context.MODE_PRIVATE)
+            val scheduledVersion = state.getInt("scheduled_version", 0)
+            val policy = if (scheduledVersion != BuildConfig.VERSION_CODE) {
+                state.edit().putInt("scheduled_version", BuildConfig.VERSION_CODE).apply()
+                ExistingPeriodicWorkPolicy.UPDATE
+            } else {
+                ExistingPeriodicWorkPolicy.KEEP
+            }
+            WorkManager.getInstance(app).enqueueUniquePeriodicWork(
                 "widget-content",
-                ExistingPeriodicWorkPolicy.UPDATE,
+                policy,
                 PeriodicWorkRequestBuilder<WidgetRefreshWorker>(15, TimeUnit.MINUTES)
                     .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
                     .build(),
